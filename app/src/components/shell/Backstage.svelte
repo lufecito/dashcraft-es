@@ -8,6 +8,7 @@
   import { baseName } from '../../lib/format'
   import { modal } from '../../lib/modal'
   import { NOT_AVAILABLE } from '../../lib/shell'
+  import { t } from '../../lib/i18n'
 
   // File menu (backstage), as in Desktop: a left command column and a content page. Save writes
   // the edits into the opened PBIP project and Save as into a new one (`doc.save`, `doc.saveAs`);
@@ -69,9 +70,9 @@
   type Nav = { id: string; label: string; icon: IconName; section?: BackstageSection; enabled: boolean; onclick?: () => void; title?: string }
 
   const nav = $derived<Array<Nav | null>>([
-    { id: 'home', label: 'Home', icon: 'home', section: 'home', enabled: true },
+    { id: 'home', label: t('backstage.nav.home'), icon: 'home', section: 'home', enabled: true },
     { id: 'new', label: 'New', icon: 'document', enabled: false },
-    { id: 'open', label: 'Open', icon: 'open', section: 'open', enabled: true },
+    { id: 'open', label: t('backstage.nav.open'), icon: 'open', section: 'open', enabled: true },
     { id: 'save', label: 'Save', icon: 'save', enabled: !!onsave, onclick: () => onsave?.(), title: 'Save the edits into the project (Ctrl+S)' },
     { id: 'saveas', label: 'Save as', icon: 'save', enabled: !!onsaveas, onclick: () => onsaveas?.(), title: 'Save as a new Power BI project (PBIP) folder (Ctrl+Shift+S)' },
     null,
@@ -89,7 +90,7 @@
   function when(ms: number): string {
     if (!ms) return ''
     const d = new Date(ms)
-    return Number.isNaN(d.getTime()) ? '' : d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+    return Number.isNaN(d.getTime()) ? '' : d.toLocaleString('es', { dateStyle: 'medium', timeStyle: 'short' })
   }
 
   function keydown(event: KeyboardEvent) {
@@ -107,20 +108,20 @@
 
 {#snippet recentList(limit: number)}
   {#if recent.length === 0}
-    <p class="muted">Files and folders you open appear here.</p>
+    <p class="muted">{t('recent.empty')}</p>
   {:else}
-    <ul class="recent">
+    <ul class="recent" aria-label={t('recent.listLabel')}>
       {#each recent.slice(0, limit) as r (r.path)}
         <li class:missing={!r.exists}>
-          <button class="recent-item" disabled={!r.exists || !hasBackend} onclick={() => onopenpath(r.path)} title={r.exists ? r.path : `${r.path}\n(not found)`}>
+          <button class="recent-item" disabled={!r.exists || !hasBackend} onclick={() => onopenpath(r.path)} title={r.exists ? r.path : `${r.path}\n${t('recent.notFoundNote')}`}>
             <Icon name={/\.[a-z]+$/i.test(r.fileName) ? 'document' : 'folder'} size={20} />
             <span class="recent-text">
               <span class="name">{r.fileName}</span>
               <span class="path">{dirName(r.path)}</span>
             </span>
-            <span class="date">{r.exists ? when(r.openedAtMs) : 'Not found'}</span>
+            <span class="date">{r.exists ? when(r.openedAtMs) : t('recent.notFound')}</span>
           </button>
-          <button class="remove" onclick={() => onremoverecent(r.path)} title="Remove from the list" aria-label={`Remove ${r.fileName} from the list`}>
+          <button class="remove" onclick={() => onremoverecent(r.path)} title={t('recent.remove')} aria-label={t('recent.removeLabel', { fileName: r.fileName })}>
             <Icon name="close" size={12} />
           </button>
         </li>
@@ -129,9 +130,9 @@
   {/if}
 {/snippet}
 
-<div class="backstage" role="dialog" aria-modal="true" aria-label="File" tabindex="-1" use:modal onkeydown={keydown}>
+<div class="backstage" role="dialog" aria-modal="true" aria-label={t('backstage.fileLabel')} tabindex="-1" use:modal onkeydown={keydown}>
   <nav class="side">
-    <button class="back" onclick={onback} title="Back (Esc)" aria-label="Back"><Icon name="back" size={20} /></button>
+    <button class="back" onclick={onback} title={t('backstage.backTitle')} aria-label={t('backstage.back')}><Icon name="back" size={20} /></button>
     {#each nav as n, i (n?.id ?? `sep-${i}`)}
       {#if n === null}
         <hr />
@@ -150,41 +151,41 @@
     {/each}
   </nav>
 
-  <section class="page" aria-label={nav.find((n) => n?.section === section)?.label ?? 'File'}>
+  <section class="page" aria-label={nav.find((n) => n?.section === section)?.label ?? t('backstage.fileLabel')}>
     {#if section === 'home'}
-      <h1>Welcome to DashCraft</h1>
-      <p class="lead muted">Opens Power BI files offline: PBIX, PBIT, PBIP, BIM and TMDL. Nothing leaves this computer.</p>
+      <h1>{t('opening.home.title')}</h1>
+      <p class="lead muted">{t('opening.home.lead')}</p>
       <div class="tiles">
-        <button class="tile" onclick={() => onopen('file')} disabled={!hasBackend} title="Open a Power BI file (Ctrl+O)">
+        <button class="tile" onclick={() => onopen('file')} disabled={!hasBackend} title={t('opening.home.openFileTitle')}>
           <Icon name="open" size={28} />
-          <span>Open file</span>
+          <span>{t('opening.home.openFile')}</span>
         </button>
-        <button class="tile" onclick={() => onopen('folder')} disabled={!hasBackend} title="Open a PBIP or TMDL folder (Ctrl+Shift+O)">
+        <button class="tile" onclick={() => onopen('folder')} disabled={!hasBackend} title={t('opening.home.openFolderTitle')}>
           <Icon name="folder" size={28} />
-          <span>Open folder</span>
+          <span>{t('opening.home.openFolder')}</span>
         </button>
-        <button class="tile" disabled title={NOT_AVAILABLE}>
+        <button class="tile" disabled title={t('common.notAvailable')}>
           <Icon name="document" size={28} />
-          <span>Blank report</span>
+          <span>{t('opening.home.blankReport')}</span>
         </button>
       </div>
-      <h2>Recent</h2>
+      <h2>{t('recent.title')}</h2>
       {@render recentList(8)}
     {:else if section === 'open'}
-      <h1>Open</h1>
+      <h1>{t('opening.open.title')}</h1>
       <div class="open-actions">
         <button class="action" onclick={() => onopen('file')} disabled={!hasBackend}>
           <Icon name="open" size={24} />
-          <span><strong>Browse this device</strong><span class="muted">PBIX, PBIT, PBIP, BIM, TMDL, ABF, VPAX… (Ctrl+O)</span></span>
+          <span><strong>{t('opening.open.browse')}</strong><span class="muted">PBIX, PBIT, PBIP, BIM, TMDL, ABF, VPAX… (Ctrl+O)</span></span>
         </button>
         <button class="action" onclick={() => onopen('folder')} disabled={!hasBackend}>
           <Icon name="folder" size={24} />
-          <span><strong>Open a folder</strong><span class="muted">A PBIP project or TMDL folder (Ctrl+Shift+O)</span></span>
+          <span><strong>{t('opening.open.folder')}</strong><span class="muted">{t('opening.open.folderHint')}</span></span>
         </button>
       </div>
       <h2>
-        Recent
-        {#if recent.length > 0}<button class="link" onclick={() => onremoverecent(null)}>Clear list</button>{/if}
+        {t('recent.title')}
+        {#if recent.length > 0}<button class="link" onclick={() => onremoverecent(null)}>{t('opening.open.clearRecent')}</button>{/if}
       </h2>
       {@render recentList(20)}
     {:else if section === 'export'}

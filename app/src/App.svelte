@@ -83,6 +83,7 @@
   import { viewTranslations } from './lib/translations'
   import * as formats from './lib/formatString'
   import { baseName, formatTimestamp, plural } from './lib/format'
+  import { t, tCount } from './lib/i18n'
   import { daxColumnRef, daxTableRef, findHierarchy, ownerTables, type LoadedDocument, type SelectedId } from './lib/model'
   import { ops, type AiPreviewParams, type AiStatusOut, type CalcGroupOut, type CreateWhatIfParams, type CultureEditOut, type DateTableValidationOut, type DependentOut, type DiagramOperation, type FieldParameterFieldParam, type FieldParameterOut, type GroupGetOut, type KpiGetOut, type KpiSetParams, type ModelCulturesOut, type ModelDiagramOut, type ModelSynonymsOut, type PerspectiveEditOut, type PerspectiveOut, type RelationshipEditParam, type RoleEditOut } from './lib/ops'
   import { buildRibbon, type FormatTarget, type RibbonSelection } from './lib/ribbon'
@@ -827,11 +828,23 @@
     void refreshRecent()
     const c = summary.counts
     status = {
-      message: `Opened ${summary.fileName}: ${plural(c.tables, 'table')}, ${plural(c.measures, 'measure')}, ${plural(c.reports, 'report')}`,
+      message: t('opening.opened', {
+        file: summary.fileName,
+        tables: tCount('opening.count.tableOne', 'opening.count.tableOther', c.tables),
+        measures: tCount('opening.count.measureOne', 'opening.count.measureOther', c.measures),
+        reports: tCount('opening.count.reportOne', 'opening.count.reportOther', c.reports),
+      }),
       isError: false,
     }
     if (summary.diagnostics.errors > 0) {
-      toast('warning', `${plural(summary.diagnostics.errors, 'error')} while reading ${summary.fileName}. See the diagnostics panel.`)
+      const errors = summary.diagnostics.errors
+      toast(
+        'warning',
+        t(errors === 1 ? 'opening.readWarning.one' : 'opening.readWarning.other', {
+          file: summary.fileName,
+          count: errors.toLocaleString('es'),
+        }),
+      )
     }
     if (c.reports === 0 && activeView === 'report') activeView = 'model'
     // Load what Power BI Desktop shows on open: a PBIX's saved data and a PBIP's local data cache
@@ -847,7 +860,7 @@
     if (!confirmed && !(await confirmDiscard())) return
     const seq = ++openSeq
     busy = true
-    busyLabel = `Opening ${baseName(path)}…`
+    busyLabel = t('opening.busy', { file: baseName(path) })
     status = { message: busyLabel, isError: false }
     try {
       const opened = await backend.openDocument(path)
@@ -2701,7 +2714,7 @@
     recoveryPending = id
     let done: string | null = null
     busy = true
-    busyLabel = 'Restoring unsaved edits…'
+    busyLabel = t('opening.restoring')
     status = { message: busyLabel, isError: false }
     try {
       const restored = await backend.restoreRecovery(id)
@@ -2951,7 +2964,7 @@
       const path = await backend.pickPath(kind)
       if (path) await openPath(path, true)
     } catch (e) {
-      fail(`Open dialog failed: ${String(e)}`)
+      fail(t('opening.dialogFailed', { error: String(e) }))
     }
   }
 
@@ -3028,7 +3041,7 @@
         blobMap = await backend.blobMap()
         if (blobMap?.error) toast('warning', `Blob map not used: ${blobMap.error}`)
         if (!backend.hasBackend) {
-          status = { message: 'Browser preview: start with `npm run tauri dev` to open files.', isError: false }
+          status = { message: t('opening.browserPreview'), isError: false }
         }
         void refreshRecent()
         const fn = await backend.onFileDrop({
@@ -3054,7 +3067,7 @@
         // Unsaved edits left by a session that ended without saving (Auto recovery).
         if (!disposed) await checkRecovery()
       } catch (e) {
-        fail(`Startup failed: ${String(e)}`)
+        fail(t('opening.startupFailed', { error: String(e) }))
       }
     })()
 
@@ -3259,14 +3272,14 @@
       {#if !doc}
         <div class="welcome">
           <div class="welcome-card">
-            <h2>Open a Power BI file</h2>
-            <p class="muted">PBIX, PBIT, PBIP, BIM and TMDL files or a PBIP / TMDL folder — read offline, nothing leaves this computer.</p>
+            <h2>{t('opening.welcome.title')}</h2>
+            <p class="muted">{t('opening.welcome.lead')}</p>
             <div class="welcome-actions">
-              <button onclick={() => pickAndOpen('file')} disabled={!backend.hasBackend} title="Ctrl+O"><Icon name="open" size={28} /><span>Open file</span></button>
-              <button onclick={() => pickAndOpen('folder')} disabled={!backend.hasBackend} title="Ctrl+Shift+O"><Icon name="folder" size={28} /><span>Open folder</span></button>
-              <button onclick={() => openBackstage('home')}><Icon name="recent" size={28} /><span>Recent files</span></button>
+              <button onclick={() => pickAndOpen('file')} disabled={!backend.hasBackend} title="Ctrl+O"><Icon name="open" size={28} /><span>{t('opening.home.openFile')}</span></button>
+              <button onclick={() => pickAndOpen('folder')} disabled={!backend.hasBackend} title="Ctrl+Shift+O"><Icon name="folder" size={28} /><span>{t('opening.home.openFolder')}</span></button>
+              <button onclick={() => openBackstage('home')}><Icon name="recent" size={28} /><span>{t('opening.welcome.recentFiles')}</span></button>
             </div>
-            <p class="muted small">Or drop a file on the window, or start with <code>dashcraft-app &lt;path&gt;</code>.</p>
+            <p class="muted small">{t('opening.welcome.dropHint')} <code>dashcraft-app &lt;path&gt;</code>.</p>
           </div>
         </div>
       {:else}

@@ -6,6 +6,7 @@
   import { fieldTooltip } from '../../lib/model'
   import type { ZoomMode } from '../../lib/shell'
   import { visualKind } from '../../lib/visuals'
+  import { t } from '../../lib/i18n'
 
   // Report view centre: the gray canvas surround with the page (ReportCanvas: the rendered,
   // interactive page, scaled per View → Page view or the status bar zoom), the DashCraft "Outline"
@@ -116,10 +117,10 @@
 <div class="report-view">
   {#if !report}
     <div class="surround">
-      <p class="empty">This file has no report pages. Use the Table, Model, DAX query or TMDL view.</p>
+      <p class="empty">{t('report.empty.noReportPages')}</p>
     </div>
   {:else if !page}
-    <div class="surround"><p class="empty">The report has no pages.</p></div>
+    <div class="surround"><p class="empty">{t('report.empty.noPages')}</p></div>
   {:else if canvasMode === 'wireframe'}
     <div class="surround" class:fit={zoomMode === 'fitPage'} bind:clientWidth={viewportWidth} bind:clientHeight={viewportHeight} bind:this={surround}>
       <div class="pad">
@@ -178,7 +179,7 @@
               </td>
             </tr>
           {:else}
-            <tr><td colspan="4" class="empty-hint">No visuals on this page.</td></tr>
+            <tr><td colspan="4" class="empty-hint">{t('report.empty.noVisuals')}</td></tr>
           {/each}
         </tbody>
       </table>

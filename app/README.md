@@ -53,9 +53,14 @@ app/
     lib/canvas.ts      report canvas helpers: SVG sanitizer (DOMParser, id prefixing), hit ids, hit-testing
     lib/model.ts       UI helpers over the DTOs: search filtering, labels, Queries-view items
     lib/data.ts        UI helpers over the data results: table states, refresh runs, tooltips, SQL quoting
+    lib/i18n.ts        Spanish interface lookup (`t`, `tCount`, `translateMessage`): static Spanish default,
+                       English source fallback, `{name}` interpolation; plain records, no DOM
+    lib/i18n/          surface message files (`opening.ts` for the opening experience), merged by
+                       `catalog.ts`; see "Spanish interface (i18n)" below
   scripts/gen-ops.mjs  runs the ops.gen.ts generator (a pbi-ai test) with or without --write
   tests/markdown.test.ts  the Markdown renderer's escaping tests (`node --test`, part of `npm run check`)
   tests/editing.test.ts   the editing helpers' tests (same runner)
+  tests/i18n.test.ts      the Spanish catalog's coverage, placeholders, fallback and document language
   src-tauri/           Rust crate `dashcraft-app` (lib `dashcraft_app_lib` + bin `dashcraft-app`)
     src/ops.rs         `ops_execute` / `ops_cancel` / `ops_catalog`: the bridge to `pbi_ops::Registry`
     src/ai.rs          installs the AI host (`<app config dir>/ai.json`, OS keychain); ai/demo.rs: the
@@ -505,6 +510,25 @@ Only `tauri build` embeds `dist/`.
 All four (with macOS Finder's open requests, `open-file-requested`) end up in `doc.open`
 (`autoRefresh: false`: nothing is loaded until a refresh) followed by `document_views`; the
 previously shown document is closed (`doc.close`).
+
+## Spanish interface (i18n)
+
+The desktop interface is Spanish by default (`<html lang="es">`), with the original DashCraft name,
+notices, licenses and machine contracts unchanged. Report names, model culture, data and command
+ids are never translated. `lib/i18n.ts` is a dependency-free typed catalog (no DOM replacement):
+
+- `lib/i18n/<surface>.ts` exports `<surface>English` (the source text) and `<surface>Spanish`
+  (a partial record typed by the English keys, using `satisfies Partial<Record<keyof …, string>>`).
+  Keys are stable dotted ids (`opening.home.title`, `recent.empty`, `report.empty.noPages`).
+- `lib/i18n/catalog.ts` merges every surface into `en` and `es`; add new surface spreads there.
+- Components import `t` (and `tCount` for singular/plural) from `lib/i18n`; missing Spanish falls
+  back to English source. Every key must have a Spanish translation, matching `{name}` placeholders
+  and text that differs from English (keep language-neutral literals such as format lists and
+  shortcuts in the markup). Run `node --test tests/i18n.test.ts`; the manifest's `npm test` list
+  does not include this file yet (the manifest is unchanged in this slice).
+
+The opening slice covers the welcome empty state, Backstage Home/Open, recent files, opening
+feedback, report empty states and their accessible labels. Other surfaces are pending.
 
 ## Architecture: an adapter over the command registry
 

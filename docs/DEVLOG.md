@@ -5,6 +5,15 @@ every wave or merged change ([AGENTS.md §9](../AGENTS.md#9-dev-log)); details l
 the [CHANGELOG](../CHANGELOG.md) and the docs. New entries name their commit by short hash
 (`git show <hash>`) once it is known; the entries below predate the current history and carry none.
 
+## 2026-12-29
+
+### Spanish interface, T1: opening experience
+
+- **What**: dependency-free typed Spanish catalog (`app/src/lib/i18n.ts`, `app/src/lib/i18n/catalog.ts`, `app/src/lib/i18n/opening.ts`) with static Spanish default and English source fallback; `index.html` `lang="es"`; opening surfaces wired through `t`/`tCount`: App welcome empty state, opening/recovery busy feedback, opened summary and read warning, startup/open dialog failures and browser-preview note; Backstage dialog label/back, Home/Open nav, welcome/home/open pages, recent list (empty, missing, remove labels, `es` dates) and accessible names; report empty states (no report pages, no pages, no visuals). DashCraft name, notices, licenses, model culture, report content and command ids unchanged.
+- **Why**: ODD spec S1/S2, T1 opening slice under `odd/tasks/dashcraft-es.md`.
+- **Numbers**: 46 catalog keys, all covered by Spanish translations with matching placeholders; `node --test tests/i18n.test.ts` 6/6 pass (RED first: missing module). Frontend dependencies absent offline, so `npm run check`/`npm run build` and clippy could not run; `npm test` list unchanged (manifest untouched).
+- **Open**: T2–T6 surfaces; DropOverlay copy; manifest test-list entry; rendered/desktop verification.
+
 ## 2026-12-24
 
 ### BIcraft port, wave 6b: DashCraft's own visual types
