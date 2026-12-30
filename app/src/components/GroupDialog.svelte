@@ -1,5 +1,6 @@
 <script lang="ts">
   import Modal from './Modal.svelte'
+  import { t } from '../lib/i18n'
   import type { GroupGetOut, JsonValue } from '../lib/ops.gen'
   import {
     DATE_UNITS,
@@ -98,100 +99,100 @@
   }
 </script>
 
-<Modal title="Groups" width={720} {onclose}>
+<Modal title={t('advanced.groups.title')} width={720} {onclose}>
   <div class="content">
     <div class="row">
-      <label for="group-name">Name</label>
+      <label for="group-name">{t('advanced.groups.name')}</label>
       <input id="group-name" value={draft.name} oninput={(e) => edit({ ...draft, name: e.currentTarget.value, nameEdited: true })} />
-      <span class="field-label">Field</span>
+      <span class="field-label">{t('advanced.groups.field')}</span>
       <span class="field" title={`${info.table}[${info.sourceColumn}]`}>{info.sourceColumn}</span>
     </div>
     <div class="row">
-      <label for="group-type">Group type</label>
+      <label for="group-type">{t('advanced.groups.type')}</label>
       <select id="group-type" value={draft.type} onchange={(e) => chooseType(e.currentTarget.value as GroupType)}>
-        <option value="list">List</option>
-        <option value="bins" disabled={!info.canBin}>Bin</option>
+        <option value="list">{t('advanced.groups.typeList')}</option>
+        <option value="bins" disabled={!info.canBin}>{t('advanced.groups.typeBin')}</option>
       </select>
-      {#if !info.canBin}<span class="muted">Bins need a number or date column.</span>{/if}
+      {#if !info.canBin}<span class="muted">{t('advanced.groups.needNumberOrDate')}</span>{/if}
     </div>
 
     {#if draft.type === 'list'}
       {#if !info.loaded}
-        <p class="note">The column's data is not loaded: refresh the table to list its values.</p>
+        <p class="note">{t('advanced.groups.notLoaded')}</p>
       {:else if info.truncated}
-        <p class="note">Showing the first {info.values.length.toLocaleString()} values.</p>
+        <p class="note">{t('advanced.groups.showingFirst', { count: info.values.length.toLocaleString('es') })}</p>
       {/if}
       <div class="lists">
         <div class="list">
-          <label for="group-ungrouped">Ungrouped values</label>
+          <label for="group-ungrouped">{t('advanced.groups.ungrouped')}</label>
           <select id="group-ungrouped" multiple size="14" bind:value={ungroupedSel} ondblclick={group}>
             {#each ungrouped as v (valueKey(v))}<option value={valueKey(v)}>{valueLabel(v)}</option>{/each}
           </select>
-          <button class="secondary" onclick={group} disabled={ungroupedSel.length === 0 && membersSel.length === 0} title="Put the selected values in a group">Group</button>
+          <button class="secondary" onclick={group} disabled={ungroupedSel.length === 0 && membersSel.length === 0} title={t('advanced.groups.groupTitle')}>{t('advanced.groups.group')}</button>
         </div>
         <div class="list">
-          <label for="group-members">Groups and members</label>
+          <label for="group-members">{t('advanced.groups.members')}</label>
           <select id="group-members" multiple size="14" bind:value={membersSel}>
             {#each draft.groups as g, gi (gi)}
               <option class="group" value={`g:${gi}`}>{g.name}</option>
               {#each g.values as v (valueKey(v))}<option class="member" value={`m:${valueKey(v)}`}>{'\u00a0\u00a0\u00a0\u00a0'}{valueLabel(v)}</option>{/each}
             {/each}
           </select>
-          <button class="secondary" onclick={ungroup} disabled={membersSel.length === 0} title="Take the selected members or groups out">Ungroup</button>
+          <button class="secondary" onclick={ungroup} disabled={membersSel.length === 0} title={t('advanced.groups.ungroupTitle')}>{t('advanced.groups.ungroup')}</button>
         </div>
       </div>
       {#if renamable !== null}
         <div class="row">
-          <label for="group-rename">Group name</label>
+          <label for="group-rename">{t('advanced.groups.groupName')}</label>
           <input id="group-rename" value={draft.groups[renamable]?.name ?? ''} oninput={(e) => edit(renameGroup(draft, renamable, e.currentTarget.value))} />
         </div>
       {/if}
       <div class="row">
-        <label class="check"><input type="checkbox" checked={draft.includeOther} onchange={(e) => edit({ ...draft, includeOther: e.currentTarget.checked })} /> Include Other group</label>
+        <label class="check"><input type="checkbox" checked={draft.includeOther} onchange={(e) => edit({ ...draft, includeOther: e.currentTarget.checked })} /> {t('advanced.groups.includeOther')}</label>
         {#if draft.includeOther}
-          <input aria-label="Other group name" value={draft.otherName} oninput={(e) => edit({ ...draft, otherName: e.currentTarget.value })} />
+          <input aria-label={t('advanced.groups.otherName')} value={draft.otherName} oninput={(e) => edit({ ...draft, otherName: e.currentTarget.value })} />
         {/if}
       </div>
       <p class="muted">
-        {draft.includeOther ? 'Values in no group, and new values, go to the Other group.' : 'Values in no group keep their own value.'}
+        {draft.includeOther ? t('advanced.groups.otherHint') : t('advanced.groups.ownValue')}
       </p>
     {:else}
       <div class="row">
-        <label for="bin-type">Bin type</label>
+        <label for="bin-type">{t('advanced.groups.binType')}</label>
         <select id="bin-type" value={draft.binType} onchange={(e) => edit({ ...draft, binType: e.currentTarget.value as BinType })}>
-          <option value="size">Size of bins</option>
-          <option value="count">Number of bins</option>
+          <option value="size">{t('advanced.groups.binSize')}</option>
+          <option value="count">{t('advanced.groups.binCount')}</option>
         </select>
       </div>
       <div class="row">
-        <span class="label">Min value</span><span class="value">{info.loaded ? valueLabel(info.min) : '(not loaded)'}</span>
-        <span class="label">Max value</span><span class="value">{info.loaded ? valueLabel(info.max) : '(not loaded)'}</span>
+        <span class="label">{t('advanced.groups.minValue')}</span><span class="value">{info.loaded ? valueLabel(info.min) : t('advanced.groups.notLoadedShort')}</span>
+        <span class="label">{t('advanced.groups.maxValue')}</span><span class="value">{info.loaded ? valueLabel(info.max) : t('advanced.groups.notLoadedShort')}</span>
       </div>
       {#if draft.binType === 'size'}
         <div class="row">
-          <label for="bin-size">Bin size</label>
+          <label for="bin-size">{t('advanced.groups.binSizeLabel')}</label>
           <input id="bin-size" inputmode="decimal" value={draft.binSize} oninput={(e) => edit({ ...draft, binSize: e.currentTarget.value })} />
           {#if date}
-            <select aria-label="Bin size unit" value={draft.unit} onchange={(e) => edit({ ...draft, unit: e.currentTarget.value as GroupDraft['unit'] })}>
+            <select aria-label={t('advanced.groups.binSizeUnit')} value={draft.unit} onchange={(e) => edit({ ...draft, unit: e.currentTarget.value as GroupDraft['unit'] })}>
               {#each DATE_UNITS as u (u.value)}<option value={u.value}>{u.label}</option>{/each}
             </select>
           {/if}
-          <button class="secondary" onclick={resetBins} disabled={info.suggestedBinSize == null} title="The size that makes about ten bins of the loaded values">Reset to default</button>
+          <button class="secondary" onclick={resetBins} disabled={info.suggestedBinSize == null} title={t('advanced.groups.resetTitle')}>{t('advanced.groups.reset')}</button>
         </div>
       {:else}
         <div class="row">
-          <label for="bin-count">Bin count</label>
+          <label for="bin-count">{t('advanced.groups.binCountLabel')}</label>
           <input id="bin-count" inputmode="numeric" value={draft.binCount} oninput={(e) => edit({ ...draft, binCount: e.currentTarget.value })} />
         </div>
-        <p class="muted">The bin size is computed from the loaded values when you choose OK{info.loaded ? '' : ' (the data is loaded first)'}.</p>
+        <p class="muted">{t('advanced.groups.binCountHint', { more: info.loaded ? '' : t('advanced.groups.binCountHintNotLoaded') })}</p>
       {/if}
-      <p class="muted">Each value goes to the bin that starts at the largest multiple of the bin size not above it; blanks stay blank.</p>
+      <p class="muted">{t('advanced.groups.binHint')}</p>
     {/if}
     {#if error}<p class="error" role="alert">{error}</p>{/if}
   </div>
   {#snippet footer()}
-    <button class="primary" onclick={() => void submit()} aria-disabled={busy}>{busy ? 'Applying…' : 'OK'}</button>
-    <button onclick={onclose}>Cancel</button>
+    <button class="primary" onclick={() => void submit()} aria-disabled={busy}>{busy ? t('system.action.applying') : t('system.action.ok')}</button>
+    <button onclick={onclose}>{t('system.action.cancel')}</button>
   {/snippet}
 </Modal>
 

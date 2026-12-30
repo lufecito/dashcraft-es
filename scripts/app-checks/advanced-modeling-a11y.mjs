@@ -135,15 +135,15 @@ try {
   check('reduced motion is emulated', await evaluate(`matchMedia('(prefers-reduced-motion: reduce)').matches`))
 
   // ---- Manage roles ----
-  const ROLES = dialog('Manage roles')
+  const ROLES = dialog('Administrar roles')
   const roleNames = `[...(${ROLES}?.querySelectorAll('input[name="role"]') ?? [])].map((r) => r.value)`
   check('A1 Enter on Modeling → Manage roles opens the dialog', await openFromRibbon('security', 'Administrar roles', `!!${ROLES}`))
   await waitFor(`${roleNames}.length === 3`, 5000)
-  await takesFocus('Manage roles')
-  await focus(`${dialogSel('Manage roles')} input[name="role"]`)
+  await takesFocus('Administrar roles')
+  await focus(`${dialogSel('Administrar roles')} input[name="role"]`)
   await down()
   check('A1 arrow keys select the next role', await waitFor(`document.querySelector('#role-name')?.value === 'Store Manager'`, 5000), await evaluate(`document.querySelector('#role-name')?.value`))
-  await focusExpr(`[...${ROLES}.querySelectorAll('button')].find((b) => b.textContent.trim() === 'New')`)
+  await focusExpr(`[...${ROLES}.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Nuevo')`)
   await enter()
   check('A1 Enter on New creates a role and focus goes to its name', await waitFor(`${roleNames}.includes('Untitled') && document.activeElement?.id === 'role-name'`, 10000), (await focused())?.name)
   await selectAll('#role-name')
@@ -151,13 +151,13 @@ try {
   await enter()
   check('A1 typing a name and Enter renames it', await waitFor(`${roleNames}.includes('Region North')`, 10000), JSON.stringify(await evaluate(roleNames)))
   // The rule builder from the keyboard: a table chosen with the arrow keys, the column list by type-ahead.
-  await focus(`${dialogSel('Manage roles')} input[name="role-table"]`)
+  await focus(`${dialogSel('Administrar roles')} input[name="role-table"]`)
   const firstTable = await evaluate(`document.activeElement.value`)
   await down()
   const nextTable = await evaluate(`document.activeElement.checked ? document.activeElement.value : null`)
   check('A1 arrow keys select the next table', !!nextTable && nextTable !== firstTable, `${firstTable} → ${nextTable}`)
-  await checker('Manage roles, rule builder', dialogSel('Manage roles'))
-  await named('Manage roles, rule builder', dialogSel('Manage roles'))
+  await checker('Manage roles, rule builder', dialogSel('Administrar roles'))
+  await named('Manage roles, rule builder', dialogSel('Administrar roles'))
   // Object security of Customers: the table radio, then the column's list by type-ahead.
   await focusExpr(`${ROLES}.querySelector('input[name="role-table"][value="Customers"]')`)
   await space()
@@ -165,27 +165,27 @@ try {
   check('A1 the object security lists show for Customers', await waitFor(`!!${olsSelect}`, 5000))
   await focusExpr(olsSelect)
   await press('n', 'KeyN', 78, 'n')
-  check('A1 type-ahead sets Email to None (object security)', await waitFor(`${olsSelect}.value === 'none' && ${ROLES}.querySelector('.status')?.textContent.includes('no longer sees')`, 10000), await evaluate(`${ROLES}.querySelector('.status')?.textContent`))
+  check('A1 type-ahead sets Email to None (object security)', await waitFor(`${olsSelect}.value === 'none' && ${ROLES}.querySelector('.status')?.textContent.includes('ya no ve')`, 10000), await evaluate(`${ROLES}.querySelector('.status')?.textContent`))
   check('A2 focus stays on the list after the edit', await waitFor(`document.activeElement === ${olsSelect}`, 3000), (await focused())?.name)
   check('A3 the edit is announced in a status region', await evaluate(`${ROLES}.querySelector('.status')?.getAttribute('role') === 'status'`))
   // Delete with the keyboard: focus goes to the confirmation, then back to New.
-  await focusExpr(`[...${ROLES}.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Delete')`)
+  await focusExpr(`[...${ROLES}.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Eliminar')`)
   await enter()
-  const confirmRole = `[...${ROLES}.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Delete role')`
+  const confirmRole = `[...${ROLES}.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Eliminar rol')`
   check('A1 Enter on Delete asks for confirmation', await waitFor(`!!${confirmRole}`, 5000))
   await focusExpr(confirmRole)
   await enter()
   check('A1 Enter on Delete role removes it', await waitFor(`!${roleNames}.includes('Region North')`, 10000))
-  check('A2 focus goes to New after the delete', await waitFor(`document.activeElement?.textContent?.trim() === 'New'`, 3000), (await focused())?.name)
-  await auditDialog('Manage roles', 'the ribbon')
+  check('A2 focus goes to New after the delete', await waitFor(`document.activeElement?.textContent?.trim() === 'Nuevo'`, 3000), (await focused())?.name)
+  await auditDialog('Administrar roles', 'the ribbon')
   await undo()
   check('A1 Ctrl+Z after closing brings the role back', await waitFor(`document.querySelector('.qat button[aria-label="Deshacer"]')?.title?.includes('object security') ?? false`, 10000), await evaluate(`document.querySelector('.qat button[aria-label="Deshacer"]')?.title`))
 
   // ---- Perspectives ----
-  const PERSP = dialog('Perspectives')
+  const PERSP = dialog('Perspectivas')
   check('A1 Enter on Modeling → Perspectives opens the dialog', await openFromRibbon('security', 'Perspectivas', `!!${PERSP}`))
-  await takesFocus('Perspectives')
-  await focusExpr(`[...${PERSP}.querySelectorAll('button')].find((b) => b.textContent.trim() === 'New')`)
+  await takesFocus('Perspectivas')
+  await focusExpr(`[...${PERSP}.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Nueva')`)
   await enter()
   check('A1 Enter on New creates a perspective and focus goes to its name', await waitFor(`document.activeElement?.id === 'perspective-name'`, 10000), (await focused())?.name)
   const tableBox = `${PERSP}.querySelector('.tree .table-row input[type="checkbox"]')`
@@ -197,15 +197,15 @@ try {
   if (await evaluate(`!!${expand}`)) {
     await focusExpr(expand)
     await enter()
-    check('A1 Enter expands a table to its members', await waitFor(`${expand}.getAttribute('aria-expanded') === 'true' && !!${PERSP}.querySelector('[role="group"][aria-label^="Objects of "] input[type="checkbox"]')`, 5000))
+    check('A1 Enter expands a table to its members', await waitFor(`${expand}.getAttribute('aria-expanded') === 'true' && !!${PERSP}.querySelector('[role="group"][aria-label^="Objetos de "] input[type="checkbox"]')`, 5000))
   }
-  await auditDialog('Perspectives', 'the ribbon')
+  await auditDialog('Perspectivas', 'the ribbon')
 
   // ---- Translations ----
-  const TRANS = dialog('Translations')
-  const GERMAN = `${TRANS}?.querySelector(${js(`input[aria-label="Caption of measure 'Orders'[Total Sales] in de-DE"]`)})`
+  const TRANS = dialog('Traducciones')
+  const GERMAN = `${TRANS}?.querySelector(${js(`input[aria-label="Título de medida 'Orders'[Total Sales] en de-DE"]`)})`
   check('A1 Enter on Modeling → Translations opens the dialog', await openFromRibbon('security', 'Traducciones', `!!${TRANS}`))
-  await takesFocus('Translations')
+  await takesFocus('Traducciones')
   check('the de-DE grid shows', await waitFor(`!!${GERMAN}`, 10000))
   await focusExpr(GERMAN)
   await typeText(' (Entwurf)')
@@ -224,7 +224,7 @@ try {
   await enter()
   check('A1 Enter in New culture adds it', await waitFor(`[...${TRANS}.querySelectorAll('input[name="culture"]')].some((r) => r.value === 'pt-PT')`, 10000))
   check('A3 the grid is a named table with column headers', await evaluate(`(() => { const t = ${TRANS}.querySelector('table'); return !!t?.getAttribute('aria-label') && t.querySelectorAll('th[scope="col"]').length >= 4 && t.querySelectorAll('th[scope="row"]').length > 0 })()`))
-  await auditDialog('Translations', 'the ribbon')
+  await auditDialog('Traducciones', 'the ribbon')
 
   // ---- Calculation group (Properties pane) ----
   check('A1 Enter on Modeling → Calculation group creates one', await openFromRibbon('calculations', 'Grupo de cálculo', `document.querySelector('.formula-bar textarea')?.value === 'Calculation item = SELECTEDMEASURE()'`))
@@ -295,12 +295,12 @@ try {
     await tab()
   }
   synOrder.push(await focused())
-  check('A2 Tab moves between the cultures\' Synonyms fields', synOrder.some((f) => f?.name === 'Synonyms (de-DE)'), synOrder.map((f) => f?.name).join(', '))
-  const synWeak = synOrder.filter((f) => f?.name?.startsWith('Synonyms') && (!f.ok || f.ratio < 3))
+  check('A2 Tab moves between the cultures\' Synonyms fields', synOrder.some((f) => f?.name === 'Sinónimos (de-DE)'), synOrder.map((f) => f?.name).join(', '))
+  const synWeak = synOrder.filter((f) => f?.name?.startsWith('Sinónimos') && (!f.ok || f.ratio < 3))
   check('A2 the Synonyms fields have focus rings at least 2 px and 3:1', synWeak.length === 0, synWeak.map((f) => `${f.name}: ${f.outline}, ${f.ratio}:1`).join('; '))
-  check('A3 the fields are labelled per culture', await evaluate(`__a11y.name(document.querySelector('#prop-synonyms-en-us')) === 'Synonyms (en-US)' && __a11y.name(document.querySelector('#prop-synonyms-de-de')) === 'Synonyms (de-DE)'`))
+  check('A3 the fields are labelled per culture', await evaluate(`__a11y.name(document.querySelector('#prop-synonyms-en-us')) === 'Sinónimos (en-US)' && __a11y.name(document.querySelector('#prop-synonyms-de-de')) === 'Sinónimos (de-DE)'`))
   await checker('Synonyms', '.field:has(#prop-synonyms-en-us), .field:has(#prop-synonyms-de-de)')
-  const uiaSyn = tree(['Synonyms (en-US)', 'Synonyms (de-DE)'])
+  const uiaSyn = tree(['Sinónimos (en-US)', 'Sinónimos (de-DE)'])
   check('A3 UI Automation exposes them as edits', uiaSyn.filter((l) => l.includes('ControlType.Edit')).length === 2, uiaSyn.join(' / '))
   await contrast('Synonyms', '.field:has(#prop-synonyms-en-us) label, .field:has(#prop-synonyms-de-de) label, #prop-synonyms-en-us')
   await borders('Synonyms', '#prop-synonyms-en-us, #prop-synonyms-de-de')

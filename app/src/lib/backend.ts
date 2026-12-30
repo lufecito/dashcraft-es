@@ -11,6 +11,7 @@
 // Degrades gracefully when the UI runs in a plain browser (`npm run dev`) without the backend.
 
 import { getCurrentWebview } from '@tauri-apps/api/webview'
+import { t } from './i18n'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { open, save as saveDialog } from '@tauri-apps/plugin-dialog'
 import {
@@ -101,25 +102,25 @@ const POWER_BI_EXTENSIONS = ['pbix', 'pbit', 'pbip', 'pbir', 'pbism', 'bim', 'tm
 export function describeError(error: AppError): string {
   switch (error.kind) {
     case 'notFound':
-      return `File not found: ${error.message}`
+      return t('backend.error.fileNotFound', { message: error.message })
     case 'permissionDenied':
-      return `Permission denied: ${error.message}`
+      return t('backend.error.permissionDenied', { message: error.message })
     case 'unsupported':
-      return `Cannot open: ${error.message}`
+      return t('backend.error.cannotOpen', { message: error.message })
     case 'invalidFile':
-      return `File refused: ${error.message}`
+      return t('backend.error.fileRefused', { message: error.message })
     case 'invalidArgument':
-      return `Invalid request: ${error.message}`
+      return t('backend.error.invalidRequest', { message: error.message })
     case 'io':
-      return `I/O error: ${error.message}`
+      return t('backend.error.io', { message: error.message })
     case 'noDocument':
-      return 'No document is open.'
+      return t('backend.error.noDocument')
     case 'unknownObject':
-      return `Object not found: ${error.message}`
+      return t('backend.error.objectNotFound', { message: error.message })
     case 'busy':
-      return `Busy: ${error.message}`
+      return t('backend.error.busy', { message: error.message })
     case 'internal':
-      return `Internal error: ${error.message}`
+      return t('backend.error.internal', { message: error.message })
   }
 }
 
@@ -140,7 +141,7 @@ function map<T, U>(outcome: Outcome<T>, f: (value: T) => U): Outcome<U> {
   return outcome.ok ? { ok: true, value: f(outcome.value) } : outcome
 }
 
-const NO_DOCUMENT: Outcome<never> = { ok: false, error: 'No document is open.', kind: 'noDocument' }
+const NO_DOCUMENT: Outcome<never> = { ok: false, error: t('backend.error.noDocument'), kind: 'noDocument' }
 
 // ---------------------------------------------------------------------------
 // The current document
@@ -489,10 +490,10 @@ function arrowTypeName(t: string): string {
 function derivedColumn(name: string, numeric: boolean, d: DerivedColumnOut): GridColumn {
   const [description, expression] =
     d.kind === 'people'
-      ? ['Session-only column added by "Parse people field" (not saved).', d.sourceColumn ? `Parse people field ([${d.sourceColumn}])` : null]
+      ? [t('backend.derived.peopleColumn'), d.sourceColumn ? t('backend.derived.parsePeople', { column: d.sourceColumn }) : null]
       : d.kind === 'expression'
-        ? ['Session-only DAX column (not saved).', d.dax ?? null]
-        : ['Session-only column (not saved).', null]
+        ? [t('backend.derived.daxColumn'), d.dax ?? null]
+        : [t('backend.derived.sessionColumn'), null]
   return { name, sourceName: d.sourceColumn ?? null, dataType: d.dataType, formatString: null, kind: 'derived', id: null, numeric, hidden: false, description, expression }
 }
 
@@ -605,7 +606,7 @@ function names(reportId: number, pageId: number | null): { report: string; page:
   return { report: unique ? report.name : String(index + 1), page: page?.name ?? null }
 }
 
-const NO_PAGE: Outcome<never> = { ok: false, error: 'The page is not in the open document.', kind: 'notFound' }
+const NO_PAGE: Outcome<never> = { ok: false, error: t('backend.error.pageMissing'), kind: 'notFound' }
 
 /** Report-level (plus page-level) filters as a filter spec for `measures`. */
 export async function reportFilters(reportId: number, pageId: number | null): Promise<Outcome<FilterSpec>> {
@@ -636,9 +637,9 @@ export async function loadCsv(table: string, path: string, options: CsvOptions):
   if (!doc) return NO_DOCUMENT
   const delimiter = ['\t', '\\t', 'tab', 'TAB'].includes(options.delimiter) ? '\t' : options.delimiter
   if ([...delimiter].length !== 1 || delimiter.charCodeAt(0) > 127 || /[\r\n]/.test(delimiter)) {
-    return { ok: false, error: `Invalid request: the delimiter must be one ASCII character, not ${JSON.stringify(options.delimiter)}`, kind: 'invalidParams' }
+    return { ok: false, error: t('backend.error.delimiter', { delimiter: JSON.stringify(options.delimiter) }), kind: 'invalidParams' }
   }
-  if (!path.trim()) return { ok: false, error: 'Invalid request: path is empty', kind: 'invalidParams' }
+  if (!path.trim()) return { ok: false, error: t('backend.error.pathEmpty'), kind: 'invalidParams' }
   const encoding = options.encoding?.trim() || null
   const result = await ops.dataLoadCsv({ docId: doc, table, path, options: { delimiter, hasHeader: options.hasHeader, encoding } })
   return map(result, (report) => {
@@ -786,7 +787,7 @@ export const daxService: DaxService = {
   async format(text) {
     const r = await ops.daxFormat({ text, kind: 'expression' })
     if (!r.ok) return { ok: false, error: r.error }
-    if (!r.value.ok) return { ok: false, error: r.value.diagnostic?.message ?? 'The expression has a syntax error.' }
+    if (!r.value.ok) return { ok: false, error: r.value.diagnostic?.message ?? t('backend.error.syntax') }
     return { ok: true, text: r.value.text }
   },
 }
@@ -1126,7 +1127,7 @@ export async function onOpenFileRequested(handler: (path: string) => void): Prom
 /** Native "Open" dialog for one file with the given extensions. `null` when cancelled. */
 export async function pickFile(title: string, filters: Array<{ name: string; extensions: string[] }>): Promise<string | null> {
   if (!hasBackend) return null
-  const selected = await open({ directory: false, multiple: false, title, filters: [...filters, { name: 'All files', extensions: ['*'] }] })
+  const selected = await open({ directory: false, multiple: false, title, filters: [...filters, { name: t('backend.dialog.allFiles'), extensions: ['*'] }] })
   return typeof selected === 'string' ? selected : null
 }
 
@@ -1135,14 +1136,14 @@ export async function pickPath(kind: 'file' | 'folder', title?: string): Promise
   if (!hasBackend) return null
   const selected = await open(
     kind === 'folder'
-      ? { directory: true, multiple: false, title: title ?? 'Open PBIP / TMDL folder' }
+      ? { directory: true, multiple: false, title: title ?? t('backend.dialog.openFolder') }
       : {
           directory: false,
           multiple: false,
-          title: title ?? 'Open Power BI file',
+          title: title ?? t('backend.dialog.openFile'),
           filters: [
-            { name: 'Power BI files', extensions: POWER_BI_EXTENSIONS },
-            { name: 'All files', extensions: ['*'] },
+            { name: t('backend.dialog.powerBiFiles'), extensions: POWER_BI_EXTENSIONS },
+            { name: t('backend.dialog.allFiles'), extensions: ['*'] },
           ],
         },
   )

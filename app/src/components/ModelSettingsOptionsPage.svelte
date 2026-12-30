@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import Icon from './Icon.svelte'
+  import { t } from '../lib/i18n'
   import { compatibilityNote, cultureOptions, discourageBlocker, modelSettingsBlocker, settingsMessage } from '../lib/modelSettings'
   import { ops } from '../lib/ops'
   import type { ModelSettingsOut, ModelSettingsUpdateParams } from '../lib/ops'
@@ -61,7 +62,7 @@
 </script>
 
 <div class="settings-page" aria-busy={busy}>
-  <h2>{section === 'regional' ? 'Regional settings' : 'Model'}</h2>
+  <h2>{section === 'regional' ? t('advanced.modelSettings.regional') : t('advanced.modelSettings.model')}</h2>
   {#if blocker}
     <p class="muted">{blocker}</p>
   {/if}
@@ -70,28 +71,28 @@
   {/if}
   {#if section === 'regional'}
     <label class="field">
-      <strong>Model culture</strong>
-      <span class="muted">Formats numbers and dates in DAX and visuals and sets the model's sort and comparison rules.</span>
+      <strong>{t('advanced.modelSettings.culture')}</strong>
+      <span class="muted">{t('advanced.modelSettings.cultureHint')}</span>
       <select
         value={settings?.culture ?? ''}
         {disabled}
-        onchange={(e) => void update({ culture: (e.currentTarget as HTMLSelectElement).value }, 'Model culture')}
+        onchange={(e) => void update({ culture: (e.currentTarget as HTMLSelectElement).value }, t('advanced.modelSettings.culture'))}
       >
-        {#if !settings?.culture}<option value="" disabled>(none)</option>{/if}
+        {#if !settings?.culture}<option value="" disabled>{t('advanced.modelSettings.none')}</option>{/if}
         {#each cultureOptions(settings?.supportedCultures ?? [], settings?.culture) as tag (tag)}
           <option value={tag}>{tag}</option>
         {/each}
       </select>
     </label>
     <label class="field">
-      <strong>Locale for import</strong>
-      <span class="muted">The culture Power Query uses to read text into numbers and dates (the model's source query culture).</span>
+      <strong>{t('advanced.modelSettings.importLocale')}</strong>
+      <span class="muted">{t('advanced.modelSettings.importLocaleHint')}</span>
       <select
         value={settings?.sourceQueryCulture ?? ''}
         {disabled}
-        onchange={(e) => void update({ sourceQueryCulture: (e.currentTarget as HTMLSelectElement).value }, 'Locale for import')}
+        onchange={(e) => void update({ sourceQueryCulture: (e.currentTarget as HTMLSelectElement).value }, t('advanced.modelSettings.importLocale'))}
       >
-        {#if !settings?.sourceQueryCulture}<option value="" disabled>(none)</option>{/if}
+        {#if !settings?.sourceQueryCulture}<option value="" disabled>{t('advanced.modelSettings.none')}</option>{/if}
         {#each cultureOptions(settings?.supportedCultures ?? [], settings?.sourceQueryCulture) as tag (tag)}
           <option value={tag}>{tag}</option>
         {/each}
@@ -104,27 +105,27 @@
         type="checkbox"
         checked={settings?.discourageImplicitMeasures ?? false}
         disabled={disabled || keepOn != null}
-        onchange={(e) => void update({ discourageImplicitMeasures: (e.currentTarget as HTMLInputElement).checked }, 'Discourage implicit measures')}
+        onchange={(e) => void update({ discourageImplicitMeasures: (e.currentTarget as HTMLInputElement).checked }, t('advanced.modelSettings.discourage'))}
       />
       <span>
-        <strong>Discourage implicit measures</strong>
-        <span class="muted">Visuals take measures, not summarized columns, in their value wells. {keepOn ?? ''}</span>
+        <strong>{t('advanced.modelSettings.discourage')}</strong>
+        <span class="muted">{t('advanced.modelSettings.discourageHint')}{keepOn ? ` ${keepOn}` : ''}</span>
       </span>
     </label>
     <div class="field">
-      <strong>Compatibility level</strong>
-      <span>{settings?.compatibilityLevel ?? '(none)'}</span>
+      <strong>{t('advanced.modelSettings.compatibility')}</strong>
+      <span>{settings?.compatibilityLevel ?? t('advanced.modelSettings.noneLower')}</span>
       {#if settings}
         <span class="muted small">{compatibilityNote(settings)}</span>
         {#if settings.raisableCompatibilityLevels.length > 0}
           <span class="row">
-            <select aria-label="New compatibility level" {disabled} value={level ?? ''} onchange={(e) => (level = Number((e.currentTarget as HTMLSelectElement).value) || null)}>
-              <option value="" disabled>Raise to…</option>
+            <select aria-label={t('advanced.modelSettings.newCompatibility')} {disabled} value={level ?? ''} onchange={(e) => (level = Number((e.currentTarget as HTMLSelectElement).value) || null)}>
+              <option value="" disabled>{t('advanced.modelSettings.raiseTo')}</option>
               {#each settings.raisableCompatibilityLevels as l (l)}
                 <option value={l}>{l}</option>
               {/each}
             </select>
-            <button disabled={disabled || level == null} onclick={() => level != null && void update({ compatibilityLevel: level }, 'Compatibility level')}>Raise</button>
+            <button disabled={disabled || level == null} onclick={() => level != null && void update({ compatibilityLevel: level }, t('advanced.modelSettings.compatibility'))}>{t('advanced.modelSettings.raise')}</button>
           </span>
         {/if}
       {/if}

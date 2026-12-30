@@ -14,7 +14,7 @@ import { CTRL, js, launch, reporter, sleep, title } from './cdp.mjs'
 
 const { check, finish } = reporter()
 const dialog = (name) => `document.querySelector(${js(`[role="dialog"][aria-label="${name}"]`)})`
-const PERSPECTIVES = dialog('Perspectives')
+const PERSPECTIVES = dialog('Perspectivas')
 const names = `[...(${PERSPECTIVES}?.querySelectorAll('input[name="perspective"]') ?? [])].map((r) => r.value)`
 const qatUndo = `(document.querySelector('.qat button[aria-label="Deshacer"]')?.title ?? '')`
 const status = `(${PERSPECTIVES}?.querySelector('.status')?.textContent ?? '')`
@@ -31,7 +31,7 @@ const memberBox = (table, member) =>
 const dataTables = `[...document.querySelectorAll('[role="tree"] > li .table-row .name')].map((n) => n.textContent)`
 const dataTable = (table) => `[...document.querySelectorAll('[role="tree"] > li')].find((li) => li.querySelector('.table-row .name')?.textContent === ${js(table)})`
 const fields = (table) => `[...(${dataTable(table)}?.querySelectorAll('ul .name') ?? [])].map((n) => n.textContent)`
-const stopViewing = `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Stop viewing')`
+const stopViewing = `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Dejar de ver como')`
 
 let session
 try {
@@ -60,16 +60,16 @@ try {
     return (await ribbonCommand('security', 'Perspectivas')) && (await waitFor(`!!${PERSPECTIVES}`, 5000))
   }
   const closePerspectives = async () => {
-    await click(button('Close'))
+    await click(button('Cerrar'))
     return waitFor(`!${PERSPECTIVES}`, 5000)
   }
 
   check('the document opens', await waitFor(`${title}.includes('AcmeOutfitters')`, 60000))
   check('Modeling → Perspectives opens the dialog', await openPerspectives())
-  check('Acme has no perspectives', await waitFor(`${names}.length === 0 && ${PERSPECTIVES}.textContent.includes('no perspectives')`, 5000))
+  check('Acme has no perspectives', await waitFor(`${names}.length === 0 && ${PERSPECTIVES}.textContent.includes('no tiene perspectivas')`, 5000))
 
   // New, rename.
-  check('New is clicked', await click(button('New')))
+  check('New is clicked', await click(button('Nueva')))
   check('New creates Perspective', await waitFor(`${names}.join('|') === 'Perspective' && ${nameField}?.value === 'Perspective'`, 10000), JSON.stringify(await evaluate(names)))
   check('QAT Undo names it', await waitFor(`${qatUndo}.includes("New perspective 'Perspective'")`, 5000), await evaluate(qatUndo))
   check('the title is marked', await waitFor(`${title}.includes('*')`, 5000))
@@ -79,9 +79,9 @@ try {
 
   // A table with all its objects; single members of another.
   check('Stores is checked', await click(tableBox('Stores')))
-  check('Stores is in with all its objects', await waitFor(`${tableBox('Stores')}.checked && ${status}.includes("shows all of 'Stores'")`, 10000), `${await evaluate(status)} ${await evaluate(alert)}`)
+  check('Stores is in with all its objects', await waitFor(`${tableBox('Stores')}.checked && ${status}.includes("muestra todo 'Stores'")`, 10000), `${await evaluate(status)} ${await evaluate(alert)}`)
   check('QAT Undo names the edit', await waitFor(`${qatUndo}.includes("Edit perspective 'Store view'")`, 5000), await evaluate(qatUndo))
-  check('Orders expands', await click(`${tableRow('Orders')}?.querySelector('button[aria-label="Expand Orders"]')`))
+  check('Orders expands', await click(`${tableRow('Orders')}?.querySelector('button[aria-label="Expandir Orders"]')`))
   check('Orders lists its members', await waitFor(`!!${memberBox('Orders', 'Total Sales')} && !!${memberBox('Orders', 'Order Date')}`, 5000))
   check('Total Sales is checked', await click(memberBox('Orders', 'Total Sales')))
   check('Orders is in with some objects', await waitFor(`${tableBox('Orders')}.indeterminate && ${memberBox('Orders', 'Total Sales')}.checked`, 10000), `${await evaluate(status)} ${await evaluate(alert)}`)
@@ -89,30 +89,30 @@ try {
   await evaluate(`${memberBox('Orders', 'Order Date')}.focus(), true`)
   await key(' ', 'Space', 32)
   check('Space checks Order Date', await waitFor(`${memberBox('Orders', 'Order Date')}.checked && ${status}.includes("'Orders'[Order Date]")`, 10000), `${await evaluate(status)} ${await evaluate(alert)}`)
-  check('the list counts its objects', await evaluate(`${PERSPECTIVES}.querySelector('.list .item')?.textContent.includes('object')`))
+  check('the list counts its objects', await evaluate(`${PERSPECTIVES}.querySelector('.list .item')?.textContent.includes('objeto')`))
 
   // A duplicate name is refused in place (one perspective: create a second to clash with).
-  await click(button('New'))
+  await click(button('Nueva'))
   check('a second perspective is created', await waitFor(`${names}.length === 2 && ${nameField}?.value === 'Perspective'`, 10000), JSON.stringify(await evaluate(names)))
   await fill(nameField, 'STORE VIEW', false)
-  check('a duplicate name is refused in place', await waitFor(`(document.querySelector('#perspective-name-error')?.textContent ?? '').includes('already exists')`, 5000))
+  check('a duplicate name is refused in place', await waitFor(`(document.querySelector('#perspective-name-error')?.textContent ?? '').includes('Ya existe')`, 5000))
   await fill(nameField, 'Perspective', false)
-  await click(button('Delete'))
-  await click(button('Delete perspective'))
+  await click(button('Eliminar'))
+  await click(button('Eliminar perspectiva'))
   check('Delete removes it', await waitFor(`${names}.join('|') === 'Store view'`, 10000), JSON.stringify(await evaluate(names)))
   check('the dialog closes', await closePerspectives())
 
   // View as the perspective: the Data pane lists only its objects.
   check('Data pane lists Customers first', await waitFor(`${dataTables}.includes('Customers')`, 10000), JSON.stringify(await evaluate(dataTables)))
   await evaluate(`${tab('Modelado')}?.click(), true`)
-  check('Modeling → View as opens', (await ribbonCommand('security', 'Ver como')) && (await waitFor(`!!${dialog('View as roles')}`, 5000)))
+  check('Modeling → View as opens', (await ribbonCommand('security', 'Ver como')) && (await waitFor(`!!${dialog('Ver como roles')}`, 5000)))
   check(
     'View as offers the perspective',
     await evaluate(`(() => { const s = document.querySelector('#view-as-perspective'); if (!s) return false; s.value = 'Store view'; s.dispatchEvent(new Event('change', { bubbles: true })); return s.value === 'Store view' })()`),
   )
-  await click(`[...${dialog('View as roles')}.querySelectorAll('button')].find((b) => b.textContent.trim() === 'OK')`)
-  check('View as the perspective applies', await waitFor(`!${dialog('View as roles')} && !!${stopViewing}`, 15000))
-  check('the bar names the perspective', await evaluate(`document.querySelector('.bar.view-as')?.textContent.includes("perspective 'Store view'")`))
+  await click(`[...${dialog('Ver como roles')}.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Aceptar')`)
+  check('View as the perspective applies', await waitFor(`!${dialog('Ver como roles')} && !!${stopViewing}`, 15000))
+  check('the bar names the perspective', await evaluate(`document.querySelector('.bar.view-as')?.textContent.includes('Perspectiva: Store view')`))
   check('the Data pane lists only its tables', await waitFor(`${dataTables}.join('|') === 'Orders|Stores' || ${dataTables}.join('|') === 'Stores|Orders'`, 10000), JSON.stringify(await evaluate(dataTables)))
   await evaluate(`(() => { const li = ${dataTable('Orders')}; if (li && li.getAttribute('aria-expanded') !== 'true') li.querySelector('.twisty').click(); return true })()`)
   await sleep(300)
@@ -127,9 +127,9 @@ try {
 
   // Delete, then undo.
   check('Perspectives opens again', await openPerspectives())
-  await click(button('Delete'))
-  check('Delete asks first', await waitFor(`!!${button('Delete perspective')}`, 5000))
-  await click(button('Delete perspective'))
+  await click(button('Eliminar'))
+  check('Delete asks first', await waitFor(`!!${button('Eliminar perspectiva')}`, 5000))
+  await click(button('Eliminar perspectiva'))
   check('Delete removes the perspective', await waitFor(`${names}.length === 0`, 10000), JSON.stringify(await evaluate(names)))
   check('QAT Undo names the delete', await waitFor(`${qatUndo}.includes('Undo Delete perspective')`, 5000), await evaluate(qatUndo))
   await closePerspectives()

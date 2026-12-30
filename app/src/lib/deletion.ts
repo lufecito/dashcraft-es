@@ -5,6 +5,7 @@
 
 import type { ColumnDto } from './bindings.ts'
 import type { DependentOut } from './ops.gen.ts'
+import { t } from './i18n.ts'
 
 /** The object kinds with a delete command. */
 export type DeleteKind = 'table' | 'column' | 'measure' | 'hierarchy' | 'relationship'
@@ -43,38 +44,38 @@ export function deleteKind(kind: string): DeleteKind | null {
 }
 
 const GROUPS: readonly (readonly [string, string])[] = [
-  ['measure', 'Measures'],
-  ['calculatedColumn', 'Calculated columns'],
-  ['calculatedTable', 'Calculated tables'],
-  ['calculationGroup', 'Calculation groups'],
-  ['calculationItem', 'Calculation items'],
-  ['table', 'Tables'],
-  ['expression', 'Expressions'],
-  ['role', 'Roles'],
-  ['relationship', 'Relationships'],
-  ['level', 'Hierarchy levels'],
-  ['sortBy', 'Sort by column'],
-  ['reportMeasure', 'Report measures'],
-  ['derivedColumn', 'Report columns'],
-  ['visual', 'Visuals'],
-  ['pageFilter', 'Page filters'],
-  ['reportFilter', 'Report filters'],
+  ['measure', t('system.deletion.group.measures')],
+  ['calculatedColumn', t('system.deletion.group.calculatedColumns')],
+  ['calculatedTable', t('system.deletion.group.calculatedTables')],
+  ['calculationGroup', t('system.deletion.group.calculationGroups')],
+  ['calculationItem', t('system.deletion.group.calculationItems')],
+  ['table', t('system.deletion.group.tables')],
+  ['expression', t('system.deletion.group.expressions')],
+  ['role', t('system.deletion.group.roles')],
+  ['relationship', t('system.deletion.group.relationships')],
+  ['level', t('system.deletion.group.hierarchyLevels')],
+  ['sortBy', t('system.deletion.group.sortBy')],
+  ['reportMeasure', t('system.deletion.group.reportMeasures')],
+  ['derivedColumn', t('system.deletion.group.reportColumns')],
+  ['visual', t('system.deletion.group.visuals')],
+  ['pageFilter', t('system.deletion.group.pageFilters')],
+  ['reportFilter', t('system.deletion.group.reportFilters')],
 ]
 
 const PROPERTIES: Record<string, string> = {
-  expression: 'expression',
-  filterExpression: 'row filter',
-  formatStringDefinition: 'format string expression',
-  detailRowsDefinition: 'detail rows expression',
-  fields: 'fields',
-  filters: 'filters',
-  table: 'table',
-  fromColumn: 'from column',
-  toColumn: 'to column',
-  tablePermission: 'table permission',
-  column: 'level column',
-  sortByColumn: 'sort by column',
-  filterPath: 'loses its filter path',
+  expression: t('system.deletion.prop.expression'),
+  filterExpression: t('system.deletion.prop.filterExpression'),
+  formatStringDefinition: t('system.deletion.prop.formatStringDefinition'),
+  detailRowsDefinition: t('system.deletion.prop.detailRowsDefinition'),
+  fields: t('system.deletion.prop.fields'),
+  filters: t('system.deletion.prop.filters'),
+  table: t('system.deletion.prop.table'),
+  fromColumn: t('system.deletion.prop.fromColumn'),
+  toColumn: t('system.deletion.prop.toColumn'),
+  tablePermission: t('system.deletion.prop.tablePermission'),
+  column: t('system.deletion.prop.column'),
+  sortByColumn: t('system.deletion.prop.sortByColumn'),
+  filterPath: t('system.deletion.prop.filterPath'),
 }
 
 /** A dependent's property in words (`filterPath` → "loses its filter path"). */
@@ -86,7 +87,7 @@ export function propertyLabel(property: string): string {
 export function groupDependents(dependents: DependentOut[]): DependentGroup[] {
   const groups = new Map<string, DependentGroup>()
   for (const [kind, label] of GROUPS) groups.set(kind, { kind, label, items: [] })
-  const other: DependentGroup = { kind: 'other', label: 'Other', items: [] }
+  const other: DependentGroup = { kind: 'other', label: t('system.deletion.group.other'), items: [] }
   for (const d of dependents) {
     const group = groups.get(d.kind) ?? other
     group.items.push({ location: d.location, property: d.property })
@@ -95,39 +96,39 @@ export function groupDependents(dependents: DependentOut[]): DependentGroup[] {
 }
 
 const NOUNS: Record<DeleteKind, string> = {
-  table: 'table',
-  column: 'column',
-  measure: 'measure',
-  hierarchy: 'hierarchy',
-  relationship: 'relationship',
+  table: t('system.deletion.noun.table'),
+  column: t('system.deletion.noun.column'),
+  measure: t('system.deletion.noun.measure'),
+  hierarchy: t('system.deletion.noun.hierarchy'),
+  relationship: t('system.deletion.noun.relationship'),
 }
 
 /** The dialog's title: "Delete column". */
 export function deleteTitle(kind: DeleteKind): string {
-  return `Delete ${NOUNS[kind]}`
+  return t('system.deletion.title', { kind: NOUNS[kind] })
 }
 
 /** The question: "Delete the column 'Line Cost' from 'Orders'? You can undo it." */
 export function deleteQuestion(check: Pick<DeletionCheck, 'kind' | 'name' | 'table'>): string {
-  const what = check.kind === 'relationship' ? `the relationship ${check.name}` : `the ${NOUNS[check.kind]} '${check.name}'`
-  const from = check.table != null && check.kind !== 'table' && check.kind !== 'relationship' ? ` from '${check.table}'` : ''
-  return `Delete ${what}${from}? You can undo it.`
+  if (check.kind === 'relationship') return t('system.deletion.question.relationship', { name: check.name })
+  const from = check.table != null && check.kind !== 'table' ? t('system.deletion.from', { table: check.table }) : ''
+  return t('system.deletion.question.object', { kind: NOUNS[check.kind], name: check.name, from })
 }
 
 /** The line above the grouped dependents. */
 export function dependentsHeading(check: Pick<DeletionCheck, 'kind' | 'dependents'>): string {
   const n = check.dependents.length
-  if (n === 0) return 'Nothing in the model or the reports refers to it.'
+  if (n === 0) return t('system.deletion.dependents.none')
   if (check.kind === 'relationship' && check.dependents.every((d) => d.property === 'filterPath')) {
-    return n === 1 ? 'This visual uses the filter path the relationship makes:' : `These ${n} visuals use the filter path the relationship makes:`
+    return n === 1 ? t('system.deletion.dependents.filterPathOne') : t('system.deletion.dependents.filterPathOther', { count: n })
   }
-  return n === 1 ? 'This refers to it and will break:' : `These ${n} refer to it and will break:`
+  return n === 1 ? t('system.deletion.dependents.one') : t('system.deletion.dependents.other', { count: n })
 }
 
 /** The line above what goes with the object, or `null` when nothing does. */
 export function removedHeading(check: Pick<DeletionCheck, 'kind' | 'removed'>): string | null {
   if (check.removed.length === 0) return null
-  return check.kind === 'column' ? 'Deleting it also removes what uses it in the model:' : 'Deleting it also removes:'
+  return check.kind === 'column' ? t('system.deletion.removed.column') : t('system.deletion.removed.other')
 }
 
 /** The dialog's text as plain lines (the e2e and screen-reader summary), each group capped at `limit`. */
@@ -142,9 +143,9 @@ export function deletionLines(check: DeletionCheck, limit = 8): string[] {
   for (const g of groupDependents(check.dependents)) {
     lines.push(`${g.label} (${g.items.length})`)
     for (const d of g.items.slice(0, limit)) lines.push(`• ${d.location} (${propertyLabel(d.property)})`)
-    if (g.items.length > limit) lines.push(`… and ${g.items.length - limit} more`)
+    if (g.items.length > limit) lines.push(t('system.deletion.more', { count: g.items.length - limit }))
   }
-  for (const w of check.warnings) lines.push(`Note: ${w}`)
+  for (const w of check.warnings) lines.push(t('system.deletion.note', { warning: w }))
   return lines
 }
 
@@ -162,10 +163,10 @@ export function columnDeleteBlocker(column: Pick<ColumnDto, 'kind'>): string | n
     case 'calculated':
       return null
     case 'data':
-      return "A data column comes from the table's query, which cannot be edited yet: only calculated columns can be deleted"
+      return t('system.deletion.blocker.dataColumn')
     case 'calculatedTableColumn':
-      return "A calculated table's columns come from its expression: change the expression instead"
+      return t('system.deletion.blocker.calculatedTable')
     default:
-      return "The table's internal row-number column cannot be deleted"
+      return t('system.deletion.blocker.rowNumber')
   }
 }

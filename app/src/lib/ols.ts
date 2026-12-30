@@ -5,12 +5,13 @@
 
 import type { ModelTreeDto } from './bindings.ts'
 import type { HiddenObjectsOut, ObjectPermissionParam, SecurityRoleOut, SetObjectPermissionParams, ViewAsOut } from './ops.gen.ts'
+import { t } from './i18n.ts'
 
 /** The settings the dialog offers, in menu order: `default` and `read` show the object, `none` hides it. */
 export const OBJECT_PERMISSIONS: readonly { value: ObjectPermissionParam; label: string }[] = [
-  { value: 'default', label: 'Default (visible)' },
-  { value: 'read', label: 'Read' },
-  { value: 'none', label: 'None (hidden)' },
+  { value: 'default', label: t('advanced.ols.default') },
+  { value: 'read', label: t('advanced.ols.read') },
+  { value: 'none', label: t('advanced.ols.none') },
 ]
 
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase()
@@ -56,7 +57,9 @@ export function objectPermissionParams(docId: string, role: string, table: strin
 /** The status line after a change. */
 export function objectPermissionMessage(role: string, table: string, column: string | null, value: ObjectPermissionParam): string {
   const object = column === null ? `'${table}'` : `'${table}'[${column}]`
-  return value === 'none' ? `Role '${role}' no longer sees ${object}` : `Role '${role}' sees ${object}`
+  return value === 'none'
+    ? t('advanced.ols.noLongerSees', { role, object })
+    : t('advanced.ols.sees', { role, object })
 }
 
 /** What the view's roles hide, or `null` when nothing (no view, or no object-level security). */

@@ -35,9 +35,9 @@ try {
   /** The table's Data pane menu: the date table entries' state, or `null`. */
   const dateMenu = async (table) => {
     await evaluate(`(() => { const r = ${tableRow(table)}; const b = r.getBoundingClientRect(); r.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: b.left + 20, clientY: b.top + 5 })); return true })()`)
-    if (!(await waitFor(`!!${menuItem('Mark as date table')}`, 5000))) return null
+    if (!(await waitFor(`!!${menuItem('Marcar como tabla de fechas')}`, 5000))) return null
     return evaluate(`(() => {
-      const mark = ${menuItem('Mark as date table')}, settings = ${menuItem('Date table settings')}
+      const mark = ${menuItem('Marcar como tabla de fechas')}, settings = ${menuItem('Configuración de tabla de fechas')}
       return { checked: !!mark.querySelector('.check svg'), enabled: !mark.disabled, title: mark.title, settings: !settings.disabled }
     })()`)
   }
@@ -60,11 +60,11 @@ try {
 
   let menu = await dateMenu('Date')
   check('the Date menu shows it as the date table', menu?.checked && menu.enabled && menu.settings, JSON.stringify(menu))
-  await choose('Date table settings')
+  await choose('Configuración de tabla de fechas')
   check('Date table settings opens the dialog', await waitFor(`!!${dialog}`, 5000))
   check('the toggle is on with Date chosen', await evaluate(`${toggle}.checked && ${column}.value === 'Date'`))
   const valid = await waitFor(`${result}.includes('Validated successfully') && ${result}`, 30000)
-  check('Date validates', valid?.includes('731 dates from 2024-01-01 to 2025-12-31'), valid ?? (await evaluate(result)))
+  check('Date validates', valid?.includes('731 fechas del 2024-01-01 al 2025-12-31'), valid ?? (await evaluate(result)))
 
   const repeated = await pick('Month Start')
   check('a column with repeated dates fails validation', /duplicate|repeated|more than once/i.test(repeated ?? '') && repeated.includes('2024-01-01'), repeated)
@@ -77,7 +77,7 @@ try {
   await evaluate(`${button('Aceptar')}.click(), true`)
   check('OK closes the dialog', await waitFor(`!${dialog}`, 15000))
   check('unmarking marks the title', await waitFor(`${title}.includes('*')`, 10000))
-  check('the status bar names it', await waitFor(`${message}.includes("Unmark 'Date'")`, 5000), await evaluate(message))
+  check('the status bar names it', await waitFor(`${message}.includes("Desmarcar 'Date'")`, 5000), await evaluate(message))
   check('QAT Undo names it', (await evaluate(qatUndo)).includes('Unmark as date table'), await evaluate(qatUndo))
   await key('Escape', 'Escape', 27)
   menu = await dateMenu('Date')
@@ -90,8 +90,8 @@ try {
   await evaluate(`${tab('Herramientas de tabla')}.click(), true`)
   check('Table tools → Mark as date table is enabled', await waitFor(`${ribbonButton('Marcar como tabla de fechas')}?.disabled === false`, 5000))
   await evaluate(`${ribbonButton('Marcar como tabla de fechas')}.click(), true`)
-  check('its dropdown has Date table settings, disabled', await waitFor(`${menuItem('Date table settings')}?.disabled === true`, 5000))
-  await choose('Mark as date table')
+  check('its dropdown has Date table settings, disabled', await waitFor(`${menuItem('Configuración de tabla de fechas')}?.disabled === true`, 5000))
+  await choose('Marcar como tabla de fechas')
   check('Mark as date table opens the dialog', await waitFor(`!!${dialog}`, 5000))
   check('Date is chosen and validates', await waitFor(`${column}?.value === 'Date' && ${result}.includes('Validated successfully')`, 30000), await evaluate(result))
   await evaluate(`${button('Aceptar')}.click(), true`)
@@ -104,14 +104,14 @@ try {
   // Tables that fail: Orders' date columns, a calculation group.
   menu = await dateMenu('Orders')
   check('Orders can open the dialog', menu?.enabled && !menu.checked, JSON.stringify(menu))
-  await choose('Mark as date table')
+  await choose('Marcar como tabla de fechas')
   check('the dialog opens for Orders', await waitFor(`!!${dialog}`, 5000))
   const blanks = await pick('Ship Date')
   check('Orders[Ship Date] fails: blanks', /blank/i.test(blanks ?? ''), blanks)
   check('OK is disabled for blanks', !(await okEnabled()))
   const orders = await pick('Order Date')
   check('Orders[Order Date] fails: repeated dates', /duplicate|repeated|more than once/i.test(orders ?? ''), orders)
-  await evaluate(`${button('Cancel')}.click(), true`)
+  await evaluate(`${button('Cancelar')}.click(), true`)
   check('Cancel closes the dialog', await waitFor(`!${dialog}`, 5000))
   menu = await dateMenu('Orders')
   check('Orders is still not a date table', menu && !menu.checked, JSON.stringify(menu))

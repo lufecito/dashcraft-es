@@ -6,6 +6,7 @@
 
 import type { ModelTreeDto, TableDto } from './bindings.ts'
 import type { PerspectiveOut, PerspectiveTableOut, PerspectiveTableParam, PerspectiveUpdateParams, ViewAsOut } from './ops.gen.ts'
+import { t } from './i18n.ts'
 
 /** The kinds of member a perspective table lists. */
 export type MemberKind = 'columns' | 'measures' | 'hierarchies'
@@ -116,8 +117,8 @@ export function memberCount(perspective: Pick<PerspectiveOut, 'tables'>, tables:
 /** Why `name` cannot be the name of the perspective `current` (null when it can). */
 export function perspectiveNameError(name: string, perspectives: readonly Pick<PerspectiveOut, 'name'>[], current: string | null): string | null {
   const n = name.trim()
-  if (n === '') return 'Enter a name'
-  if (perspectives.some((p) => same(p.name, n) && !(current !== null && same(p.name, current)))) return `A perspective named '${n}' already exists`
+  if (n === '') return t('advanced.perspectives.enterName')
+  if (perspectives.some((p) => same(p.name, n) && !(current !== null && same(p.name, current)))) return t('advanced.perspectives.nameExists', { name: n })
   return null
 }
 
@@ -154,8 +155,8 @@ export function perspectiveTree<T extends ModelTreeDto>(tree: T, viewAs: Pick<Vi
  */
 export function viewAsLabel(view: Pick<ViewAsOut, 'roles' | 'userName' | 'perspective' | 'culture'>): string {
   const roles = view.roles.join(', ')
-  const who = view.userName ? (roles ? `${roles} as ${view.userName}` : view.userName) : roles
-  const perspective = view.perspective ? `perspective '${view.perspective}'` : ''
-  const culture = view.culture ? `culture '${view.culture}'` : ''
-  return [who, perspective, culture].filter(Boolean).join(' · ') || 'a user'
+  const who = view.userName ? (roles ? t('advanced.viewAs.labelAs', { roles, user: view.userName }) : view.userName) : roles
+  const perspective = view.perspective ? t('advanced.viewAs.labelPerspective', { name: view.perspective }) : ''
+  const culture = view.culture ? t('advanced.viewAs.labelCulture', { name: view.culture }) : ''
+  return [who, perspective, culture].filter(Boolean).join(' · ') || t('advanced.viewAs.labelUser')
 }

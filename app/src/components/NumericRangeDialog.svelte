@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import Modal from './Modal.svelte'
+  import { t } from '../lib/i18n'
   import type { CreateWhatIfParams } from '../lib/ops.gen'
   import { DATA_TYPES, checkDraft, countNote, newDraft, type WhatIfDraft } from '../lib/whatIf'
 
@@ -33,7 +34,7 @@
 
   const checked = $derived(checkDraft(draft, tables, measures))
   const note = $derived('count' in checked ? countNote(checked.count) : null)
-  const summary = $derived('count' in checked ? `${checked.count.toLocaleString('en-US')} values` : '')
+  const summary = $derived('count' in checked ? t('advanced.whatIf.summary', { count: checked.count.toLocaleString('es') }) : '')
 
   async function submit() {
     if (busy) return
@@ -65,39 +66,39 @@
   }
 </script>
 
-<Modal title="Parameters" width={460} {onclose}>
+<Modal title={t('advanced.whatIf.title')} width={460} {onclose}>
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="content" onkeydown={keydown}>
-    <p class="muted">Numeric range: let report readers pick a number with a slider and use it in measures as <code>[{draft.name.trim() || 'Parameter'} Value]</code>.</p>
+    <p class="muted">{t('advanced.whatIf.introBefore')}<code>[{draft.name.trim() || 'Parameter'} Value]</code>.</p>
     <div class="grid">
-      <label for="wi-name">Name</label>
+      <label for="wi-name">{t('advanced.whatIf.name')}</label>
       <input id="wi-name" bind:value={draft.name} oninput={() => (error = null)} />
-      <label for="wi-type">Data type</label>
+      <label for="wi-type">{t('advanced.whatIf.dataType')}</label>
       <select id="wi-type" bind:value={draft.dataType} onchange={() => (error = null)}>
         {#each DATA_TYPES as t (t.value)}
           <option value={t.value}>{t.label}</option>
         {/each}
       </select>
-      <label for="wi-min">Minimum</label>
+      <label for="wi-min">{t('advanced.whatIf.minimum')}</label>
       <input id="wi-min" inputmode="decimal" bind:value={draft.minimum} oninput={() => (error = null)} />
-      <label for="wi-max">Maximum</label>
+      <label for="wi-max">{t('advanced.whatIf.maximum')}</label>
       <input id="wi-max" inputmode="decimal" bind:value={draft.maximum} oninput={() => (error = null)} />
-      <label for="wi-inc">Increment</label>
+      <label for="wi-inc">{t('advanced.whatIf.increment')}</label>
       <input id="wi-inc" inputmode="decimal" bind:value={draft.increment} oninput={() => (error = null)} aria-describedby="wi-count" />
-      <label for="wi-default">Default</label>
-      <input id="wi-default" inputmode="decimal" bind:value={draft.default} oninput={() => (error = null)} placeholder="(none)" aria-describedby="wi-default-help" />
+      <label for="wi-default">{t('advanced.whatIf.default')}</label>
+      <input id="wi-default" inputmode="decimal" bind:value={draft.default} oninput={() => (error = null)} placeholder={t('advanced.whatIf.none')} aria-describedby="wi-default-help" />
     </div>
-    <p id="wi-default-help" class="muted">The value the measure returns when no single value is selected; leave blank for none.</p>
-    <label class="check" title={page !== null ? `A single value slider on '${page}'` : 'Open a page in the Report view to add the slicer to it'}>
+    <p id="wi-default-help" class="muted">{t('advanced.whatIf.defaultHelp')}</p>
+    <label class="check" title={page !== null ? t('advanced.whatIf.sliderOnPage', { page }) : t('advanced.whatIf.openPage')}>
       <input type="checkbox" bind:checked={draft.addSlicer} disabled={page === null} />
-      Add slicer to this page
+      {t('advanced.whatIf.addSlicer')}
     </label>
     <p id="wi-count" class="muted" aria-live="polite">{summary}{note ? ` — ${note}` : ''}</p>
     {#if error}<p class="error" role="alert">{error}</p>{/if}
   </div>
   {#snippet footer()}
-    <button class="primary" onclick={() => void submit()} aria-disabled={busy}>{busy ? 'Creating…' : 'Create'}</button>
-    <button onclick={onclose}>Cancel</button>
+    <button class="primary" onclick={() => void submit()} aria-disabled={busy}>{busy ? t('system.action.creating') : t('system.action.create')}</button>
+    <button onclick={onclose}>{t('system.action.cancel')}</button>
   {/snippet}
 </Modal>
 

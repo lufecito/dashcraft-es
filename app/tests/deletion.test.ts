@@ -21,31 +21,31 @@ test('dependents are grouped by kind in a fixed order, unknown kinds last', () =
   assert.deepEqual(
     groups.map((g) => [g.label, g.items.map((i) => i.location)]),
     [
-      ['Measures', ["measure 'Orders'[Margin]", "measure 'Orders'[Cost]"]],
-      ['Sort by column', ["calculated column 'Date'[Month]"]],
-      ['Visuals', ["visual 'v1' (card) on page 'Overview' of report 'Sales'"]],
-      ['Other', ['somewhere']],
+      ['Medidas', ["measure 'Orders'[Margin]", "measure 'Orders'[Cost]"]],
+      ['Ordenar por columna', ["calculated column 'Date'[Month]"]],
+      ['Objetos visuales', ["visual 'v1' (card) on page 'Overview' of report 'Sales'"]],
+      ['Otros', ['somewhere']],
     ],
   )
   assert.deepEqual(groupDependents([]), [])
 })
 
 test('the question names the object and its table', () => {
-  assert.equal(deleteQuestion({ kind: 'column', name: 'Line Cost', table: 'Orders' }), "Delete the column 'Line Cost' from 'Orders'? You can undo it.")
-  assert.equal(deleteQuestion({ kind: 'table', name: 'Stores', table: 'Stores' }), "Delete the table 'Stores'? You can undo it.")
+  assert.equal(deleteQuestion({ kind: 'column', name: 'Line Cost', table: 'Orders' }), "¿Eliminar columna 'Line Cost' de 'Orders'? Puedes deshacerlo.")
+  assert.equal(deleteQuestion({ kind: 'table', name: 'Stores', table: 'Stores' }), "¿Eliminar tabla 'Stores'? Puedes deshacerlo.")
   const name = relationshipName({ table: 'Orders', column: 'Product ID' }, { table: 'Products', column: 'Product ID' })
-  assert.equal(deleteQuestion({ kind: 'relationship', name, table: null }), "Delete the relationship 'Orders'[Product ID] → 'Products'[Product ID]? You can undo it.")
+  assert.equal(deleteQuestion({ kind: 'relationship', name, table: null }), "¿Eliminar la relación 'Orders'[Product ID] → 'Products'[Product ID]? Puedes deshacerlo.")
 })
 
 test('the headings say what breaks and what goes with it', () => {
-  assert.equal(dependentsHeading({ kind: 'measure', dependents: [] }), 'Nothing in the model or the reports refers to it.')
-  assert.equal(dependentsHeading({ kind: 'measure', dependents: [dep('measure', 'm')] }), 'This refers to it and will break:')
-  assert.equal(dependentsHeading({ kind: 'relationship', dependents: [dep('visual', 'a', 'filterPath'), dep('visual', 'b', 'filterPath')] }), 'These 2 visuals use the filter path the relationship makes:')
-  assert.equal(dependentsHeading({ kind: 'relationship', dependents: [dep('measure', 'm'), dep('visual', 'b', 'filterPath')] }), 'These 2 refer to it and will break:')
+  assert.equal(dependentsHeading({ kind: 'measure', dependents: [] }), 'Nada en el modelo ni en los informes hace referencia a ello.')
+  assert.equal(dependentsHeading({ kind: 'measure', dependents: [dep('measure', 'm')] }), 'Esto hace referencia a ello y dejará de funcionar:')
+  assert.equal(dependentsHeading({ kind: 'relationship', dependents: [dep('visual', 'a', 'filterPath'), dep('visual', 'b', 'filterPath')] }), 'Estos 2 objetos visuales usan la ruta de filtro que crea la relación:')
+  assert.equal(dependentsHeading({ kind: 'relationship', dependents: [dep('measure', 'm'), dep('visual', 'b', 'filterPath')] }), 'Estos 2 hacen referencia a ello y dejarán de funcionar:')
   assert.equal(removedHeading({ kind: 'column', removed: [] }), null)
-  assert.equal(removedHeading({ kind: 'column', removed: ['x'] }), 'Deleting it also removes what uses it in the model:')
-  assert.equal(removedHeading({ kind: 'table', removed: ['x'] }), 'Deleting it also removes:')
-  assert.equal(propertyLabel('filterPath'), 'loses its filter path')
+  assert.equal(removedHeading({ kind: 'column', removed: ['x'] }), 'Al eliminarlo también se quita lo que lo usa en el modelo:')
+  assert.equal(removedHeading({ kind: 'table', removed: ['x'] }), 'Al eliminarlo también se quita:')
+  assert.equal(propertyLabel('filterPath'), 'pierde su ruta de filtro')
   assert.equal(propertyLabel('somethingNew'), 'somethingNew')
 })
 
@@ -61,18 +61,18 @@ test('the dialog text lists removed items and caps each group', () => {
     cascade: true,
   }
   assert.deepEqual(deletionLines(check, 2), [
-    "Delete the column 'Month Index' from 'Date'? You can undo it.",
-    'Deleting it also removes what uses it in the model:',
+    "¿Eliminar columna 'Month Index' de 'Date'? Puedes deshacerlo.",
+    'Al eliminarlo también se quita lo que lo usa en el modelo:',
     "• level 'Date'[Fiscal].[Period]",
     "• sort by column of 'Date'[Month]",
-    'These 4 refer to it and will break:',
-    'Measures (3)',
-    '• m0 (expression)',
-    '• m1 (expression)',
-    '… and 1 more',
-    'Visuals (1)',
-    '• v (fields)',
-    'Note: Ambiguous name',
+    'Estos 4 hacen referencia a ello y dejarán de funcionar:',
+    'Medidas (3)',
+    '• m0 (expresión)',
+    '• m1 (expresión)',
+    '… y 1 más',
+    'Objetos visuales (1)',
+    '• v (campos)',
+    'Nota: Ambiguous name',
   ])
 })
 
@@ -82,8 +82,8 @@ test('only model objects with a delete command can be deleted', () => {
   assert.equal(deleteKind('level'), null)
   assert.equal(deleteKind('visual'), null)
   assert.equal(columnDeleteBlocker({ kind: 'calculated' }), null)
-  assert.match(columnDeleteBlocker({ kind: 'data' }) ?? '', /only calculated columns can be deleted/)
-  assert.match(columnDeleteBlocker({ kind: 'calculatedTableColumn' }) ?? '', /expression/)
+  assert.match(columnDeleteBlocker({ kind: 'data' }) ?? '', /solo se pueden eliminar columnas calculadas/)
+  assert.match(columnDeleteBlocker({ kind: 'calculatedTableColumn' }) ?? '', /expresión/)
   assert.ok(columnDeleteBlocker({ kind: 'rowNumber' }))
 })
 
@@ -103,10 +103,10 @@ test('lint findings become problems, errors first', () => {
       ['LINT023', 'info', null, 3, null],
     ],
   )
-  assert.equal(problemsLabel(problems), 'Problems (4)')
-  assert.equal(problemsLabel([]), 'Problems')
-  assert.equal(problemsSummary(problems), '2 errors, 1 warning, 1 note')
-  assert.equal(problemsSummary([]), 'No problems')
+  assert.equal(problemsLabel(problems), 'Problemas (4)')
+  assert.equal(problemsLabel([]), 'Problemas')
+  assert.equal(problemsSummary(problems), '2 errores graves, 1 advertencia, 1 nota')
+  assert.equal(problemsSummary([]), 'Sin problemas')
 })
 
 test('a burst of edits lints once, after the delay', () => {

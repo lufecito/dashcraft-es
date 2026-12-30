@@ -8,6 +8,11 @@ import { test } from 'node:test'
 import { en, es } from '../src/lib/i18n/catalog.ts'
 import { formatMessage, t, tCount, translateMessage } from '../src/lib/i18n.ts'
 import { plural } from '../src/lib/format.ts'
+import { autoDateBlocker } from '../src/lib/autoDate.ts'
+import { deleteTitle } from '../src/lib/deletion.ts'
+import { kpiParams } from '../src/lib/kpi.ts'
+import { roleNameError } from '../src/lib/roles.ts'
+import { whatIfBlocker } from '../src/lib/whatIf.ts'
 
 const placeholders = (text: string): string[] => [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort()
 
@@ -318,6 +323,181 @@ test('the table, model, query, dialog and editor surfaces use the catalog instea
     assert.ok(!source.includes(english), `inline English copy remains: ${english}`)
   }
   for (const file of files) {
+    const text = strip(readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8'))
+    assert.match(text, /from '[^']*i18n(\.ts)?'/, `${file} should import the catalog`)
+  }
+})
+
+test('the advanced modeling, system, diagnostics and AI surfaces have Spanish messages', () => {
+  assert.equal(t('advanced.groups.title'), 'Grupos')
+  assert.equal(t('advanced.roles.title'), 'Administrar roles')
+  assert.equal(t('advanced.perspectives.title'), 'Perspectivas')
+  assert.equal(t('advanced.translations.title'), 'Traducciones')
+  assert.equal(t('advanced.whatIf.title'), 'Parámetros')
+  assert.equal(t('advanced.kpi.title', { name: 'Ventas' }), 'KPI de Ventas')
+  assert.equal(t('advanced.modelSettings.regional'), 'Configuración regional')
+  assert.equal(t('system.autoDate.noDocument'), 'Abre un archivo para establecer su opción de fecha y hora automáticas.')
+  assert.equal(t('system.autoRecovery.title'), 'Recuperación automática')
+  assert.equal(t('system.dataLoad.title'), 'Carga de datos')
+  assert.equal(t('system.diagnostics.title'), 'Diagnósticos')
+  assert.equal(t('system.recovery.title'), 'Recuperación de documentos')
+  assert.equal(t('system.codeView.copy'), 'Copiar')
+  assert.equal(t('compare.title.disk', { file: 'Ventas.pbip' }), 'Comparar Ventas.pbip con los archivos en disco')
+  assert.equal(t('system.deletion.title', { kind: 'columna' }), 'Eliminar columna')
+  assert.equal(t('ai.library.offTitle'), 'Activa la IA en Opciones (Archivo → Opciones y configuración → Opciones → IA)')
+  assert.equal(t('options.title'), 'Opciones')
+  assert.equal(t('ai.options.title'), 'IA')
+  assert.equal(t('ai.consent.title'), '¿Permitir esta solicitud de IA?')
+  assert.equal(t('ai.explain.aria'), 'Explicar con IA')
+  assert.equal(t('ai.suggest.title'), 'Sugerir una medida (IA)')
+  assert.equal(autoDateBlocker(false, true), 'Abre un archivo para establecer su opción de fecha y hora automáticas.')
+  assert.equal(deleteTitle('column'), 'Eliminar columna')
+  const kpiDraft = {
+    targetKind: 'value',
+    targetValue: 'x',
+    targetMeasure: '',
+    targetExpression: '',
+    statusKind: 'thresholds',
+    low: '40',
+    high: '80',
+    direction: 'higherIsBetter',
+    statusExpression: '',
+    statusGraphic: '',
+    trend: false,
+    trendExpression: '',
+    trendGraphic: '',
+    description: '',
+  } as const
+  assert.equal((kpiParams(kpiDraft, null) as { ok: false; error: string }).error, 'El valor de destino debe ser un número')
+  assert.match(roleNameError('', [], null) ?? '', /nombre/)
+  assert.equal(whatIfBlocker(false), 'Los parámetros de rango numérico necesitan un documento con un modelo local')
+})
+
+test('the advanced modeling, options, diagnostics and AI surfaces use the catalog instead of inline English copy', () => {
+  const files = [
+    'App.svelte',
+    'components/AutoRecoveryOptionsPage.svelte',
+    'components/CodeView.svelte',
+    'components/CompareDialog.svelte',
+    'components/DataLoadOptionsPage.svelte',
+    'components/DeleteDialog.svelte',
+    'components/DependentsList.svelte',
+    'components/DiagnosticsPanel.svelte',
+    'components/FieldParameterDialog.svelte',
+    'components/FunctionDialog.svelte',
+    'components/GroupDialog.svelte',
+    'components/KpiDialog.svelte',
+    'components/ManageRolesDialog.svelte',
+    'components/ModelSettingsOptionsPage.svelte',
+    'components/NumericRangeDialog.svelte',
+    'components/PerspectivesDialog.svelte',
+    'components/RecoveryDialog.svelte',
+    'components/RefreshPanel.svelte',
+    'components/TranslationsDialog.svelte',
+    'components/ViewAsDialog.svelte',
+    'components/ai/AiOptionsPage.svelte',
+    'components/ai/ConsentDialog.svelte',
+    'components/ai/ExplainPane.svelte',
+    'components/ai/Markdown.svelte',
+    'components/ai/OptionsDialog.svelte',
+    'components/ai/SuggestMeasureDialog.svelte',
+    'lib/modeling.ts',
+    'lib/enterData.ts',
+    'lib/deletion.ts',
+    'lib/groups.ts',
+    'lib/calcGroups.ts',
+    'lib/roles.ts',
+    'lib/ols.ts',
+    'lib/perspectives.ts',
+    'lib/whatIf.ts',
+    'lib/fieldParameters.ts',
+    'lib/synonyms.ts',
+    'lib/modelSettings.ts',
+    'lib/autoDate.ts',
+    'lib/kpi.ts',
+    'lib/editing.ts',
+    'lib/problems.ts',
+    'lib/ai.ts',
+    'lib/markdown.ts',
+    'lib/backend.ts',
+  ]
+  const strip = (text: string) =>
+    text.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '')
+  const source = files.map((file) => strip(readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8'))).join('\n')
+  for (const english of [
+    'Keep unsaved edits for recovery',
+    'Copy to clipboard',
+    'Compare with the files on disk',
+    'Auto date/time',
+    'Show fewer',
+    'No diagnostics: the file was read without problems.',
+    'Add fields: let report readers switch',
+    'New function',
+    'Ungrouped values',
+    'Remove KPI',
+    'Manage roles',
+    'Compatibility level',
+    'Creating…',
+    '>Perspectives<',
+    'Document recovery',
+    'Refresh finished',
+    'New culture',
+    'View as roles',
+    'Off by default. Nothing leaves this computer unless you allow it.',
+    'Allow this AI request?',
+    'Explain with AI',
+    'Options pages',
+    'Suggest a measure (AI)',
+    'Quick queries',
+    'Delete from model',
+    'Remove from hierarchy',
+    'Bookmark slideshow',
+  ]) {
+    assert.ok(!source.includes(english), `inline English copy remains: ${english}`)
+  }
+  for (const file of [
+    'components/AutoRecoveryOptionsPage.svelte',
+    'components/CodeView.svelte',
+    'components/CompareDialog.svelte',
+    'components/DataLoadOptionsPage.svelte',
+    'components/DeleteDialog.svelte',
+    'components/DependentsList.svelte',
+    'components/DiagnosticsPanel.svelte',
+    'components/FieldParameterDialog.svelte',
+    'components/FunctionDialog.svelte',
+    'components/GroupDialog.svelte',
+    'components/KpiDialog.svelte',
+    'components/ManageRolesDialog.svelte',
+    'components/ModelSettingsOptionsPage.svelte',
+    'components/NumericRangeDialog.svelte',
+    'components/PerspectivesDialog.svelte',
+    'components/RecoveryDialog.svelte',
+    'components/RefreshPanel.svelte',
+    'components/TranslationsDialog.svelte',
+    'components/ViewAsDialog.svelte',
+    'components/ai/AiOptionsPage.svelte',
+    'components/ai/ConsentDialog.svelte',
+    'components/ai/ExplainPane.svelte',
+    'components/ai/OptionsDialog.svelte',
+    'components/ai/SuggestMeasureDialog.svelte',
+    'lib/modeling.ts',
+    'lib/enterData.ts',
+    'lib/deletion.ts',
+    'lib/groups.ts',
+    'lib/calcGroups.ts',
+    'lib/roles.ts',
+    'lib/ols.ts',
+    'lib/perspectives.ts',
+    'lib/whatIf.ts',
+    'lib/fieldParameters.ts',
+    'lib/synonyms.ts',
+    'lib/modelSettings.ts',
+    'lib/autoDate.ts',
+    'lib/kpi.ts',
+    'lib/editing.ts',
+    'lib/problems.ts',
+    'lib/ai.ts',
+  ]) {
     const text = strip(readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8'))
     assert.match(text, /from '[^']*i18n(\.ts)?'/, `${file} should import the catalog`)
   }

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte'
   import Icon from '../Icon.svelte'
+  import { t } from '../../lib/i18n'
   import { CAPABILITY_LABELS, EXPOSURE_LABELS, KIND_LABELS, loadStatus, when } from '../../lib/ai'
   import { hasBackend, ops, type AiStatusOut, type OpsResult, type ProviderKind, type ProviderSettings, type ProviderStatus, type StructuredOutput } from '../../lib/ops'
 
@@ -27,10 +28,10 @@
   }
 
   const ENDPOINT_HINT: Record<ProviderKind, string> = {
-    openAiCompatible: 'https://api.openai.com/v1 (default)',
-    azureOpenAi: 'https://<resource>.openai.azure.com (required)',
-    ollama: 'http://127.0.0.1:11434 (default)',
-    mock: 'none: answers locally',
+    openAiCompatible: t('ai.options.endpointHint.openAi'),
+    azureOpenAi: t('ai.options.endpointHint.azure'),
+    ollama: t('ai.options.endpointHint.ollama'),
+    mock: t('ai.options.endpointHint.mock'),
   }
   const DEFAULT_IDS: Record<ProviderKind, string> = { openAiCompatible: 'openai', azureOpenAi: 'azure', ollama: 'ollama', mock: 'demo' }
   const ID = /^[a-z0-9][a-z0-9_-]{0,63}$/
@@ -55,9 +56,9 @@
 
   function keychainName(): string {
     const platform = typeof navigator === 'undefined' ? '' : navigator.userAgent
-    if (/Mac/i.test(platform)) return 'Keychain'
-    if (/Windows/i.test(platform)) return 'Credential Manager'
-    return 'the OS keychain'
+    if (/Mac/i.test(platform)) return t('ai.options.keychain.mac')
+    if (/Windows/i.test(platform)) return t('ai.options.keychain.windows')
+    return t('ai.options.keychain.os')
   }
 
   async function reload() {
@@ -101,15 +102,15 @@
   function keyLabel(p: ProviderStatus | undefined): string {
     switch (p?.apiKey) {
       case 'keychain':
-        return `Key stored in ${keychain}`
+        return t('ai.options.key.stored', { keychain })
       case 'environment':
-        return 'Key from DASHCRAFT_AI_API_KEY'
+        return t('ai.options.key.env')
       case 'missing':
-        return p.local ? 'No key (not needed for a server on this computer)' : 'No key stored'
+        return p.local ? t('ai.options.key.missingLocal') : t('ai.options.key.missing')
       case 'notRequired':
-        return 'No key needed'
+        return t('ai.options.key.notRequired')
       default:
-        return 'Saved after the provider is saved'
+        return t('ai.options.key.savedLater')
     }
   }
 
@@ -154,14 +155,14 @@
 
   function validate(d: Draft): string[] {
     const errors: string[] = []
-    if (!ID.test(d.id)) errors.push('Id: 1–64 lowercase letters, digits, “-” or “_”, starting with a letter or digit.')
-    else if (providers.some((p) => p.id === d.id && p.id !== d.original)) errors.push(`A provider “${d.id}” already exists.`)
+    if (!ID.test(d.id)) errors.push(t('ai.options.error.id'))
+    else if (providers.some((p) => p.id === d.id && p.id !== d.original)) errors.push(t('ai.options.error.exists', { id: d.id }))
     const endpoint = d.endpoint.trim()
-    if (endpoint && !/^https?:\/\/\S+$/i.test(endpoint)) errors.push('Endpoint: a URL starting with https:// (or http:// for this computer).')
+    if (endpoint && !/^https?:\/\/\S+$/i.test(endpoint)) errors.push(t('ai.options.error.endpoint'))
     if (d.kind === 'azureOpenAi') {
-      if (!endpoint) errors.push('Azure OpenAI needs the resource endpoint (https://<resource>.openai.azure.com).')
-      if (!d.deployment.trim()) errors.push('Azure OpenAI needs a deployment name.')
-    } else if (d.kind !== 'mock' && !d.model.trim()) errors.push('Enter the model name (for example gpt-4.1-mini or qwen2.5-coder:7b).')
+      if (!endpoint) errors.push(t('ai.options.error.azureEndpoint'))
+      if (!d.deployment.trim()) errors.push(t('ai.options.error.azureDeployment'))
+    } else if (d.kind !== 'mock' && !d.model.trim()) errors.push(t('ai.options.error.model'))
     return errors
   }
 
@@ -191,7 +192,7 @@
     const list = draft.original === null ? [...providers, next] : providers.map((p) => (p.id === draft?.original ? next : p))
     const ok = await act(
       () => ops.aiSettingsSet({ providers: list }),
-      (out) => (out.consentsDropped > 0 ? `Saved. ${out.consentsDropped} consent(s) were dropped because the endpoint changed: you will be asked again.` : 'Provider saved.'),
+      (out) => (out.consentsDropped > 0 ? t('ai.options.savedDropped', { count: out.consentsDropped }) : t('ai.options.providerSaved')),
     )
     if (ok) {
       const added = draft.original === null && usesKey(next.kind)
@@ -204,7 +205,11 @@
     removing = null
     const ok = await act(
       () => ops.aiSettingsSet({ providers: providers.filter((p) => p.id !== id) }),
-      (out) => `Removed ${id}${out.consentsDropped > 0 ? ` and its ${out.consentsDropped} consent(s)` : ''}.`,
+      (out) =>
+        t('ai.options.removed', {
+          id,
+          consents: out.consentsDropped > 0 ? t('ai.options.removedConsents', { count: out.consentsDropped }) : '',
+        }),
     )
     if (ok && clearKey) await act(() => ops.aiApiKeyClear({ provider: id }))
   }
@@ -219,7 +224,7 @@
     if (!key.trim()) return
     const ok = await act(
       () => ops.aiApiKeySet({ provider, key }),
-      (out) => `Key stored in ${keychain} (service “${out.service}”, account “${out.account}”). It is never shown again or written to the settings file.`,
+      (out) => t('ai.options.keySaved', { keychain, service: out.service, account: out.account }),
     )
     if (ok) keyFor = null
   }
@@ -227,23 +232,23 @@
   async function clearKey(provider: string) {
     await act(
       () => ops.aiApiKeyClear({ provider }),
-      (out) => (out.changed ? `Key of ${provider} removed from ${keychain}.` : `There was no key of ${provider} in ${keychain}.`),
+      (out) =>
+        out.changed
+          ? t('ai.options.keyCleared', { provider, keychain })
+          : t('ai.options.keyClearedNone', { provider, keychain }),
     )
   }
 </script>
 
 <div class="ai-page" aria-busy={busy}>
-  <h2><Icon name="ai" size={20} /> AI</h2>
+  <h2><Icon name="ai" size={20} /> {t('ai.options.title')}</h2>
 
   <div class="privacy" role="note">
     <Icon name="lock" size={16} />
     <div>
-      <strong>Off by default. Nothing leaves this computer unless you allow it.</strong>
+      <strong>{t('ai.options.privacyTitle')}</strong>
       <p>
-        DashCraft works offline. With AI off it makes no network requests. With AI on, a request goes only to the provider you add here, only for a feature you allowed, and only with the kind of
-        data you allowed: <em>model metadata</em> (table, column and measure names, types, descriptions, relationships and DAX), never whole tables. Before the first request to a provider DashCraft
-        shows exactly what would be sent and asks you. There is no background activity, no telemetry and no DashCraft server: the provider you choose receives the request under its own terms. A local
-        provider (Ollama, LM Studio) keeps everything on this computer.
+        {t('ai.options.privacyBefore')}<em>{t('ai.options.privacyEm')}</em>{t('ai.options.privacyAfter')}
       </p>
     </div>
   </div>
@@ -251,14 +256,14 @@
   {#if demo}
     <div class="demo" role="note">
       <Icon name="info" size={14} />
-      <span><strong>Demo mode</strong> (<code>DASHCRAFT_AI_MOCK=1</code>, debug build): requests are previewed as configured, but answered with canned text. Nothing is sent.</span>
+      <span><strong>{t('ai.options.demoTitle')}</strong> (<code>DASHCRAFT_AI_MOCK=1</code>{t('ai.options.demoAfter')}</span>
     </div>
   {/if}
   {#if !hasBackend}
-    <p class="muted">AI settings need the desktop app.</p>
+    <p class="muted">{t('ai.options.needsDesktop')}</p>
   {/if}
   {#if current?.settingsError}
-    <p class="error" role="alert"><Icon name="error" size={14} /> The settings file could not be read, so AI stays off: {current.settingsError}</p>
+    <p class="error" role="alert"><Icon name="error" size={14} /> {t('ai.options.settingsError', { error: current.settingsError })}</p>
   {/if}
   {#if message}
     <p class={message.kind} role={message.kind === 'error' ? 'alert' : 'status'}>
@@ -278,20 +283,20 @@
       }}
     />
     <span>
-      <strong>Turn on AI features</strong>
-      <span class="muted">Explain with AI (measures) and Suggest a measure. Turning this off stops every request; your providers and consents are kept.</span>
+      <strong>{t('ai.options.turnOn')}</strong>
+      <span class="muted">{t('ai.options.turnOnHint')}</span>
     </span>
   </label>
 
   <section>
-    <h3>Providers</h3>
-    <p class="muted small">OpenAI-compatible servers (OpenAI, GitHub Models, LM Studio, vLLM, llama.cpp), Azure OpenAI, or Ollama on this computer. The default provider is used unless a feature asks for another.</p>
+    <h3>{t('ai.options.providers')}</h3>
+    <p class="muted small">{t('ai.options.providersHint')}</p>
     {#if providers.length === 0}
-      <p class="empty">No provider yet.</p>
+      <p class="empty">{t('ai.options.noProvider')}</p>
     {:else}
       <table class="grid">
         <thead>
-          <tr><th title="Default provider">Default</th><th>Provider</th><th>Endpoint</th><th>Model</th><th>API key</th><th></th></tr>
+          <tr><th title={t('ai.options.defaultProvider')}>{t('ai.options.default')}</th><th>{t('ai.options.provider')}</th><th>{t('ai.options.endpoint')}</th><th>{t('ai.options.model')}</th><th>{t('ai.options.apiKey')}</th><th></th></tr>
         </thead>
         <tbody>
           {#each providers as p (p.id)}
@@ -303,7 +308,7 @@
                   name="ai-default"
                   checked={st?.isDefault ?? false}
                   disabled={busy}
-                  aria-label={`Use ${p.id} by default`}
+                  aria-label={t('ai.options.useByDefault', { id: p.id })}
                   onchange={(e) => void toggle(e.currentTarget as HTMLInputElement, () => ops.aiSettingsSet({ defaultProvider: p.id }))}
                 />
               </td>
@@ -313,30 +318,30 @@
               </td>
               <td>
                 <code class="wrap">{st?.endpoint ?? p.endpoint ?? '—'}</code>
-                {#if st}<span class="badge" class:local={st.local} class:remote={!st.local}>{st.local ? 'local' : 'remote'}</span>{/if}
+                {#if st}<span class="badge" class:local={st.local} class:remote={!st.local}>{st.local ? t('ai.options.badge.local') : t('ai.options.badge.remote')}</span>{/if}
               </td>
               <td>{st?.model ?? p.model ?? p.deployment ?? '—'}</td>
               <td class="small">
-                {usesKey(p.kind) ? keyLabel(st) : 'No key needed'}
+                {usesKey(p.kind) ? keyLabel(st) : t('ai.options.noKeyNeeded')}
               </td>
               <td class="row-actions">
-                <button class="small-btn" disabled={busy} onclick={() => editProvider(p)}>Edit</button>
+                <button class="small-btn" disabled={busy} onclick={() => editProvider(p)}>{t('ai.options.edit')}</button>
                 {#if usesKey(p.kind)}
-                  <button class="small-btn" disabled={busy} onclick={() => ((keyFor = p.id), (keyValue = ''), (draft = null))}>{st?.apiKey === 'keychain' ? 'Replace key…' : 'Set key…'}</button>
-                  {#if st?.apiKey === 'keychain'}<button class="small-btn" disabled={busy} onclick={() => void clearKey(p.id)}>Clear key</button>{/if}
+                  <button class="small-btn" disabled={busy} onclick={() => ((keyFor = p.id), (keyValue = ''), (draft = null))}>{st?.apiKey === 'keychain' ? t('ai.options.replaceKey') : t('ai.options.setKey')}</button>
+                  {#if st?.apiKey === 'keychain'}<button class="small-btn" disabled={busy} onclick={() => void clearKey(p.id)}>{t('ai.options.clearKey')}</button>{/if}
                 {/if}
-                <button class="small-btn" disabled={busy} onclick={() => (removing = { id: p.id, clearKey: st?.apiKey === 'keychain' })}>Remove</button>
+                <button class="small-btn" disabled={busy} onclick={() => (removing = { id: p.id, clearKey: st?.apiKey === 'keychain' })}>{t('ai.options.remove')}</button>
               </td>
             </tr>
             {#if removing?.id === p.id}
               <tr class="inline-form">
                 <td colspan="6">
-                  <span>Remove <strong>{p.id}</strong>? Its consents are dropped.</span>
+                  <span>{t('ai.options.removeConfirmBefore')}<strong>{p.id}</strong>{t('ai.options.removeConfirmAfter')}</span>
                   {#if st?.apiKey === 'keychain'}
-                    <label class="check"><input type="checkbox" bind:checked={removing.clearKey} /> Also remove its key from {keychain}</label>
+                    <label class="check"><input type="checkbox" bind:checked={removing.clearKey} /> {t('ai.options.removeKeyFrom', { keychain })}</label>
                   {/if}
-                  <button class="small-btn danger" disabled={busy} onclick={() => removing && void remove(p.id, removing.clearKey)}>Remove</button>
-                  <button class="small-btn" onclick={() => (removing = null)}>Keep</button>
+                  <button class="small-btn danger" disabled={busy} onclick={() => removing && void remove(p.id, removing.clearKey)}>{t('ai.options.remove')}</button>
+                  <button class="small-btn" onclick={() => (removing = null)}>{t('ai.options.keep')}</button>
                 </td>
               </tr>
             {/if}
@@ -345,13 +350,13 @@
                 <td colspan="6">
                   <form class="key-form" onsubmit={(e) => (e.preventDefault(), void saveKey(p.id))}>
                     <label>
-                      <span>API key for <strong>{p.id}</strong></span>
-                      <input type="password" bind:value={keyValue} autocomplete="off" spellcheck="false" placeholder="Paste the key" aria-label={`API key for ${p.id}`} />
+                      <span>{t('ai.options.apiKeyFor')} <strong>{p.id}</strong></span>
+                      <input type="password" bind:value={keyValue} autocomplete="off" spellcheck="false" placeholder={t('ai.options.pasteKey')} aria-label={t('ai.options.apiKeyFor') + ` ${p.id}`} />
                     </label>
-                    <button class="small-btn primary" type="submit" disabled={busy || keyValue.trim() === ''}>Save key</button>
-                    <button class="small-btn" type="button" onclick={() => ((keyFor = null), (keyValue = ''))}>Cancel</button>
+                    <button class="small-btn primary" type="submit" disabled={busy || keyValue.trim() === ''}> {t('ai.options.saveKey')}</button>
+                    <button class="small-btn" type="button" onclick={() => ((keyFor = null), (keyValue = ''))}>{t('ai.options.cancel')}</button>
                   </form>
-                  <p class="muted small">Stored only in {keychain} (service <code>dashcraft</code>, account <code>ai:{p.id}</code>), shared with <code>dashcraft ai login</code>. It is write-only: DashCraft never shows it again and never writes it to the settings file.</p>
+                  <p class="muted small">{t('ai.options.keyNoteBefore', { keychain })}<code>dashcraft</code>{t('ai.options.keyNoteAccount')}<code>ai:{p.id}</code>{t('ai.options.keyNoteShared')}<code>dashcraft ai login</code>{t('ai.options.keyNoteAfter')}</p>
                 </td>
               </tr>
             {/if}
@@ -363,64 +368,64 @@
     {#if draft}
       {@const d = draft}
       <form class="editor" onsubmit={(e) => (e.preventDefault(), void saveDraft())}>
-        <h4>{d.original === null ? 'Add a provider' : `Edit ${d.original}`}</h4>
+        <h4>{d.original === null ? t('ai.options.addProvider') : t('ai.options.editProvider', { id: d.original })}</h4>
         <div class="fields">
           <label>
-            <span>Kind</span>
+            <span>{t('ai.options.kind')}</span>
             <select value={d.kind} onchange={(e) => setKind((e.currentTarget as HTMLSelectElement).value as ProviderKind)}>
               {#each kinds as k (k)}<option value={k}>{KIND_LABELS[k]}</option>{/each}
             </select>
           </label>
           <label>
-            <span>Id</span>
-            <input bind:value={d.id} oninput={() => (d.idTouched = true)} readonly={d.original !== null} title={d.original !== null ? 'The id names the consents and the keychain entry: remove and add the provider to change it' : 'Lowercase letters, digits, - and _'} />
+            <span>{t('ai.options.id')}</span>
+            <input bind:value={d.id} oninput={() => (d.idTouched = true)} readonly={d.original !== null} title={d.original !== null ? t('ai.options.idReadonlyTitle') : t('ai.options.idTitle')} />
           </label>
           <label>
-            <span>Display name (optional)</span>
+            <span>{t('ai.options.displayName')}</span>
             <input bind:value={d.label} placeholder={d.id} />
           </label>
           {#if d.kind !== 'mock'}
             <label class="wide">
-              <span>Endpoint</span>
+              <span>{t('ai.options.endpoint')}</span>
               <input bind:value={d.endpoint} placeholder={ENDPOINT_HINT[d.kind]} spellcheck="false" />
             </label>
           {/if}
           {#if d.kind === 'azureOpenAi'}
             <label>
-              <span>Deployment</span>
+              <span>{t('ai.options.deployment')}</span>
               <input bind:value={d.deployment} placeholder="gpt-4o" spellcheck="false" />
             </label>
             <label>
-              <span>API version</span>
-              <input bind:value={d.apiVersion} placeholder="2024-10-21 (default)" spellcheck="false" />
+              <span>{t('ai.options.apiVersion')}</span>
+              <input bind:value={d.apiVersion} placeholder={t('ai.options.apiVersionDefault')} spellcheck="false" />
             </label>
           {:else if d.kind !== 'mock'}
             <label>
-              <span>Model</span>
+              <span>{t('ai.options.model')}</span>
               <input bind:value={d.model} placeholder={d.kind === 'ollama' ? 'qwen2.5-coder:7b' : 'gpt-4.1-mini'} spellcheck="false" />
             </label>
           {/if}
         </div>
         {#if d.kind !== 'mock'}
           <details class="advanced">
-            <summary>Advanced</summary>
+            <summary>{t('ai.options.advanced')}</summary>
             <label>
-              <span>JSON output</span>
+              <span>{t('ai.options.jsonOutput')}</span>
               <select bind:value={d.structuredOutput}>
-                <option value="">JSON schema (default)</option>
-                <option value="jsonSchema">JSON schema</option>
-                <option value="jsonObject">JSON object (servers without schema support)</option>
-                <option value="none">Prompt only</option>
+                <option value="">{t('ai.options.jsonSchemaDefault')}</option>
+                <option value="jsonSchema">{t('ai.options.jsonSchema')}</option>
+                <option value="jsonObject">{t('ai.options.jsonObject')}</option>
+                <option value="none">{t('ai.options.promptOnly')}</option>
               </select>
             </label>
             <label class="check">
               <input type="checkbox" bind:checked={d.allowHttp} />
-              Allow plain <code>http</code> to another computer (requests and keys travel unencrypted)
+              {t('ai.options.allowHttpBefore')}<code>http</code>{t('ai.options.allowHttpAfter')}
             </label>
           </details>
         {/if}
         {#if d.original !== null && (statusOf(d.original)?.consented.length ?? 0) > 0}
-          <p class="muted small">Changing the endpoint drops this provider's consents; you will be asked again before the next request.</p>
+          <p class="muted small">{t('ai.options.endpointWarning')}</p>
         {/if}
         {#if draftErrors.length > 0}
           <ul class="draft-errors">
@@ -428,54 +433,51 @@
           </ul>
         {/if}
         <div class="editor-actions">
-          <button class="small-btn primary" type="submit" disabled={busy || draftErrors.length > 0}>Save provider</button>
-          <button class="small-btn" type="button" onclick={() => (draft = null)}>Cancel</button>
+          <button class="small-btn primary" type="submit" disabled={busy || draftErrors.length > 0}>{t('ai.options.saveProvider')}</button>
+          <button class="small-btn" type="button" onclick={() => (draft = null)}>{t('ai.options.cancel')}</button>
         </div>
       </form>
     {:else}
-      <button class="small-btn add" disabled={busy || !current} onclick={newProvider}><Icon name="add" size={14} /> Add provider</button>
+      <button class="small-btn add" disabled={busy || !current} onclick={newProvider}><Icon name="add" size={14} /> {t('ai.options.addProviderButton')}</button>
     {/if}
   </section>
 
   <section>
-    <h3>Sample rows</h3>
+    <h3>{t('ai.options.sampleRows')}</h3>
     <div class="sample">
-      <input type="number" min="0" max="100" step="1" bind:value={sampleDraft} disabled={busy || !current} aria-label="Sample rows" />
+      <input type="number" min="0" max="100" step="1" bind:value={sampleDraft} disabled={busy || !current} aria-label={t('ai.options.sampleRows')} />
       <button
         class="small-btn"
         disabled={busy || !current || sampleDraft === settings?.sampleRows || !Number.isInteger(sampleDraft) || sampleDraft < 0 || sampleDraft > 100}
-        title="0–100 rows"
-        onclick={() => void act(() => ops.aiSettingsSet({ sampleRows: sampleDraft }), () => 'Sample rows saved.')}
+        title={t('ai.options.sampleRowsTitle')}
+        onclick={() => void act(() => ops.aiSettingsSet({ sampleRows: sampleDraft }), () => t('ai.options.sampleRowsSaved'))}
       >
-        Apply
+        {t('ai.options.apply')}
       </button>
     </div>
-    <p class="muted small">
-      At most this many rows of one table may be added to a “Suggest a measure” request when you tick “Include sample rows” (0 = never; at most 100). Row values need their own “sample” consent. Whole
-      tables are never sent.
-    </p>
+    <p class="muted small">{t('ai.options.sampleRowsHint')}</p>
   </section>
 
   <section>
-    <h3>Consents</h3>
-    <p class="muted small">What you allowed, per provider endpoint, feature and kind of data. Granted only from the “Allow this AI request?” dialog; revoke to be asked again.</p>
+    <h3>{t('ai.options.consents')}</h3>
+    <p class="muted small">{t('ai.options.consentsHint')}</p>
     {#if (current?.consents.length ?? 0) === 0}
-      <p class="empty">No consent recorded: nothing has been allowed.</p>
+      <p class="empty">{t('ai.options.noConsents')}</p>
     {:else}
       <table class="grid">
         <thead>
-          <tr><th>Provider</th><th>Endpoint</th><th>Feature</th><th>Data</th><th>Granted</th><th></th></tr>
+          <tr><th>{t('ai.options.provider')}</th><th>{t('ai.options.endpoint')}</th><th>{t('ai.options.feature')}</th><th>{t('ai.options.consentData')}</th><th>{t('ai.options.granted')}</th><th></th></tr>
         </thead>
         <tbody>
           {#each current?.consents ?? [] as c (`${c.provider}|${c.endpointHost}|${c.capability}`)}
             <tr>
               <td>{c.provider}</td>
-              <td><code class="wrap">{c.endpointHost}</code> <span class="badge" class:local={c.local} class:remote={!c.local}>{c.local ? 'local' : 'remote'}</span></td>
+              <td><code class="wrap">{c.endpointHost}</code> <span class="badge" class:local={c.local} class:remote={!c.local}>{c.local ? t('ai.options.badge.local') : t('ai.options.badge.remote')}</span></td>
               <td>{CAPABILITY_LABELS[c.capability]}</td>
               <td title={EXPOSURE_LABELS[c.exposure]}>{c.exposure}</td>
               <td class="small">{when(c.grantedAt)}{c.grantedBy ? ` · ${c.grantedBy}` : ''}</td>
               <td class="row-actions">
-                <button class="small-btn" disabled={busy} onclick={() => void act(() => ops.aiConsentRevoke({ provider: c.provider, capability: c.capability }), () => 'Consent revoked.')}>Revoke</button>
+                <button class="small-btn" disabled={busy} onclick={() => void act(() => ops.aiConsentRevoke({ provider: c.provider, capability: c.capability }), () => t('ai.options.consentRevoked'))}>{t('ai.options.revoke')}</button>
               </td>
             </tr>
           {/each}
@@ -485,7 +487,7 @@
   </section>
 
   {#if current?.settingsPath}
-    <p class="muted small path">Settings file: <code>{current.settingsPath}</code> (never contains keys)</p>
+    <p class="muted small path">{t('ai.options.settingsFile')}<code>{current.settingsPath}</code>{t('ai.options.settingsFileAfter')}</p>
   {/if}
 </div>
 

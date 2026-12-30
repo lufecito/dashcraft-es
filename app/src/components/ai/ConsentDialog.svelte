@@ -2,6 +2,7 @@
   import { onMount } from 'svelte'
   import Icon from '../Icon.svelte'
   import Modal from '../Modal.svelte'
+  import { t } from '../../lib/i18n'
   import { CAPABILITY_LABELS, EXPOSURE_LABELS, KIND_LABELS, placeOf, type ConsentNeeded } from '../../lib/ai'
   import { ops, type AiPreviewOut, type AiPreviewParams } from '../../lib/ops'
 
@@ -42,45 +43,45 @@
   }
 </script>
 
-<Modal title="Allow this AI request?" width={760} onclose={() => ondone(false)}>
+<Modal title={t('ai.consent.title')} width={760} onclose={() => ondone(false)}>
   <p class="lead">
-    DashCraft asks before anything is sent to an AI provider. This is <strong>exactly</strong> what “Allow and send” sends now; your choice is remembered for this provider, endpoint, feature and kind of data until you revoke it in Options → AI.
+    {t('ai.consent.leadBefore')}<strong>{t('ai.consent.leadStrong')}</strong>{t('ai.consent.leadAfter')}
   </p>
 
   <dl class="facts">
-    <dt>Provider</dt>
+    <dt>{t('ai.consent.provider')}</dt>
     <dd>
       <strong>{need.provider}</strong>
       {#if loaded?.provider}<span class="muted"> · {KIND_LABELS[loaded.provider.kind]}{loaded.provider.model ? ` · ${loaded.provider.model}` : ''}</span>{/if}
     </dd>
-    <dt>Endpoint</dt>
+    <dt>{t('ai.consent.endpoint')}</dt>
     <dd>
       <code>{host}</code>
-      <span class="badge" class:local class:remote={!local}>{local ? 'local' : 'remote'}</span>
+      <span class="badge" class:local class:remote={!local}>{local ? t('ai.options.badge.local') : t('ai.options.badge.remote')}</span>
       <span class="muted">{placeOf(local)}</span>
     </dd>
-    <dt>Feature</dt>
+    <dt>{t('ai.consent.feature')}</dt>
     <dd>{CAPABILITY_LABELS[need.capability]} <span class="muted">({need.capability})</span></dd>
-    <dt>Data sent</dt>
+    <dt>{t('ai.consent.dataSent')}</dt>
     <dd>
       <strong>{need.exposure}</strong>: {loaded?.exposureDescription ?? EXPOSURE_LABELS[need.exposure]}
     </dd>
     {#if loaded}
-      <dt>Size</dt>
-      <dd>{loaded.inputChars.toLocaleString()} characters of prompt{loaded.request ? `, ${loaded.request.bodyBytes.toLocaleString()} bytes of JSON` : ''} <span class="muted">(prompt {loaded.promptVersion})</span></dd>
+      <dt>{t('ai.consent.size')}</dt>
+      <dd>{t('ai.consent.characters', { count: loaded.inputChars.toLocaleString('es') })}{loaded.request ? t('ai.consent.jsonBytes', { count: loaded.request.bodyBytes.toLocaleString('es') }) : ''} <span class="muted">{t('ai.consent.promptVersion', { version: loaded.promptVersion })}</span></dd>
     {/if}
   </dl>
 
   {#if error && !loaded}
     <p class="error" role="alert"><Icon name="error" size={14} /> {error}</p>
   {:else if !loaded}
-    <p class="muted"><span class="spinner" aria-hidden="true"></span> Building the preview…</p>
+    <p class="muted"><span class="spinner" aria-hidden="true"></span> {t('ai.consent.building')}</p>
   {:else}
     {#if otherBlockers.length > 0}
       <div class="warn" role="note">
         <Icon name="warning" size={14} />
         <div>
-          <strong>It cannot be sent yet, so there is nothing to allow.</strong> Fix this in Options → AI, then try again:
+          <strong>{t('ai.consent.cannotSend')}</strong> {t('ai.consent.fixInOptions')}
           <ul>
             {#each otherBlockers as b (b)}<li>{b}</li>{/each}
           </ul>
@@ -88,28 +89,28 @@
       </div>
     {/if}
     {#if loaded.request}
-      <h3>Request</h3>
+      <h3>{t('ai.consent.request')}</h3>
       <pre class="block request">{loaded.request.method} {loaded.request.url}
 {#each loaded.request.headers as h (h.name)}{h.name}: {h.value}
 {/each}</pre>
-      <p class="muted small">API keys are never shown: they appear as <code>[redacted]</code>. Apart from transport headers (host, length, compression), nothing else is sent.</p>
+      <p class="muted small">{t('ai.consent.redactedBefore')}<code>[redacted]</code>{t('ai.consent.redactedAfter')}</p>
     {/if}
-    <h3>Body (JSON)</h3>
-    <pre class="block body" aria-label="Request body">{body}</pre>
+    <h3>{t('ai.consent.body')}</h3>
+    <pre class="block body" aria-label={t('ai.consent.requestBody')}>{body}</pre>
     {#if error}
       <p class="error" role="alert"><Icon name="error" size={14} /> {error}</p>
     {/if}
   {/if}
 
   {#snippet footer()}
-    <button onclick={() => ondone(false)}>Cancel</button>
+    <button onclick={() => ondone(false)}>{t('ai.consent.cancelled')}</button>
     <button
       class="primary"
       onclick={() => void allow()}
       disabled={!loaded || granting || otherBlockers.length > 0}
-      title={otherBlockers.length > 0 ? 'The request cannot be sent yet (see above)' : 'Record this consent and send the request'}
+      title={otherBlockers.length > 0 ? t('ai.consent.cannotSendTitle') : t('ai.consent.recordTitle')}
     >
-      {granting ? 'Allowing…' : 'Allow and send'}
+      {granting ? t('ai.consent.allowing') : t('ai.consent.allow')}
     </button>
   {/snippet}
 </Modal>

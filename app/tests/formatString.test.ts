@@ -170,7 +170,7 @@ test('a KPI reads back into the dialog and out unchanged', () => {
 
 test('the KPI dialog refuses what model.measure.kpi.set would', () => {
   const draft = kpiDraft(null, ['Target'])
-  assert.deepEqual(kpiParams({ ...draft, low: '90', high: '10' }, null), { ok: false, error: 'The low threshold must not be above the high one' })
+  assert.deepEqual(kpiParams({ ...draft, low: '90', high: '10' }, null), { ok: false, error: 'El umbral bajo no debe ser mayor que el umbral alto' })
   assert.equal(kpiParams({ ...draft, targetKind: 'value', targetValue: 'abc' }, null).ok, false)
   assert.equal(kpiParams({ ...draft, trend: true, trendExpression: ' ' }, null).ok, false)
   assert.equal(kpiParams({ ...draft, targetMeasure: '', statusKind: 'expression', statusExpression: '' }, null).ok, false)

@@ -15,6 +15,7 @@
   import Icon from '../Icon.svelte'
   import Markdown from './Markdown.svelte'
   import { failureReason, placeOf, runAi, type AskConsent } from '../../lib/ai'
+  import { t } from '../../lib/i18n'
   import { cancelLatest, type ExplainMeasureOut } from '../../lib/ops'
 
   // "Explain with AI": runs `ai.explainMeasure` for the target measure (consent dialog first if
@@ -26,7 +27,7 @@
   const LATEST = 'ai-explain'
 
   let phase = $state<'running' | 'done' | 'error' | 'cancelled'>('running')
-  let progress = $state('Preparing the request…')
+  let progress = $state(t('ai.explain.preparing'))
   let result = $state.raw<ExplainMeasureOut | null>(null)
   let error = $state<{ message: string; reason: string | null } | null>(null)
   let copied = $state(false)
@@ -47,15 +48,15 @@
     const mine = ++seq
     const { docId, table, measure } = target
     phase = 'running'
-    progress = 'Preparing the request…'
+    progress = t('ai.explain.preparing')
     result = null
     error = null
     const askHere: AskConsent = async (need, preview) => {
-      progress = 'Waiting for your permission…'
+      progress = t('ai.explain.waiting')
       const ok = await ask(need, preview)
       // The pane was closed or moved on meanwhile: send nothing.
       if (mine !== seq) return false
-      if (ok) progress = 'Sending…'
+      if (ok) progress = t('ai.explain.sending')
       return ok
     }
     const r = await runAi('ai.explainMeasure', { docId, measure, table }, { capability: 'dax.explain', docId, measure, table }, askHere, {
@@ -75,7 +76,7 @@
   }
 
   async function cancel() {
-    progress = 'Cancelling…'
+    progress = t('ai.explain.cancelling')
     await cancelLatest(LATEST)
   }
 
@@ -94,11 +95,11 @@
   const needsOptions = $derived(['disabled', 'noProvider', 'unknownProvider', 'apiKeyMissing', 'invalidSettings', 'keychain'].includes(error?.reason ?? ''))
 </script>
 
-<section class="explain" aria-label="Explain with AI" aria-busy={phase === 'running'}>
+<section class="explain" aria-label={t('ai.explain.aria')} aria-busy={phase === 'running'}>
   <header class="object-header">
-    <span class="kind">Measure</span>
+    <span class="kind">{t('ai.explain.measure')}</span>
     <h3 title={target.measure}>{target.measure}</h3>
-    <span class="muted parent">in {target.table}</span>
+    <span class="muted parent">{t('ai.explain.inTable', { table: target.table })}</span>
   </header>
 
   <div class="code-block">
@@ -109,12 +110,12 @@
     <div class="progress" role="status">
       <span class="spinner" aria-hidden="true"></span>
       <span class="progress-text">{progress}</span>
-      <button class="small-btn" onclick={() => void cancel()} title="Stop waiting for the answer">Cancel</button>
+      <button class="small-btn" onclick={() => void cancel()} title={t('ai.explain.cancelTitle')}>{t('ai.explain.cancel')}</button>
     </div>
   {:else if phase === 'cancelled'}
     <div class="note" role="status">
-      <span>{error?.message ?? 'Cancelled.'}</span>
-      <button class="small-btn" onclick={() => void run()}>Try again</button>
+      <span>{error?.message ?? t('ai.explain.cancelled')}</span>
+      <button class="small-btn" onclick={() => void run()}>{t('ai.explain.tryAgain')}</button>
     </div>
   {:else if phase === 'error' && error}
     <div class="note error" role="alert">
@@ -122,8 +123,8 @@
       <span>{error.message}</span>
     </div>
     <div class="actions">
-      {#if needsOptions}<button class="small-btn" onclick={onoptions}><Icon name="settings" size={14} /> AI options</button>{/if}
-      <button class="small-btn" onclick={() => void run()}>Try again</button>
+      {#if needsOptions}<button class="small-btn" onclick={onoptions}><Icon name="settings" size={14} /> {t('ai.explain.aiOptions')}</button>{/if}
+      <button class="small-btn" onclick={() => void run()}>{t('ai.explain.tryAgain')}</button>
     </div>
   {:else if result}
     {@const r = result}
@@ -131,11 +132,11 @@
       <p class="summary">{r.summary}</p>
       <Markdown text={r.explanation} />
       {#if r.filterContext.length > 0}
-        <h4>Filter context</h4>
+        <h4>{t('ai.explain.filterContext')}</h4>
         <Markdown text={bullets(r.filterContext)} />
       {/if}
       {#if r.dependencies.length > 0}
-        <h4>Dependencies</h4>
+        <h4>{t('ai.explain.dependencies')}</h4>
         <ul class="deps">
           {#each r.dependencies as d, i (i)}
             <li><code>{d.name}</code> <Markdown text={d.note} /></li>
@@ -143,13 +144,13 @@
         </ul>
       {/if}
       {#if r.caveats.length > 0}
-        <h4>Caveats</h4>
+        <h4>{t('ai.explain.caveats')}</h4>
         <Markdown text={bullets(r.caveats)} />
       {/if}
       <details class="refs">
-        <summary title="Computed by DashCraft from the model, not by the AI">References (from the model)</summary>
+        <summary title={t('ai.explain.referencesTitle')}>{t('ai.explain.references')}</summary>
         <dl>
-          {#each [{ label: 'Measures', items: r.references.measures }, { label: 'Columns', items: r.references.columns }, { label: 'Tables', items: r.references.tables }, { label: 'Relationships', items: r.references.relationships }] as group (group.label)}
+          {#each [{ label: t('ai.explain.measures'), items: r.references.measures }, { label: t('ai.explain.columns'), items: r.references.columns }, { label: t('ai.explain.tables'), items: r.references.tables }, { label: t('ai.explain.relationships'), items: r.references.relationships }] as group (group.label)}
             {#if group.items.length > 0}
               <dt>{group.label}</dt>
               <dd>{group.items.join('\n')}</dd>
@@ -159,11 +160,11 @@
       </details>
     </div>
     <p class="call muted">
-      AI-generated by <strong>{r.call.provider}</strong>{r.call.model ? ` (${r.call.model})` : ''} at <code>{r.call.endpointHost}</code> — {placeOf(r.call.local)}; {(r.call.durationMs / 1000).toFixed(1)} s. Review before relying on it; nothing was changed in the model.
+      {t('ai.explain.generatedBy')} <strong>{r.call.provider}</strong>{r.call.model ? ` (${r.call.model})` : ''} {t('ai.explain.callAt', { endpoint: r.call.endpointHost, place: placeOf(r.call.local), seconds: (r.call.durationMs / 1000).toFixed(1) })}
     </p>
     <div class="actions">
-      <button class="small-btn" onclick={() => void copy()}><Icon name="copy" size={14} /> {copied ? 'Copied' : 'Copy as Markdown'}</button>
-      <button class="small-btn" onclick={() => void run()} title="Ask again (a new request)"><Icon name="refresh" size={14} /> Explain again</button>
+      <button class="small-btn" onclick={() => void copy()}><Icon name="copy" size={14} /> {copied ? t('ai.explain.copied') : t('ai.explain.copy')}</button>
+      <button class="small-btn" onclick={() => void run()} title={t('ai.explain.askAgainTitle')}><Icon name="refresh" size={14} /> {t('ai.explain.explainAgain')}</button>
     </div>
   {/if}
 </section>

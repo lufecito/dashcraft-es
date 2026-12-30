@@ -163,7 +163,7 @@ test('Column tools fields become one updateColumn edit with an undo label', () =
 test('data and calculated columns can change type; calculated-table columns cannot', () => {
   assert.equal(dataTypeBlocker({ kind: 'data' }), null)
   assert.equal(dataTypeBlocker({ kind: 'calculated' }), null)
-  assert.match(dataTypeBlocker({ kind: 'calculatedTableColumn' }) ?? '', /calculated table's expression/)
+  assert.match(dataTypeBlocker({ kind: 'calculatedTableColumn' }) ?? '', /expresión de la tabla calculada/)
   assert.ok(dataTypeBlocker({ kind: 'rowNumber' }))
   assert.ok(dataTypeBlocker({ kind: 'derived' }))
 })

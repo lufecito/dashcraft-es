@@ -1,7 +1,8 @@
 <script lang="ts">
   import Modal from './Modal.svelte'
   import type { RecoveryJournal } from '../lib/backend'
-  import { baseName, formatTimestamp, plural } from '../lib/format'
+  import { baseName, formatTimestamp } from '../lib/format'
+  import { t, tCount } from '../lib/i18n'
 
   // Document recovery: unsaved edits left by a session that ended without saving (DashCraft
   // stopped unexpectedly), as Power BI Desktop offers after a crash. Restore reopens the file
@@ -24,18 +25,18 @@
     onclose: () => void
   } = $props()
 
-  const fileName = (path: string | null | undefined) => (path ? baseName(path) : 'Unknown file')
+  const fileName = (path: string | null | undefined) => (path ? baseName(path) : t('system.recovery.unknownFile'))
 
   function blocker(j: RecoveryJournal): string | null {
     if (j.problem) return j.problem
-    if (!j.sourceExists) return 'The file is no longer at this path.'
+    if (!j.sourceExists) return t('system.recovery.fileGone')
     return null
   }
 </script>
 
-<Modal title="Document recovery" width={620} {onclose}>
-  <p>DashCraft closed before these files were saved. Restore one to reopen it with its unsaved edits, then save it; Open saved opens the file as it was last saved and keeps the edits for the next start.</p>
-  <ul class="journals" aria-label="Recoverable files">
+<Modal title={t('system.recovery.title')} width={620} {onclose}>
+  <p>{t('system.recovery.intro')}</p>
+  <ul class="journals" aria-label={t('system.recovery.listLabel')}>
     {#each journals as j (j.recoveryId)}
       {@const problem = blocker(j)}
       {@const updated = formatTimestamp(j.updated)}
@@ -44,20 +45,20 @@
           <strong>{fileName(j.path)}</strong>
           <span class="path" title={j.path ?? ''}>{j.path ?? ''}</span>
           <span class="meta">
-            {plural(j.edits, 'unsaved edit')}{#if j.lastEdit}; last: {j.lastEdit}{/if}{#if updated}; {updated}{/if}
+            {tCount('system.recovery.unsavedEditOne', 'system.recovery.unsavedEditOther', j.edits)}{#if j.lastEdit}{t('system.recovery.last', { edit: j.lastEdit })}{/if}{#if updated}; {updated}{/if}
           </span>
           {#if problem}<span class="problem" role="note">⚠ {problem}</span>{/if}
         </div>
         <div class="actions">
-          <button class="primary" disabled={problem !== null || pending !== null} onclick={() => onrestore(j.recoveryId)} aria-label={`Restore ${fileName(j.path)}`}>Restore</button>
-          <button disabled={!j.path || !j.sourceExists || pending !== null} onclick={() => onopensaved(j.recoveryId)} aria-label={`Open saved ${fileName(j.path)}`} title="Open the file as it was last saved; the unsaved edits are offered again next start">Open saved</button>
-          <button disabled={pending !== null} onclick={() => ondiscard(j.recoveryId)} aria-label={`Discard the unsaved edits of ${fileName(j.path)}`}>Discard</button>
+          <button class="primary" disabled={problem !== null || pending !== null} onclick={() => onrestore(j.recoveryId)} aria-label={t('system.recovery.restoreLabel', { file: fileName(j.path) })}>{t('system.recovery.restore')}</button>
+          <button disabled={!j.path || !j.sourceExists || pending !== null} onclick={() => onopensaved(j.recoveryId)} aria-label={t('system.recovery.openSavedLabel', { file: fileName(j.path) })} title={t('system.recovery.openSavedTitle')}>{t('system.recovery.openSaved')}</button>
+          <button disabled={pending !== null} onclick={() => ondiscard(j.recoveryId)} aria-label={t('system.recovery.discardLabel', { file: fileName(j.path) })}>{t('system.recovery.discard')}</button>
         </div>
       </li>
     {/each}
   </ul>
   {#snippet footer()}
-    <button onclick={onclose} disabled={pending !== null}>Decide later</button>
+    <button onclick={onclose} disabled={pending !== null}>{t('system.recovery.later')}</button>
   {/snippet}
 </Modal>
 

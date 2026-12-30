@@ -38,7 +38,7 @@ const tables = [
 
 test('field parameters need an editable model', () => {
   assert.equal(fieldParameterBlocker(true), null)
-  assert.match(fieldParameterBlocker(false) ?? '', /local model/)
+  assert.match(fieldParameterBlocker(false) ?? '', /modelo local/)
 })
 
 test('a new parameter takes the first free Desktop name', () => {
@@ -98,12 +98,12 @@ test('an existing parameter starts with its fields in order', () => {
 
 test('OK needs a free name, a field and distinct display names', () => {
   const field = { table: 'Orders', field: 'Total Sales', kind: 'measure' as const, displayName: 'Sales' }
-  assert.match(draftProblem({ name: ' ', fields: [field] }, [], false) ?? '', /name/)
-  assert.match(draftProblem({ name: 'orders', fields: [field] }, ['Orders'], false) ?? '', /already has a table 'orders'/)
+  assert.match(draftProblem({ name: ' ', fields: [field] }, [], false) ?? '', /nombre/)
+  assert.match(draftProblem({ name: 'orders', fields: [field] }, ['Orders'], false) ?? '', /ya tiene una tabla llamada 'orders'/)
   assert.equal(draftProblem({ name: 'Orders', fields: [field] }, ['Orders'], true), null)
-  assert.match(draftProblem({ name: 'P', fields: [] }, [], false) ?? '', /at least one/)
-  assert.match(draftProblem({ name: 'P', fields: [{ ...field, displayName: ' ' }] }, [], false) ?? '', /display name for Orders\[Total Sales\]/)
+  assert.match(draftProblem({ name: 'P', fields: [] }, [], false) ?? '', /al menos un campo/)
+  assert.match(draftProblem({ name: 'P', fields: [{ ...field, displayName: ' ' }] }, [], false) ?? '', /nombre para mostrar de Orders\[Total Sales\]/)
   const twice = [field, { ...field, field: 'Units Sold', displayName: 'sales' }]
-  assert.match(draftProblem({ name: 'P', fields: twice }, [], false) ?? '', /Two fields/)
+  assert.match(draftProblem({ name: 'P', fields: twice }, [], false) ?? '', /Dos campos/)
   assert.equal(draftProblem({ name: 'P', fields: [field] }, [], false), null)
 })

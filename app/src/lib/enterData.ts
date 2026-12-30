@@ -5,6 +5,7 @@
 
 import type { TableDto } from './bindings.ts'
 import type { EnterDataColumnParam, EnterDataGetOut, EnterDataTypeParam } from './ops.gen.ts'
+import { t } from './i18n.ts'
 
 /** A column of the grid: its name and type (`null`: detected from the values). */
 export interface GridColumn {
@@ -19,15 +20,15 @@ export interface EnterDataGrid {
 }
 
 export const TYPE_OPTIONS: { value: EnterDataTypeParam; label: string }[] = [
-  { value: 'text', label: 'Text' },
-  { value: 'wholeNumber', label: 'Whole number' },
-  { value: 'decimalNumber', label: 'Decimal number' },
-  { value: 'fixedDecimalNumber', label: 'Fixed decimal number' },
-  { value: 'percentage', label: 'Percentage' },
-  { value: 'dateTime', label: 'Date/time' },
-  { value: 'date', label: 'Date' },
-  { value: 'time', label: 'Time' },
-  { value: 'trueFalse', label: 'True/false' },
+  { value: 'text', label: t('advanced.enterData.type.text') },
+  { value: 'wholeNumber', label: t('advanced.enterData.type.wholeNumber') },
+  { value: 'decimalNumber', label: t('advanced.enterData.type.decimalNumber') },
+  { value: 'fixedDecimalNumber', label: t('advanced.enterData.type.fixedDecimalNumber') },
+  { value: 'percentage', label: t('advanced.enterData.type.percentage') },
+  { value: 'dateTime', label: t('advanced.enterData.type.dateTime') },
+  { value: 'date', label: t('advanced.enterData.type.date') },
+  { value: 'time', label: t('advanced.enterData.type.time') },
+  { value: 'trueFalse', label: t('advanced.enterData.type.trueFalse') },
 ]
 
 export function typeLabel(type: EnterDataTypeParam): string {
@@ -289,13 +290,13 @@ export function moveFrom(grid: Pick<EnterDataGrid, 'columns' | 'rows'>, row: num
  */
 export function gridProblem(name: string, grid: EnterDataGrid, taken: string[]): string | null {
   const table = name.trim()
-  if (table === '') return 'Enter a name for the table.'
-  if (taken.some((t) => t.toLowerCase() === table.toLowerCase())) return `The name '${table}' is already used by a table or query.`
+  if (table === '') return t('advanced.enterData.tableNameNeeded')
+  if (taken.some((t) => t.toLowerCase() === table.toLowerCase())) return t('advanced.enterData.nameTaken', { name: table })
   const seen = new Set<string>()
   for (const [i, c] of grid.columns.entries()) {
     const n = c.name.trim()
-    if (n === '') return `Column ${i + 1} has no name.`
-    if (seen.has(n.toLowerCase())) return `Two columns are named '${n}'.`
+    if (n === '') return t('advanced.enterData.columnNeeded', { number: i + 1 })
+    if (seen.has(n.toLowerCase())) return t('advanced.enterData.duplicateColumn', { name: n })
     seen.add(n.toLowerCase())
   }
   return null

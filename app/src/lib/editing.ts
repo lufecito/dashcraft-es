@@ -1,6 +1,8 @@
 // Pure helpers of the app's editing UI (formula bar, Properties pane, Quick Access Toolbar, File →
 // Save / Save as): no backend calls, so they are unit-tested with `node --test`.
 
+import { t } from './i18n.ts'
+
 /**
  * The formula bar's text for an object: `Name = expression`, as Power BI Desktop shows it. A name
  * that would not parse back (contains `=`, starts with `[`, outer spaces) is bracketed.
@@ -31,15 +33,15 @@ export function scanFormulaName(text: string): ScannedName {
         }
         const after = text.slice(i + 1)
         const eq = i + 1 + (after.length - after.trimStart().length)
-        if (text[eq] !== '=') return { ok: false, error: 'Write the formula as Name = expression.' }
+        if (text[eq] !== '=') return { ok: false, error: t('editing.error.nameExpression') }
         return { ok: true, name: text.slice(lead + 1, i).replaceAll(']]', ']'), eq }
       }
       i++
     }
-    return { ok: false, error: 'The name’s “[” has no closing “]”.' }
+    return { ok: false, error: t('editing.error.bracket') }
   }
   const eq = text.indexOf('=')
-  if (eq < 0) return { ok: false, error: 'Write the formula as Name = expression.' }
+  if (eq < 0) return { ok: false, error: t('editing.error.nameExpression') }
   return { ok: true, name: text.slice(0, eq).trim(), eq }
 }
 
@@ -51,10 +53,10 @@ export function parseFormula(text: string): ParsedFormula {
   const scanned = scanFormulaName(text)
   if (!scanned.ok) return scanned
   const { name, eq } = scanned
-  if (!name.trim()) return { ok: false, error: 'The formula needs a name before “=”.' }
-  if (/[\r\n]/.test(name)) return { ok: false, error: 'The name before “=” must be on one line.' }
+  if (!name.trim()) return { ok: false, error: t('editing.error.needsName') }
+  if (/[\r\n]/.test(name)) return { ok: false, error: t('editing.error.nameOneLine') }
   const expression = text.slice(eq + 1).replace(/^[ \t]*(\r\n?|\n)?/, '').trimEnd()
-  if (!expression.trim()) return { ok: false, error: 'The formula needs an expression after “=”.' }
+  if (!expression.trim()) return { ok: false, error: t('editing.error.needsExpression') }
   return { ok: true, name, expression }
 }
 
@@ -99,8 +101,8 @@ export interface HistoryState {
 /** Quick Access Toolbar tooltips: `Undo Change measure 'Total' (Ctrl+Z)`. */
 export function historyTitles(history: HistoryState | null, mac = false): { undo: string; redo: string } {
   const mod = mac ? '⌘' : 'Ctrl+'
-  const undo = history?.canUndo ? `Undo ${history.undoLabel ?? 'the last edit'}` : 'Nothing to undo'
-  const redo = history?.canRedo ? `Redo ${history.redoLabel ?? 'the last undone edit'}` : 'Nothing to redo'
+  const undo = history?.canUndo ? t('editing.undo', { label: history.undoLabel ?? t('editing.undoLastEdit') }) : t('editing.nothingToUndo')
+  const redo = history?.canRedo ? t('editing.redo', { label: history.redoLabel ?? t('editing.redoLastEdit') }) : t('editing.nothingToRedo')
   return { undo: `${undo} (${mod}Z)`, redo: `${redo} (${mac ? '⌘⇧Z' : 'Ctrl+Y'})` }
 }
 

@@ -62,14 +62,14 @@ try {
   await waitFor(`!!${fieldRow('Products', 'Price Band')}`)
 
   // Column → Create hierarchy.
-  check('a column menu has Create hierarchy', await contextMenu(fieldRow('Products', 'Price Band'), 'Create hierarchy'))
-  await clickMenu('Create hierarchy')
+  check('a column menu has Create hierarchy', await contextMenu(fieldRow('Products', 'Price Band'), 'Crear jerarquía'))
+  await clickMenu('Crear jerarquía')
   check('Create hierarchy makes "Price Band Hierarchy"', await waitFor(`!!${fieldRow('Products', 'Price Band Hierarchy')}`, 10000))
   check('the title is marked changed', await waitFor(`${title}.includes('*')`, 5000))
-  check('QAT Undo names the creation', (await evaluate(qatUndo)).includes("Create hierarchy 'Price Band Hierarchy'"), await evaluate(qatUndo))
+  check('QAT Undo names the creation', (await evaluate(qatUndo)).includes("Crear jerarquía 'Price Band Hierarchy'"), await evaluate(qatUndo))
   check('the new hierarchy is selected', await waitFor(`(document.querySelector('.row.selected .name')?.textContent ?? '') === 'Price Band Hierarchy'`, 5000))
-  check('a second Create hierarchy offers a unique name', await contextMenu(fieldRow('Products', 'Price Band'), 'Create hierarchy'))
-  await clickMenu('Create hierarchy')
+  check('a second Create hierarchy offers a unique name', await contextMenu(fieldRow('Products', 'Price Band'), 'Crear jerarquía'))
+  await clickMenu('Crear jerarquía')
   check('… "Price Band Hierarchy 2"', await waitFor(`!!${fieldRow('Products', 'Price Band Hierarchy 2')}`, 10000))
   await undo()
   check('Undo removes it in one step', await waitFor(`!${fieldRow('Products', 'Price Band Hierarchy 2')} && !!${fieldRow('Products', 'Price Band Hierarchy')}`, 10000))
@@ -77,7 +77,7 @@ try {
   // Column → Add to hierarchy.
   check('a column menu lists the hierarchies to add to', await contextMenu(fieldRow('Products', 'List Price'), 'Price Band Hierarchy'))
   const listed = await evaluate(menuTexts)
-  check('… under "Add to hierarchy", with Product Hierarchy', listed.includes('Add to hierarchy') && listed.includes('Product Hierarchy'), listed.join(' | '))
+  check('… under "Add to hierarchy", with Product Hierarchy', listed.includes('Agregar a la jerarquía') && listed.includes('Product Hierarchy'), listed.join(' | '))
   await clickMenu('Price Band Hierarchy')
   check('QAT Undo names the new level', await waitFor(`${qatUndo}.includes("Add 'List Price' to hierarchy 'Price Band Hierarchy'")`, 10000), await evaluate(qatUndo))
   await evaluate(`(() => { const t = document.querySelector('button[aria-label="Expandir jerarquía Price Band Hierarchy"]'); t?.click(); return true })()`)
@@ -155,18 +155,18 @@ try {
   await evaluate(`${fieldRow('Products', 'Unit Cost')}.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true })), true`)
   check('Ctrl+click selects fields of two tables', await waitFor(`!!${prop('prop-multi-hidden')} && document.querySelector('.properties h3')?.textContent === '1 column, 1 measure'`, 5000), await evaluate(`document.querySelector('.properties h3')?.textContent`))
   await evaluate(`${prop('prop-multi-hidden')}.click(), true`)
-  check('one Hidden edit hides both', await waitFor(`${qatUndo}.includes('Hide 2 fields')`, 10000), await evaluate(qatUndo))
+  check('one Hidden edit hides both', await waitFor(`${qatUndo}.includes('Ocultar 2 campos')`, 10000), await evaluate(qatUndo))
   await undo()
-  check('one Undo shows both again', await waitFor(`!${qatUndo}.includes('Hide 2 fields') && !!${fieldRow('Products', 'Unit Cost')}`, 10000))
+  check('one Undo shows both again', await waitFor(`!${qatUndo}.includes('Ocultar 2 campos') && !!${fieldRow('Products', 'Unit Cost')}`, 10000))
 
   // Hierarchy → Delete from model asks first; Undo restores it.
   await openFolder('Products', 'Pricing')
   await waitFor(`!!${fieldRow('Products', 'Price Levels')}`, 5000)
-  check('a hierarchy menu has Delete from model', await contextMenu(fieldRow('Products', 'Price Levels'), 'Delete from model'))
-  await clickMenu('Delete from model')
-  const dialog = `document.querySelector('[role="dialog"][aria-label="Delete hierarchy"]')`
+  check('a hierarchy menu has Delete from model', await contextMenu(fieldRow('Products', 'Price Levels'), 'Eliminar del modelo'))
+  await clickMenu('Eliminar del modelo')
+  const dialog = `document.querySelector('[role="dialog"][aria-label="Eliminar jerarquía"]')`
   check('Delete asks first', await waitFor(`!!${dialog}`, 5000))
-  await evaluate(`[...${dialog}.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Delete').click(), true`)
+  await evaluate(`[...${dialog}.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Eliminar').click(), true`)
   check('… and deletes it', await waitFor(`!${fieldRow('Products', 'Price Levels')}`, 10000))
   await undo()
   check('Undo restores it', await waitFor(`!!${fieldRow('Products', 'Price Levels')}`, 10000))

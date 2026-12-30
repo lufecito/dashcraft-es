@@ -3,11 +3,12 @@
 // unit-tested with `node --test`.
 
 import type { ModelSettingsOut } from './ops.gen.ts'
+import { t } from './i18n.ts'
 
 /** Why the settings cannot be changed now, or `null` when they can. */
 export function modelSettingsBlocker(hasDocument: boolean, editable: boolean): string | null {
-  if (!hasDocument) return 'Open a file to change its model settings.'
-  if (!editable) return 'This document cannot be edited: it has no local model.'
+  if (!hasDocument) return t('advanced.modelSettings.noDocument')
+  if (!editable) return t('app.error.readOnly')
   return null
 }
 
@@ -20,19 +21,24 @@ export function cultureOptions(supported: readonly string[], current: string | n
 
 /** Why "Discourage implicit measures" cannot be turned off, or `null` when it can. */
 export function discourageBlocker(settings: Pick<ModelSettingsOut, 'discourageImplicitMeasures' | 'hasCalculationGroups'>): string | null {
-  if (settings.discourageImplicitMeasures && settings.hasCalculationGroups) return 'The model has a calculation group, which needs this option on.'
+  if (settings.discourageImplicitMeasures && settings.hasCalculationGroups) return t('advanced.modelSettings.calcGroupNeeds')
   return null
 }
 
 /** The line under the compatibility level: what the model's features need. */
 export function compatibilityNote(settings: Pick<ModelSettingsOut, 'requiredCompatibilityLevel' | 'compatibilityFeatures' | 'raisableCompatibilityLevels'>): string {
-  const features = settings.compatibilityFeatures.map((f) => `${f.description} (${f.minLevel}${f.verified ? '' : ', unverified'})`)
-  const needs = settings.requiredCompatibilityLevel == null ? 'No feature DashCraft checks needs a higher level.' : `The model's features need at least ${settings.requiredCompatibilityLevel}: ${features.join('; ')}.`
-  const raise = settings.raisableCompatibilityLevels.length === 0 ? ' It cannot be raised further.' : ' The level can only be raised.'
+  const features = settings.compatibilityFeatures.map(
+    (f) => `${f.description} (${f.minLevel}${f.verified ? '' : t('advanced.modelSettings.unverified')})`,
+  )
+  const needs =
+    settings.requiredCompatibilityLevel == null
+      ? t('advanced.modelSettings.compatNone')
+      : t('advanced.modelSettings.compatNeeds', { level: settings.requiredCompatibilityLevel, features: features.join('; ') })
+  const raise = settings.raisableCompatibilityLevels.length === 0 ? t('advanced.modelSettings.cannotRaise') : t('advanced.modelSettings.canRaise')
   return needs + raise
 }
 
 /** The status line after `model.settings.update`. */
 export function settingsMessage(changed: boolean, what: string): string {
-  return changed ? `${what} updated.` : `${what} is already set.`
+  return changed ? t('advanced.modelSettings.updated', { what }) : t('advanced.modelSettings.already', { what })
 }

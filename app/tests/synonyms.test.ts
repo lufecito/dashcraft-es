@@ -37,23 +37,23 @@ test('lists one field per culture, the default culture first', () => {
   const xml: SynonymCultureOut = { name: 'fr-FR', editable: false, entities: [] }
   const data: ModelSynonymsOut = { defaultCulture: 'en-US', cultures: [xml, enUS] }
   assert.deepEqual(synonymFields(data, { table: 'Stores' }), [
-    { key: 'en-us', culture: 'en-US', label: 'Synonyms (en-US)', value: 'store, shops', disabledReason: null },
-    { key: 'fr-fr', culture: 'fr-FR', label: 'Synonyms (fr-FR)', value: '', disabledReason: XML_REASON },
+    { key: 'en-us', culture: 'en-US', label: 'Sinónimos (en-US)', value: 'store, shops', disabledReason: null },
+    { key: 'fr-fr', culture: 'fr-FR', label: 'Sinónimos (fr-FR)', value: '', disabledReason: XML_REASON },
   ])
   assert.deepEqual(synonymFields({ defaultCulture: 'en-US', cultures: [enUS] }, { table: 'Stores' }), [
-    { key: 'en-us', culture: 'en-US', label: 'Synonyms', value: 'store, shops', disabledReason: null },
+    { key: 'en-us', culture: 'en-US', label: 'Sinónimos', value: 'store, shops', disabledReason: null },
   ])
   assert.deepEqual(synonymFields(null, { table: 'Stores' }), [])
 })
 
 test('offers the missing default culture, which the first edit adds', () => {
-  assert.deepEqual(synonymFields({ cultures: [] }, { table: 'Stores' }), [{ key: 'en-us', culture: null, label: 'Synonyms', value: '', disabledReason: null }])
+  assert.deepEqual(synonymFields({ cultures: [] }, { table: 'Stores' }), [{ key: 'en-us', culture: null, label: 'Sinónimos', value: '', disabledReason: null }])
   const fields = synonymFields({ defaultCulture: 'de-DE', cultures: [enUS] }, { table: 'Stores' })
   assert.deepEqual(
     fields.map((f) => [f.culture, f.label]),
     [
-      [null, 'Synonyms (de-DE)'],
-      ['en-US', 'Synonyms (en-US)'],
+      [null, 'Sinónimos (de-DE)'],
+      ['en-US', 'Sinónimos (en-US)'],
     ],
   )
 })
@@ -68,6 +68,6 @@ test('builds the model.synonyms.set parameters and the status line', () => {
     synonyms: ['revenue', 'turnover'],
   })
   assert.deepEqual(synonymsParams('d1', { culture: 'en-US' }, { table: 'Stores' }, '').synonyms, [])
-  assert.equal(synonymsMessage({ table: 'Orders', measure: 'Total Sales' }, 'en-US', 2), "Set 2 synonyms of 'Orders'[Total Sales] (en-US)")
-  assert.equal(synonymsMessage({ table: 'Stores' }, null, 0), "Removed the synonyms of 'Stores'")
+  assert.equal(synonymsMessage({ table: 'Orders', measure: 'Total Sales' }, 'en-US', 2), "Se establecieron 2 sinónimos de 'Orders'[Total Sales] (en-US)")
+  assert.equal(synonymsMessage({ table: 'Stores' }, null, 0), "Se quitaron los sinónimos de 'Stores'")
 })

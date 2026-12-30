@@ -107,8 +107,8 @@ test('an include-all table keeps its listed members when another table changes',
 
 test('names must be new and not empty', () => {
   const list = [{ name: 'Store view' }, { name: 'Finance' }]
-  assert.equal(perspectiveNameError('  ', list, null), 'Enter a name')
-  assert.equal(perspectiveNameError('finance', list, 'Store view'), "A perspective named 'finance' already exists")
+  assert.equal(perspectiveNameError('  ', list, null), 'Escribe un nombre')
+  assert.equal(perspectiveNameError('finance', list, 'Store view'), "Ya existe una perspectiva llamada 'finance'")
   assert.equal(perspectiveNameError('STORE VIEW', list, 'Store view'), null)
   assert.equal(perspectiveNameError('Sales', list, null), null)
 })
@@ -141,8 +141,8 @@ test('the Data pane shows only the perspective objects under View as', () => {
 })
 
 test('the View as label names the perspective', () => {
-  assert.equal(viewAsLabel({ roles: ['East', 'West'], userName: 'bob@contoso.com' }), 'East, West as bob@contoso.com')
-  assert.equal(viewAsLabel({ roles: [], perspective: 'Store view' }), "perspective 'Store view'")
-  assert.equal(viewAsLabel({ roles: ['East'], perspective: 'Store view' }), "East · perspective 'Store view'")
-  assert.equal(viewAsLabel({ roles: [] }), 'a user')
+  assert.equal(viewAsLabel({ roles: ['East', 'West'], userName: 'bob@contoso.com' }), 'East, West como bob@contoso.com')
+  assert.equal(viewAsLabel({ roles: [], perspective: 'Store view' }), "perspectiva 'Store view'")
+  assert.equal(viewAsLabel({ roles: ['East'], perspective: 'Store view' }), "East · perspectiva 'Store view'")
+  assert.equal(viewAsLabel({ roles: [] }), 'un usuario')
 })

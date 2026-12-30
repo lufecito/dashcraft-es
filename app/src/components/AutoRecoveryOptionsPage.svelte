@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import Icon from './Icon.svelte'
+  import { t } from '../lib/i18n'
   import { autoRecovery, setAutoRecovery, type AutoRecoveryDto } from '../lib/backend'
 
   // Options → Auto recovery (Global): whether unsaved edits are kept so they can be restored after
@@ -32,23 +33,23 @@
 </script>
 
 <div class="recovery-page" aria-busy={busy}>
-  <h2>Auto recovery</h2>
+  <h2>{t('system.autoRecovery.title')}</h2>
   {#if error}
     <p class="error" role="alert"><Icon name="error" size={14} /> {error}</p>
   {/if}
   <label class="switch">
     <input type="checkbox" checked={current?.enabled ?? false} disabled={busy || !current?.available} onchange={(e) => void toggle(e.currentTarget as HTMLInputElement)} />
     <span>
-      <strong>Keep unsaved edits for recovery</strong>
-      <span class="muted">Every edit is recorded as you make it. If DashCraft stops before you save, it offers to restore the edits the next time it starts. Turning this off deletes the recovery files of open documents.</span>
+      <strong>{t('system.autoRecovery.keep')}</strong>
+      <span class="muted">{t('system.autoRecovery.keepHint')}</span>
     </span>
   </label>
-  <h3>Recovery file location</h3>
+  <h3>{t('system.autoRecovery.location')}</h3>
   {#if current?.location}
     <p><code class="location">{current.location}</code></p>
-    <p class="muted small">In your user data folder, never next to your projects. Recovery files are deleted when you save, reload or close a document.</p>
+    <p class="muted small">{t('system.autoRecovery.locationHint')}</p>
   {:else if current}
-    <p class="muted">There is no user data folder on this computer, so Auto recovery is unavailable.</p>
+    <p class="muted">{t('system.autoRecovery.noFolder')}</p>
   {/if}
 </div>
 

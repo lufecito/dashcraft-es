@@ -5,6 +5,7 @@
 
 import type { ColumnDto, TableDto } from './bindings.ts'
 import type { BinUnitParam, GroupGetOut, GroupParam, JsonValue } from './ops.gen.ts'
+import { t } from './i18n.ts'
 
 export type GroupType = 'list' | 'bins'
 export type BinType = 'size' | 'count'
@@ -32,12 +33,12 @@ export const DEFAULT_BIN_COUNT = 10
 const MAX_BIN_COUNT = 100_000
 
 export const DATE_UNITS: { value: BinUnitParam; label: string }[] = [
-  { value: 'year', label: 'Years' },
-  { value: 'month', label: 'Months' },
-  { value: 'day', label: 'Days' },
-  { value: 'hour', label: 'Hours' },
-  { value: 'minute', label: 'Minutes' },
-  { value: 'second', label: 'Seconds' },
+  { value: 'year', label: t('advanced.groups.unit.year') },
+  { value: 'month', label: t('advanced.groups.unit.month') },
+  { value: 'day', label: t('advanced.groups.unit.day') },
+  { value: 'hour', label: t('advanced.groups.unit.hour') },
+  { value: 'minute', label: t('advanced.groups.unit.minute') },
+  { value: 'second', label: t('advanced.groups.unit.second') },
 ]
 
 const GROUPABLE = new Set(['string', 'int64', 'double', 'decimal', 'dateTime', 'boolean'])
@@ -49,18 +50,18 @@ export function canBin(dataType: string): boolean {
 
 /** Why "New group" / "Edit groups" cannot run on `column`, or `null` when it can. */
 export function groupBlocker(table: Pick<TableDto, 'name' | 'kind'>, column: Pick<ColumnDto, 'name' | 'kind' | 'dataType'> & { isGroup?: boolean }, editable: boolean): string | null {
-  if (!editable) return 'Groups need a document with a local model'
-  if (table.kind === 'calculationGroup') return `'${table.name}' is a calculation group: it cannot have group columns`
-  if (table.kind === 'remote') return `'${table.name}' is not available offline: a group column cannot be computed`
+  if (!editable) return t('advanced.groups.blocker')
+  if (table.kind === 'calculationGroup') return t('advanced.groups.calcGroupBlocker', { table: table.name })
+  if (table.kind === 'remote') return t('advanced.groups.remoteBlocker', { table: table.name })
   if (column.isGroup) return null
-  if (column.kind === 'rowNumber') return 'The row number column cannot be grouped'
-  if (!GROUPABLE.has(column.dataType)) return `Columns of type ${column.dataType} cannot be grouped`
+  if (column.kind === 'rowNumber') return t('advanced.groups.rowNumberBlocker')
+  if (!GROUPABLE.has(column.dataType)) return t('advanced.groups.typeBlocker', { dataType: column.dataType })
   return null
 }
 
 /** "Edit groups" for a group or bin column, else "New group" (Data pane and Table view menus). */
 export function groupMenuLabel(column: { isGroup?: boolean }): string {
-  return column.isGroup ? 'Edit groups' : 'New group'
+  return column.isGroup ? t('advanced.groups.menuEdit') : t('advanced.groups.menuNew')
 }
 
 /** `<column> (groups)` or `<column> (bins)`, numbered when the table already has that name. */
@@ -125,8 +126,8 @@ export function valueKey(value: JsonValue): string {
 
 /** How a value of the grouped column reads in the lists: `(Blank)`, `True`, dates without a midnight time. */
 export function valueLabel(value: JsonValue): string {
-  if (value === null) return '(Blank)'
-  if (typeof value === 'boolean') return value ? 'True' : 'False'
+  if (value === null) return t('advanced.groups.blank')
+  if (typeof value === 'boolean') return value ? t('advanced.groups.true') : t('advanced.groups.false')
   if (typeof value === 'string') {
     const date = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}:\d{2})(?:\.\d+)?$/.exec(value)
     if (date) return date[2] === '00:00:00' ? date[1] : `${date[1]} ${date[2]}`
@@ -221,29 +222,29 @@ function parseCount(text: string): number | null {
 /** Why OK cannot apply `draft`, or `null`. `taken`: the table's other column and measure names. */
 export function draftProblem(draft: GroupDraft, dataType: string, taken: string[]): string | null {
   const name = draft.name.trim()
-  if (name === '') return 'Enter a name for the group column.'
-  if (/[\r\n]/.test(name)) return 'The name cannot hold line breaks.'
-  if (taken.some((n) => n.toLowerCase() === name.toLowerCase())) return `'${name}' is already the name of a column or measure of this table.`
+  if (name === '') return t('advanced.groups.enterName')
+  if (/[\r\n]/.test(name)) return t('advanced.groups.noLineBreaks')
+  if (taken.some((n) => n.toLowerCase() === name.toLowerCase())) return t('advanced.groups.nameExists', { name })
   if (draft.type === 'bins') {
-    if (!canBin(dataType)) return 'Only number and date columns have bins.'
-    if (draft.binType === 'count') return parseCount(draft.binCount) === null ? `Enter a bin count from 1 to ${MAX_BIN_COUNT.toLocaleString('en-US')}.` : null
+    if (!canBin(dataType)) return t('advanced.groups.onlyNumberDate')
+    if (draft.binType === 'count') return parseCount(draft.binCount) === null ? t('advanced.groups.binCountRange', { max: MAX_BIN_COUNT.toLocaleString('es') }) : null
     const size = parseSize(draft.binSize)
-    if (size === null) return 'Enter a bin size greater than 0.'
-    if (dataType === 'dateTime' && ['year', 'month', 'day'].includes(draft.unit) && !Number.isInteger(size)) return 'Year, month and day bins have a whole-number size.'
+    if (size === null) return t('advanced.groups.binSizePositive')
+    if (dataType === 'dateTime' && ['year', 'month', 'day'].includes(draft.unit) && !Number.isInteger(size)) return t('advanced.groups.binSizeWhole')
     return null
   }
-  if (draft.groups.length === 0) return 'Select values and choose Group to make at least one group.'
+  if (draft.groups.length === 0) return t('advanced.groups.selectValues')
   const names = new Set<string>()
   for (const g of draft.groups) {
     const n = g.name.trim()
-    if (n === '' || /[\r\n]/.test(n)) return 'Every group needs a name without line breaks.'
-    if (names.has(n.toLowerCase())) return `Two groups are named '${n}'.`
+    if (n === '' || /[\r\n]/.test(n)) return t('advanced.groups.groupNameNeeded')
+    if (names.has(n.toLowerCase())) return t('advanced.groups.duplicateGroup', { name: n })
     names.add(n.toLowerCase())
   }
   if (draft.includeOther) {
     const other = draft.otherName.trim()
-    if (other === '') return 'Enter a name for the Other group.'
-    if (names.has(other.toLowerCase())) return `'${other}' names a group and the Other group.`
+    if (other === '') return t('advanced.groups.otherNameNeeded')
+    if (names.has(other.toLowerCase())) return t('advanced.groups.otherNameClash', { name: other })
   }
   return null
 }

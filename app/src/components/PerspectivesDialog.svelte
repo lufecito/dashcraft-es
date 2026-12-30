@@ -4,7 +4,7 @@
   import Modal from './Modal.svelte'
   import type { TableDto } from '../lib/bindings'
   import { ops, type PerspectiveEditOut, type PerspectiveOut } from '../lib/ops'
-  import { plural } from '../lib/format'
+  import { t, tCount } from '../lib/i18n'
   import { keepRadio, sameSelection } from '../lib/focus'
   import { isMember, memberCount, membersOf, membershipOf, membershipParams, perspectiveNameError, setMember, setTable, tableState, type MemberKind } from '../lib/perspectives'
 
@@ -30,9 +30,9 @@
   } = $props()
 
   const KINDS: readonly { kind: MemberKind; label: string }[] = [
-    { kind: 'columns', label: 'Columns' },
-    { kind: 'measures', label: 'Measures' },
-    { kind: 'hierarchies', label: 'Hierarchies' },
+    { kind: 'columns', label: t('advanced.perspectives.columns') },
+    { kind: 'measures', label: t('advanced.perspectives.measures') },
+    { kind: 'hierarchies', label: t('advanced.perspectives.hierarchies') },
   ]
 
   const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase()
@@ -111,13 +111,13 @@
       latest = out.perspective
       selected = out.perspective.name
     }
-    done = out.changed ? message(out) : 'Nothing changed'
+    done = out.changed ? message(out) : t('advanced.perspectives.nothingChanged')
     if (out.changed) onchanged(out, done)
     return out
   }
 
   async function create() {
-    const out = await edit(() => ops.modelPerspectiveCreate({ docId }), (o) => `New perspective '${o.perspective?.name ?? ''}'`)
+    const out = await edit(() => ops.modelPerspectiveCreate({ docId }), (o) => t('advanced.perspectives.newPerspective', { name: o.perspective?.name ?? '' }))
     if (out?.perspective) {
       const name = out.perspective.name
       created = [...created, name]
@@ -137,7 +137,7 @@
       return
     }
     const from = perspective.name
-    const out = await edit(() => ops.modelPerspectiveUpdate({ docId, perspective: from, name: nameText.trim() }), (o) => `Renamed perspective '${from}' to '${o.perspective?.name ?? ''}'`)
+    const out = await edit(() => ops.modelPerspectiveUpdate({ docId, perspective: from, name: nameText.trim() }), (o) => t('advanced.perspectives.renamed', { from, to: o.perspective?.name ?? '' }))
     if (out?.perspective) {
       const to = out.perspective.name
       if (sameSelection(selected, to)) nameText = to
@@ -149,13 +149,13 @@
   async function describe() {
     if (!perspective || descriptionText.trim() === (perspective.description ?? '')) return
     const name = perspective.name
-    await edit(() => ops.modelPerspectiveUpdate({ docId, perspective: name, description: descriptionText.trim() || null }), () => `Edited the description of perspective '${name}'`)
+    await edit(() => ops.modelPerspectiveUpdate({ docId, perspective: name, description: descriptionText.trim() || null }), () => t('advanced.perspectives.described', { name }))
   }
 
   async function remove() {
     if (!perspective) return
     const name = perspective.name
-    const out = await edit(() => ops.modelPerspectiveDelete({ docId, perspective: name }), () => `Deleted perspective '${name}'`)
+    const out = await edit(() => ops.modelPerspectiveDelete({ docId, perspective: name }), () => t('advanced.perspectives.deleted', { name }))
     if (!out) return
     removed = [...removed, name]
     created = created.filter((n) => !same(n, name))
@@ -177,14 +177,18 @@
   function toggleTable(box: HTMLInputElement, table: TableDto, on: boolean, wasMixed: boolean) {
     if (!perspective) return
     const name = perspective.name
-    void applyMembership(box, wasMixed, setTable(membership, table.name, on), on ? `Perspective '${name}' shows all of '${table.name}'` : `Perspective '${name}' leaves out '${table.name}'`)
+    void applyMembership(box, wasMixed, setTable(membership, table.name, on), on
+      ? t('advanced.perspectives.showsTable', { perspective: name, table: table.name })
+      : t('advanced.perspectives.leavesTable', { perspective: name, table: table.name }))
   }
 
   function toggleMember(box: HTMLInputElement, table: TableDto, kind: MemberKind, member: string, on: boolean) {
     if (!perspective) return
     const name = perspective.name
     const object = `'${table.name}'[${member}]`
-    void applyMembership(box, false, setMember(membership, table, kind, member, on), on ? `Perspective '${name}' shows ${object}` : `Perspective '${name}' leaves out ${object}`)
+    void applyMembership(box, false, setMember(membership, table, kind, member, on), on
+      ? t('advanced.perspectives.showsObject', { perspective: name, object })
+      : t('advanced.perspectives.leavesObject', { perspective: name, object }))
   }
 
   function toggleExpanded(table: string) {
@@ -199,16 +203,15 @@
   }
 </script>
 
-<Modal title="Perspectives" width={820} {onclose}>
+<Modal title={t('advanced.perspectives.title')} width={820} {onclose}>
   <p class="muted intro">
-    A perspective is a named subset of the model's tables, columns, measures and hierarchies, for a simpler field list (View as a perspective shows only its objects in
-    the Data pane). It is not security: every query still sees the whole model. Power BI Desktop has no perspective editor; DashCraft adds one. Each change can be undone.
+    {t('advanced.perspectives.intro')}
   </p>
   <div class="columns" aria-busy={busy}>
     <section class="pane" aria-labelledby="perspectives-heading">
-      <h3 id="perspectives-heading">Perspectives</h3>
+      <h3 id="perspectives-heading">{t('advanced.perspectives.title')}</h3>
       {#if list.length === 0}
-        <p class="muted small empty">The model has no perspectives. Create one with New.</p>
+        <p class="muted small empty">{t('advanced.perspectives.empty')}</p>
       {:else}
         <div class="list" role="radiogroup" aria-labelledby="perspectives-heading">
           {#each list as name (name)}
@@ -216,30 +219,30 @@
             <label class="item" class:selected={perspective?.name === name}>
               <input type="radio" name="perspective" value={name} checked={perspective?.name === name} onchange={(e) => pick(e.currentTarget, name)} />
               <span class="name">{name}</span>
-              {#if p}<span class="muted small">{plural(memberCount(p, tables), 'object')}</span>{/if}
+              {#if p}<span class="muted small">{tCount('advanced.perspectives.objectOne', 'advanced.perspectives.objectOther', memberCount(p, tables))}</span>{/if}
             </label>
           {/each}
         </div>
       {/if}
       <div class="actions">
-        <button bind:this={newButton} onclick={() => void create()} title="Create a perspective (Perspective)"><Icon name="add" size={14} /> New</button>
-        <button onclick={() => (confirmDelete = true)} disabled={!perspective} title={perspective ? `Delete perspective '${perspective.name}'` : 'Select a perspective first'}>Delete</button>
+        <button bind:this={newButton} onclick={() => void create()} title={t('advanced.perspectives.createTitle')}><Icon name="add" size={14} /> {t('advanced.perspectives.new')}</button>
+        <button onclick={() => (confirmDelete = true)} disabled={!perspective} title={perspective ? t('advanced.perspectives.deleteLabel', { name: perspective.name }) : t('advanced.perspectives.selectFirst')}>{t('advanced.perspectives.delete')}</button>
       </div>
       {#if confirmDelete && perspective}
-        <div class="confirm" role="group" aria-label="Confirm delete">
-          <p class="small">Delete perspective '{perspective.name}'? You can undo it.</p>
-          <button class="danger" onclick={() => void remove()}>Delete perspective</button>
-          <button onclick={() => (confirmDelete = false)}>Keep it</button>
+        <div class="confirm" role="group" aria-label={t('advanced.functionDialog.confirmDelete')}>
+          <p class="small">{t('advanced.perspectives.deleteQuestion', { name: perspective.name })}</p>
+          <button class="danger" onclick={() => void remove()}>{t('advanced.perspectives.deleteButton')}</button>
+          <button onclick={() => (confirmDelete = false)}>{t('system.action.keepIt')}</button>
         </div>
       {/if}
     </section>
 
-    <section class="pane detail" aria-label="Perspective details">
+    <section class="pane detail" aria-label={t('advanced.perspectives.details')}>
       {#if !perspective}
-        <p class="muted small empty">Select or create a perspective.</p>
+        <p class="muted small empty">{t('advanced.perspectives.emptyDetail')}</p>
       {:else}
         <div class="fields">
-          <label for="perspective-name">Name</label>
+          <label for="perspective-name">{t('advanced.perspectives.name')}</label>
           <input
             id="perspective-name"
             type="text"
@@ -252,42 +255,42 @@
             autocomplete="off"
           />
           {#if nameProblem}<p id="perspective-name-error" class="error small">{nameProblem}</p>{/if}
-          <label for="perspective-description">Description</label>
+          <label for="perspective-description">{t('advanced.perspectives.description')}</label>
           <input id="perspective-description" type="text" bind:value={descriptionText} onkeydown={(e) => enter(e, () => void describe())} onchange={() => void describe()} />
         </div>
-        <h3 id="perspective-objects-heading">Objects</h3>
-        <p class="muted small">Check a table for all its objects, also those added later; expand it to pick columns, measures and hierarchies.</p>
+        <h3 id="perspective-objects-heading">{t('advanced.perspectives.objects')}</h3>
+        <p class="muted small">{t('advanced.perspectives.objectsHint')}</p>
         <ul class="tree" aria-labelledby="perspective-objects-heading">
-          {#each tables as t, i (t.id)}
-            {@const state = tableState(membership, t.name)}
-            {@const open = expanded.includes(t.name)}
+          {#each tables as tbl, i (tbl.id)}
+            {@const state = tableState(membership, tbl.name)}
+            {@const open = expanded.includes(tbl.name)}
             <li>
               <div class="table-row">
                 <button
                   class="twisty"
                   aria-expanded={open}
                   aria-controls={open ? `perspective-table-${i}` : undefined}
-                  aria-label={`${open ? 'Collapse' : 'Expand'} ${t.name}`}
-                  onclick={() => toggleExpanded(t.name)}
+                  aria-label={`${open ? t('advanced.perspectives.collapse') : t('advanced.perspectives.expand')} ${tbl.name}`}
+                  onclick={() => toggleExpanded(tbl.name)}
                 >
                   <Icon name={open ? 'chevronDown' : 'chevron'} size={12} />
                 </button>
                 <label class="check">
-                  <input type="checkbox" checked={state === 'all'} use:mixed={state === 'some'} onchange={(e) => toggleTable(e.currentTarget, t, e.currentTarget.checked, state === 'some')} />
-                  <span class="name">{t.name}</span>
+                  <input type="checkbox" checked={state === 'all'} use:mixed={state === 'some'} onchange={(e) => toggleTable(e.currentTarget, tbl, e.currentTarget.checked, state === 'some')} />
+                  <span class="name">{tbl.name}</span>
                 </label>
-                <span class="muted small">{state === 'all' ? 'All objects' : state === 'some' ? 'Some objects' : ''}</span>
+                <span class="muted small">{state === 'all' ? t('advanced.perspectives.allObjects') : state === 'some' ? t('advanced.perspectives.someObjects') : ''}</span>
               </div>
               {#if open}
-                <div id={`perspective-table-${i}`} class="members" role="group" aria-label={`Objects of ${t.name}`}>
+                <div id={`perspective-table-${i}`} class="members" role="group" aria-label={t('advanced.perspectives.objectsOf', { name: tbl.name })}>
                   {#each KINDS as k (k.kind)}
-                    {@const names = membersOf(t, k.kind)}
+                    {@const names = membersOf(tbl, k.kind)}
                     {#if names.length > 0}
                       <fieldset>
                         <legend class="small">{k.label}</legend>
                         {#each names as member (member)}
                           <label class="check">
-                            <input type="checkbox" checked={isMember(membership, t.name, k.kind, member)} onchange={(e) => toggleMember(e.currentTarget, t, k.kind, member, e.currentTarget.checked)} />
+                            <input type="checkbox" checked={isMember(membership, tbl.name, k.kind, member)} onchange={(e) => toggleMember(e.currentTarget, tbl, k.kind, member, e.currentTarget.checked)} />
                             <span>{member}</span>
                           </label>
                         {/each}
@@ -308,7 +311,7 @@
   <p class="status small" role="status">{done}</p>
   {#snippet footer()}
     <span class="spacer"></span>
-    <button class="primary" onclick={onclose}>Close</button>
+    <button class="primary" onclick={onclose}>{t('system.action.close')}</button>
   {/snippet}
 </Modal>
 

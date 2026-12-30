@@ -2,6 +2,7 @@
   import Modal from './Modal.svelte'
   import type { DocumentDiff, FileChange, ObjectDiff } from '../lib/backend'
   import { plural } from '../lib/format'
+  import { t, tCount } from '../lib/i18n'
   import { diffLines } from '../lib/lineDiff'
 
   // Compare (M8.2, M8.3): the document compared object by object (`doc.diff`: "before" is the other
@@ -33,34 +34,34 @@
     onclose: () => void
   } = $props()
 
-  const FILE_CHANGE = { added: 'Added', modified: 'Changed', removed: 'Deleted' } as const
+  const FILE_CHANGE = { added: t('compare.file.added'), modified: t('compare.file.modified'), removed: t('compare.file.removed') } as const
   // `added`: only in this window; `removed`: only on the other side.
-  const other = $derived(against === null ? 'on disk' : `in ${against}`)
-  const OTHER = $derived(against === null ? 'On disk' : `In ${against}`)
-  const OBJECT_CHANGE = $derived({ added: 'Only here', removed: `Only ${other}`, changed: 'Different' } as const)
+  const other = $derived(against === null ? t('compare.other.onDisk') : t('compare.other.in', { name: against }))
+  const OTHER = $derived(against === null ? t('compare.other.titleOnDisk') : t('compare.other.titleIn', { name: against }))
+  const OBJECT_CHANGE = $derived({ added: t('compare.change.added'), removed: t('compare.change.removed', { other }), changed: t('compare.change.changed') } as const)
   const MAX_VALUE = 4000
   const legendId = $props.id()
   let announcement = $state('')
 
   const KIND_LABEL: Record<ObjectDiff['kind'], string> = {
-    model: 'Model',
-    database: 'Database',
-    table: 'Table',
-    column: 'Column',
-    measure: 'Measure',
-    partition: 'Partition',
-    hierarchy: 'Hierarchy',
-    calculationItem: 'Calculation item',
-    relationship: 'Relationship',
-    expression: 'Expression',
-    queryGroup: 'Query group',
-    role: 'Role',
-    culture: 'Culture',
-    perspective: 'Perspective',
-    report: 'Report',
-    reportMeasure: 'Report measure',
-    page: 'Page',
-    visual: 'Visual',
+    model: t('compare.kind.model'),
+    database: t('compare.kind.database'),
+    table: t('compare.kind.table'),
+    column: t('compare.kind.column'),
+    measure: t('compare.kind.measure'),
+    partition: t('compare.kind.partition'),
+    hierarchy: t('compare.kind.hierarchy'),
+    calculationItem: t('compare.kind.calculationItem'),
+    relationship: t('compare.kind.relationship'),
+    expression: t('compare.kind.expression'),
+    queryGroup: t('compare.kind.queryGroup'),
+    role: t('compare.kind.role'),
+    culture: t('compare.kind.culture'),
+    perspective: t('compare.kind.perspective'),
+    report: t('compare.kind.report'),
+    reportMeasure: t('compare.kind.reportMeasure'),
+    page: t('compare.kind.page'),
+    visual: t('compare.kind.visual'),
   }
 
   function show(value: unknown): string {
@@ -77,8 +78,12 @@
   const summary = $derived(
     diff
       ? diff.identical
-        ? `The model and reports are the same ${other} and here.`
-        : [diff.changed > 0 ? `${diff.changed} different` : '', diff.removed > 0 ? `${diff.removed} only ${other}` : '', diff.added > 0 ? `${diff.added} only here` : '']
+        ? t('compare.summary.same', { other })
+        : [
+            diff.changed > 0 ? tCount('compare.summary.differentOne', 'compare.summary.differentOther', diff.changed) : '',
+            diff.removed > 0 ? t('compare.summary.onlyOther', { count: diff.removed, other }) : '',
+            diff.added > 0 ? t('compare.summary.onlyHere', { count: diff.added }) : '',
+          ]
             .filter((s) => s)
             .join(', ')
       : '',
@@ -93,10 +98,10 @@
   })
 </script>
 
-<Modal title={against === null ? `Compare ${fileName} with the files on disk` : `Compare ${fileName} with ${against}`} width={820} {onclose}>
+<Modal title={against === null ? t('compare.title.disk', { file: fileName }) : t('compare.title.with', { file: fileName, against })} width={820} {onclose}>
   {#if changes.length > 0}
     <section aria-labelledby="compare-files">
-      <h3 id="compare-files">{plural(changes.length, 'file')} changed on disk by another program</h3>
+      <h3 id="compare-files">{t('compare.filesChanged', { files: plural(changes.length, 'archivo') })}</h3>
       <ul class="files">
         {#each changes as c (c.path)}
           <li><span class="badge {c.change}">{FILE_CHANGE[c.change]}</span> <code>{c.path}</code></li>
@@ -105,22 +110,22 @@
     </section>
   {/if}
   <section aria-labelledby="compare-objects">
-    <h3 id="compare-objects">Objects</h3>
+    <h3 id="compare-objects">{t('compare.objects')}</h3>
     <span class="visually-hidden" role="status">{announcement}</span>
     {#if error}
-      <p class="error" role="alert">The comparison failed: {error}</p>
+      <p class="error" role="alert">{t('compare.failed', { error })}</p>
     {:else if !diff}
-      <p>Comparing…</p>
+      <p>{t('compare.comparing')}</p>
     {:else}
       <p>{summary}</p>
       {#if diff.objects.length > 0}
         {#if diff.objects.some((o) => o.snippet)}
           <p class="legend" id={legendId}>
-            <span><code aria-hidden="true">-</code><span class="visually-hidden">Minus.</span> Only {other}</span>
-            <span><code aria-hidden="true">+</code><span class="visually-hidden">Plus.</span> Only here</span>
+            <span><code aria-hidden="true">-</code><span class="visually-hidden">{t('compare.minus')}</span> {t('compare.onlyOther', { other })}</span>
+            <span><code aria-hidden="true">+</code><span class="visually-hidden">{t('compare.plus')}</span> {t('compare.onlyHere')}</span>
           </p>
         {/if}
-        <ul class="objects" aria-label="Objects that differ">
+        <ul class="objects" aria-label={t('compare.objectsDiffer')}>
           {#each diff.objects as o, i (`${o.kind}:${o.path}:${i}`)}
             <li>
               <details open={diff.objects.length <= 5}>
@@ -133,12 +138,12 @@
                   <p class="origins">
                     {#if o.before}{OTHER}: <code>{origin(o.before)}</code>{/if}
                     {#if o.before && o.after}; {/if}
-                    {#if o.after}Here: <code>{origin(o.after)}</code>{/if}
+                    {#if o.after}{t('compare.origin.here')} <code>{origin(o.after)}</code>{/if}
                   </p>
                 {/if}
                 {#if o.snippet}
                   {@const lines = diffLines(o.snippet.before ?? '', o.snippet.after ?? '')}
-                  <div class="snippet" role="textbox" aria-readonly="true" aria-multiline="true" aria-label={`${o.snippet.language === 'tmdl' ? 'TMDL' : 'JSON'} of ${o.path}`} aria-describedby={legendId} tabindex="0">
+                  <div class="snippet" role="textbox" aria-readonly="true" aria-multiline="true" aria-label={t('compare.snippetLabel', { language: o.snippet.language === 'tmdl' ? 'TMDL' : 'JSON', path: o.path })} aria-describedby={legendId} tabindex="0">
                     {#each lines as l, k (k)}
                       <div class="line {l.kind}"><span class="mark">{l.kind === 'removed' ? '-' : l.kind === 'added' ? '+' : ' '}</span>{l.text}</div>
                     {/each}
@@ -147,7 +152,7 @@
                 {#if o.properties.length > 0}
                   <table>
                     <thead>
-                      <tr><th scope="col">Property</th><th scope="col">{OTHER}</th><th scope="col">Here</th></tr>
+                      <tr><th scope="col">{t('compare.property')}</th><th scope="col">{OTHER}</th><th scope="col">{t('compare.here')}</th></tr>
                     </thead>
                     <tbody>
                       {#each o.properties as p (p.name)}
@@ -169,12 +174,12 @@
   </section>
   {#snippet footer()}
     {#if onreload}
-      <button class="primary" onclick={onreload} title="Reread the files on disk; your unsaved edits are discarded">Reload from disk</button>
+      <button class="primary" onclick={onreload} title={t('compare.reloadTitle')}>{t('compare.reload')}</button>
     {/if}
     {#if onkeep}
-      <button onclick={onkeep} title="Keep this version; Save asks before overwriting the files on disk">Keep mine</button>
+      <button onclick={onkeep} title={t('compare.keepTitle')}>{t('compare.keep')}</button>
     {/if}
-    <button class={onreload ? '' : 'primary'} onclick={onclose}>Close</button>
+    <button class={onreload ? '' : 'primary'} onclick={onclose}>{t('system.action.close')}</button>
   {/snippet}
 </Modal>
 

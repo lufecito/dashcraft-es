@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { CodeLanguage } from '../lib/bindings'
+  import { t, tCount } from '../lib/i18n'
 
   // Read-only code view: monospace text with line numbers. No editor (Monaco) yet, to keep the
   // bundle small. Line numbers are CSS counters, so copying the text never includes them.
@@ -11,7 +12,7 @@
     languageLabel,
   }: { text: string; language: CodeLanguage; label?: string; compact?: boolean; languageLabel?: string } = $props()
 
-  const LANGUAGE_LABELS: Record<CodeLanguage, string> = { dax: 'DAX', m: 'M', json: 'JSON', text: 'Text' }
+  const LANGUAGE_LABELS: Record<CodeLanguage, string> = { dax: 'DAX', m: 'M', json: 'JSON', text: t('system.codeView.text') }
 
   const lines = $derived(text.replace(/\r\n?/g, '\n').split('\n'))
   const gutter = $derived(`${String(lines.length).length + 1}ch`)
@@ -33,8 +34,8 @@
     <span class="lang">{languageLabel ?? LANGUAGE_LABELS[language]}</span>
     {#if label}<span class="label">{label}</span>{/if}
     <span class="spacer"></span>
-    <span class="muted">{lines.length} {lines.length === 1 ? 'line' : 'lines'}</span>
-    <button class="copy" onclick={copy} title="Copy to clipboard">{copied ? 'Copied' : 'Copy'}</button>
+    <span class="muted">{tCount('system.codeView.lineOne', 'system.codeView.lineOther', lines.length)}</span>
+    <button class="copy" onclick={copy} title={t('system.codeView.copyTitle')}>{copied ? t('system.codeView.copied') : t('system.codeView.copy')}</button>
   </figcaption>
   <pre style:--gutter={gutter}><code>{#each lines as line, i (i)}<span class="line">{line}</span>{/each}</code></pre>
 </figure>

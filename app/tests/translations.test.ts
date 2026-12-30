@@ -58,8 +58,8 @@ test('the view translates only while it shows a culture', () => {
   assert.equal(viewTranslations({ active: true, culture: 'pt-PT', translations })?.size, 5)
   assert.equal(viewTranslations({ active: true, culture: null, translations: null }), null)
   assert.equal(viewTranslations({ active: false, culture: 'pt-PT', translations }), null)
-  assert.equal(viewAsLabel({ roles: [], userName: null, perspective: null, culture: 'pt-PT' }), "culture 'pt-PT'")
-  assert.equal(viewAsLabel({ roles: ['West'], userName: null, perspective: 'Sales', culture: 'pt-PT' }), "West · perspective 'Sales' · culture 'pt-PT'")
+  assert.equal(viewAsLabel({ roles: [], userName: null, perspective: null, culture: 'pt-PT' }), "cultura 'pt-PT'")
+  assert.equal(viewAsLabel({ roles: ['West'], userName: null, perspective: 'Sales', culture: 'pt-PT' }), "West · perspectiva 'Sales' · cultura 'pt-PT'")
 })
 
 test('an edit sets one property of the object it is about, blank clearing it', () => {

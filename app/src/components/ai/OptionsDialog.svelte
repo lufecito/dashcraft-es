@@ -7,6 +7,7 @@
   import DataLoadOptionsPage from '../DataLoadOptionsPage.svelte'
   import ModelSettingsOptionsPage from '../ModelSettingsOptionsPage.svelte'
   import { NOT_AVAILABLE } from '../../lib/shell'
+  import { t } from '../../lib/i18n'
   import type { AiStatusOut } from '../../lib/ops'
 
   // File → Options and settings → Options, as in Power BI Desktop: a dialog with the pages in a
@@ -41,58 +42,67 @@ ull without one. */
 
   let page = $state<Page>(untrack(() => initial))
 
-  const GLOBAL = ['Data Load', 'Power Query Editor', 'DirectQuery', 'Security', 'Privacy', 'Regional settings', 'Diagnostics', 'Preview features']
-  const CURRENT = ['Privacy', 'Auto recovery', 'Report settings']
+  const GLOBAL = [
+    'options.dataLoad',
+    'options.powerQueryEditor',
+    'options.directQuery',
+    'options.security',
+    'options.privacy',
+    'options.regionalSettings',
+    'options.diagnostics',
+    'options.previewFeatures',
+  ] as const
+  const CURRENT = ['options.privacy', 'options.autoRecovery', 'options.reportSettings'] as const
 </script>
 
-<Modal title="Options" width={940} {onclose}>
+<Modal title={t('options.title')} width={940} {onclose}>
   <div class="options">
-    <nav class="pages" aria-label="Options pages">
-      <h3>Global</h3>
+    <nav class="pages" aria-label={t('options.pages')}>
+      <h3>{t('options.global')}</h3>
       {#each GLOBAL as name (name)}
-        <button class="page-item" disabled title={NOT_AVAILABLE}>{name}</button>
+        <button class="page-item" disabled title={NOT_AVAILABLE}>{t(name)}</button>
       {/each}
       <button
         class="page-item"
         class:active={page === 'autoRecovery'}
         aria-current={page === 'autoRecovery' ? 'page' : undefined}
-        title="Keep unsaved edits for recovery after a crash"
-        onclick={() => (page = 'autoRecovery')}>Auto recovery</button
+        title={t('options.autoRecoveryTitle')}
+        onclick={() => (page = 'autoRecovery')}>{t('options.autoRecovery')}</button
       >
       <button
         class="page-item"
         class:active={page === 'ai'}
         aria-current={page === 'ai' ? 'page' : undefined}
-        title="AI features (DashCraft): providers, keys, consents"
+        title={t('options.aiTitle')}
         onclick={() => (page = 'ai')}
       >
         <Icon name="ai" size={14} />
-        AI
+        {t('options.ai')}
       </button>
-      <h3>Current file</h3>
+      <h3>{t('options.currentFile')}</h3>
       <button
         class="page-item"
         class:active={page === 'dataLoad'}
         aria-current={page === 'dataLoad' ? 'page' : undefined}
-        title="The current file's Data Load options: Auto date/time"
-        onclick={() => (page = 'dataLoad')}>Data Load</button
+        title={t('options.dataLoadTitle')}
+        onclick={() => (page = 'dataLoad')}>{t('options.dataLoad')}</button
       >
       <button
         class="page-item"
         class:active={page === 'regional'}
         aria-current={page === 'regional' ? 'page' : undefined}
-        title="The current file's regional settings: model culture and locale for import"
-        onclick={() => (page = 'regional')}>Regional settings</button
+        title={t('options.regionalTitle')}
+        onclick={() => (page = 'regional')}>{t('options.regionalSettings')}</button
       >
       <button
         class="page-item"
         class:active={page === 'model'}
         aria-current={page === 'model' ? 'page' : undefined}
-        title="The model's settings: discourage implicit measures and compatibility level"
-        onclick={() => (page = 'model')}>Model</button
+        title={t('options.modelTitle')}
+        onclick={() => (page = 'model')}>{t('options.model')}</button
       >
       {#each CURRENT as name (name)}
-        <button class="page-item" disabled title={NOT_AVAILABLE}>{name}</button>
+        <button class="page-item" disabled title={NOT_AVAILABLE}>{t(name)}</button>
       {/each}
     </nav>
     <div class="page">
@@ -112,7 +122,7 @@ ull without one. */
     </div>
   </div>
   {#snippet footer()}
-    <button class="primary" onclick={onclose}>Close</button>
+    <button class="primary" onclick={onclose}>{t('system.action.close')}</button>
   {/snippet}
 </Modal>
 

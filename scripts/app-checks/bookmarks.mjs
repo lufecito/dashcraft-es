@@ -76,12 +76,12 @@ try {
   await evaluate(`${pane}.querySelector('button.view').focus(), true`)
   await enter()
   check('View opens the slideshow bar', await waitFor(`!!${bar}`, 5000))
-  check('the slideshow starts at the first bookmark', await waitFor(`${bar}.textContent.includes('West region') && ${bar}.textContent.includes('1 of 2')`, 5000), await evaluate(`${bar}?.textContent ?? ''`))
+  check('the slideshow starts at the first bookmark', await waitFor(`${bar}.textContent.includes('West region') && ${bar}.textContent.includes('1 de 2')`, 5000), await evaluate(`${bar}?.textContent ?? ''`))
   await shows('the cards show the first bookmark', 'West region')
   const first = await waitFor(`${bar}.contains(document.activeElement) && ${focusedName}`, 5000)
-  check('A2 the focus moves to Next in the bar', first === 'Next bookmark', first ?? (await evaluate(focusedName)))
+  check('A2 the focus moves to Next in the bar', first === 'Marcador siguiente', first ?? (await evaluate(focusedName)))
   await enter()
-  check('Next shows the second bookmark', await waitFor(`${bar}.textContent.includes('All regions') && ${bar}.textContent.includes('2 of 2')`, 5000))
+  check('Next shows the second bookmark', await waitFor(`${bar}.textContent.includes('All regions') && ${bar}.textContent.includes('2 de 2')`, 5000))
   await shows('the cards show the second bookmark', 'All regions')
   const after = await waitFor(`${bar}.contains(document.activeElement) && !document.activeElement.disabled && ${focusedName}`, 5000)
   check('A2 at the last bookmark the focus stays in the bar', after, after ?? (await evaluate(focusedName)))
@@ -91,9 +91,9 @@ try {
     order.push(await evaluate(focusedName))
     await key('Tab', 'Tab', 9)
   }
-  check('A1 Tab goes Previous, Exit (Next disabled at the end)', order.join(', ') === 'Previous bookmark, Exit the bookmark slideshow', order.join(', '))
+  check('A1 Tab goes Previous, Exit (Next disabled at the end)', order.join(', ') === 'Marcador anterior, Salir de la presentación de marcadores', order.join(', '))
   const group = await evaluate(`${bar}.getAttribute('role') + ' ' + ${bar}.getAttribute('aria-label')`)
-  check('A1 the bar is a named group', group === 'group Bookmark slideshow', group)
+  check('A1 the bar is a named group', group === 'group Presentación de marcadores', group)
   if (existsSync(aceJs)) {
     await installChecker(session)
     for (const scope of ['.bookmarks', '.slideshow']) {

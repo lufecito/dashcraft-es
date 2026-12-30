@@ -114,7 +114,7 @@ test('type conversion reports failed recalculations, including dependants', () =
     { objectId: 2, table: 'Orders', column: 'Converted', durationMs: 1, status: { state: 'error', message: 'Cannot convert' } },
     { objectId: 3, table: 'Totals', durationMs: 1, status: { state: 'error' } },
   ]
-  assert.deepEqual(conversionWarnings(outcomes), ['Orders[Converted]: Cannot convert', 'Totals: Recalculation failed; values are unavailable.'])
+  assert.deepEqual(conversionWarnings(outcomes), ['Orders[Converted]: Cannot convert', 'Totals: La recalculación falló; los valores no están disponibles.'])
 })
 
 test('model spellings map to the select values, unknown ones stay visible', () => {
@@ -127,7 +127,7 @@ test('model spellings map to the select values, unknown ones stay visible', () =
   assert.equal(summarizeByValue('default'), '')
   assert.equal(summarizeByValue(null), '')
   assert.equal(summarizeByValue('sum'), 'sum')
-  assert.ok(SUMMARIZE_BY.some((o) => o.value === 'none' && o.label === "Don't summarize"))
+  assert.ok(SUMMARIZE_BY.some((o) => o.value === 'none' && o.label === 'No resumir'))
 })
 
 test('a new column takes the first free "Column" name, skipping columns and measures', () => {
@@ -141,10 +141,10 @@ test('new column refuses calculation groups, remote tables and models that canno
   const table = (kind: string) => ({ name: 'T', kind }) as never
   assert.equal(newColumnBlocker(table('regular'), true), null)
   assert.equal(newColumnBlocker(table('calculatedTable'), true), null)
-  assert.match(newColumnBlocker(table('calculationGroup'), true) ?? '', /calculation group/)
-  assert.match(newColumnBlocker(table('remote'), true) ?? '', /not available offline/)
-  assert.match(newColumnBlocker(null, true) ?? '', /Select a table/)
-  assert.match(newColumnBlocker(table('regular'), false) ?? '', /local model/)
+  assert.match(newColumnBlocker(table('calculationGroup'), true) ?? '', /grupo de cálculo/)
+  assert.match(newColumnBlocker(table('remote'), true) ?? '', /no está disponible sin conexión/)
+  assert.match(newColumnBlocker(null, true) ?? '', /Selecciona primero una tabla/)
+  assert.match(newColumnBlocker(table('regular'), false) ?? '', /modelo local/)
 })
 
 test('a new measure takes the first "Measure" name free in the whole model and its home table', () => {
@@ -176,11 +176,11 @@ test('new measure refuses calculation groups and models that cannot be edited; n
   const table = (kind: string) => ({ name: 'T', kind }) as never
   assert.equal(newMeasureBlocker(table('regular'), true), null)
   assert.equal(newMeasureBlocker(table('remote'), true), null)
-  assert.match(newMeasureBlocker(table('calculationGroup'), true) ?? '', /calculation group/)
-  assert.match(newMeasureBlocker(null, true) ?? '', /no table/)
-  assert.match(newMeasureBlocker(table('regular'), false) ?? '', /local model/)
+  assert.match(newMeasureBlocker(table('calculationGroup'), true) ?? '', /grupo de cálculo/)
+  assert.match(newMeasureBlocker(null, true) ?? '', /no tiene ninguna tabla/)
+  assert.match(newMeasureBlocker(table('regular'), false) ?? '', /modelo local/)
   assert.equal(newTableBlocker(true), null)
-  assert.match(newTableBlocker(false) ?? '', /local model/)
+  assert.match(newTableBlocker(false) ?? '', /modelo local/)
 })
 
 test('a measure can move to any table but a calculation group', () => {
@@ -194,7 +194,7 @@ test('a measure can move to any table but a calculation group', () => {
 test('a type that cannot be inferred is explained without the dataType parameter', () => {
   const failure = "the data type of 'Orders'[Column] cannot be inferred from its formula or its values: give dataType"
   assert.doesNotMatch(newColumnError(failure), /dataType/)
-  assert.match(newColumnError(failure), /refresh the table's data/)
+  assert.match(newColumnError(failure), /actualiza los datos de la tabla/)
   assert.equal(newColumnError('the expression does not parse: x'), 'the expression does not parse: x')
 })
 
@@ -224,26 +224,26 @@ test('date tables are tables with the Time data category and a key date column',
 test('mark as date table opens for date tables and tables with a date column only', () => {
   assert.equal(dateTableBlocker(calendar(null), true), null)
   assert.equal(dateTableBlocker(calendar('Time', 'remote'), true), null, 'a marked remote table can still be unmarked')
-  assert.match(dateTableBlocker(calendar(null, 'remote'), true) ?? '', /not available offline/)
-  assert.match(dateTableBlocker(calendar(null, 'calculationGroup'), true) ?? '', /calculation group/)
-  assert.match(dateTableBlocker({ name: 'Year', kind: 'regular', dataCategory: null, columns: [dateColumn('Year', 'int64')] } as never, true) ?? '', /no date column/)
-  assert.match(dateTableBlocker(null, true) ?? '', /Select a table/)
-  assert.match(dateTableBlocker(calendar('Time'), false) ?? '', /local model/)
+  assert.match(dateTableBlocker(calendar(null, 'remote'), true) ?? '', /no está disponible sin conexión/)
+  assert.match(dateTableBlocker(calendar(null, 'calculationGroup'), true) ?? '', /grupo de cálculo/)
+  assert.match(dateTableBlocker({ name: 'Year', kind: 'regular', dataCategory: null, columns: [dateColumn('Year', 'int64')] } as never, true) ?? '', /no tiene ninguna columna de fechas/)
+  assert.match(dateTableBlocker(null, true) ?? '', /Selecciona primero una tabla/)
+  assert.match(dateTableBlocker(calendar('Time'), false) ?? '', /modelo local/)
 })
 
 test('the date table dialog applies a marking, a new date column or the unmarking', () => {
-  assert.deepEqual(dateTableChange(calendar(null), { mark: true, column: 'Date' }), { dateColumn: 'Date', label: "Mark 'Date' as a date table (Date)" })
-  assert.equal(dateTableChange(calendar(null), { mark: true, column: '' }), 'Choose a date column')
+  assert.deepEqual(dateTableChange(calendar(null), { mark: true, column: 'Date' }), { dateColumn: 'Date', label: "Marcar 'Date' como tabla de fechas (Date)" })
+  assert.equal(dateTableChange(calendar(null), { mark: true, column: '' }), 'Elige una columna de fechas')
   assert.equal(dateTableChange(calendar(null), { mark: false, column: 'Date' }), null)
   assert.equal(dateTableChange(calendar('Time'), { mark: true, column: 'Date' }), null)
-  assert.deepEqual(dateTableChange(calendar('Time'), { mark: true, column: 'Month Start' }), { dateColumn: 'Month Start', label: "Mark 'Date' as a date table (Month Start)" })
-  assert.deepEqual(dateTableChange(calendar('Time'), { mark: false, column: 'Date' }), { dateColumn: null, label: "Unmark 'Date' as a date table" })
+  assert.deepEqual(dateTableChange(calendar('Time'), { mark: true, column: 'Month Start' }), { dateColumn: 'Month Start', label: "Marcar 'Date' como tabla de fechas (Month Start)" })
+  assert.deepEqual(dateTableChange(calendar('Time'), { mark: false, column: 'Date' }), { dateColumn: null, label: "Desmarcar 'Date' como tabla de fechas" })
 })
 
 test('a valid date column is summarized by its dates', () => {
-  assert.equal(dateTableSummary({ valid: true, rows: 731, first: '2024-01-01', last: '2025-12-31' }), '731 dates from 2024-01-01 to 2025-12-31.')
-  assert.equal(dateTableSummary({ valid: true, rows: 1, first: '2024-01-01', last: '2024-01-01' }), '1 date on 2024-01-01.')
-  assert.equal(dateTableSummary({ valid: true, rows: 0, first: null, last: null }), 'The table has no rows yet.')
+  assert.equal(dateTableSummary({ valid: true, rows: 731, first: '2024-01-01', last: '2025-12-31' }), '731 fechas del 2024-01-01 al 2025-12-31.')
+  assert.equal(dateTableSummary({ valid: true, rows: 1, first: '2024-01-01', last: '2024-01-01' }), '1 fecha el 2024-01-01.')
+  assert.equal(dateTableSummary({ valid: true, rows: 0, first: null, last: null }), 'La tabla aún no tiene filas.')
   assert.equal(dateTableSummary({ valid: false, rows: 10, first: '2024-01-01', last: '2024-01-12' }), null)
 })
 
@@ -253,8 +253,8 @@ test('the date table menu has Mark as date table and Date table settings', () =>
   assert.deepEqual(
     unmarked.map((m) => [m.label, m.enabled, m.checked]),
     [
-      ['Mark as date table', true, false],
-      ['Date table settings', false, undefined],
+      ['Marcar como tabla de fechas', true, false],
+      ['Configuración de tabla de fechas', false, undefined],
     ],
   )
   const marked = dateTableMenu(calendar('Time'), true, (t) => opened.push((t as { name: string }).name))
@@ -268,12 +268,12 @@ test('the date table menu has Mark as date table and Date table settings', () =>
   marked[1].onclick?.()
   assert.deepEqual(opened, ['Date'])
   const readOnly = dateTableMenu(calendar('Time'), false, () => {})
-  assert.ok(readOnly.every((m) => m.enabled === false && /local model/.test(m.title ?? '')))
+  assert.ok(readOnly.every((m) => m.enabled === false && /modelo local/.test(m.title ?? '')))
 })
 
 test('the relationship form needs a column on both sides and lists joinable columns', () => {
-  assert.equal(draftProblem(newDraft()), 'Select the first table and column.')
-  assert.equal(draftProblem({ ...newDraft(), fromTable: 'Orders', fromColumn: 'Order Date' }), 'Select the second table and column.')
+  assert.equal(draftProblem(newDraft()), 'Selecciona la primera tabla y columna.')
+  assert.equal(draftProblem({ ...newDraft(), fromTable: 'Orders', fromColumn: 'Order Date' }), 'Selecciona la segunda tabla y columna.')
   assert.deepEqual(joinableColumns([DATE], 'Date'), ['Date', 'Month', 'Month Number'])
   assert.deepEqual(joinableColumns([DATE], 'Nope'), [])
 })
@@ -291,7 +291,7 @@ test('create checks and applies the same new relationship', () => {
   }
   assert.deepEqual(change.check, { type: 'create', ...fields })
   assert.deepEqual(change.edit, { type: 'createRelationship', ...fields })
-  assert.equal(change.label, 'Create relationship Targets[Region] → Stores[Region]')
+  assert.equal(change.label, 'Crear relación Targets[Region] → Stores[Region]')
 })
 
 test('edit sends only what changed; nothing changed is no edit', () => {
@@ -299,7 +299,7 @@ test('edit sends only what changed; nothing changed is no edit', () => {
   const activate = updateChange(SHIP_DATE, { ...draftOf(SHIP_DATE), active: true })
   assert.deepEqual(activate?.check, { type: 'update', relationshipId: 40, isActive: true })
   assert.deepEqual(activate?.edit, { type: 'updateRelationship', relationshipId: 40, isActive: true })
-  assert.equal(activate?.label, 'Edit relationship Orders[Ship Date] → Date[Date]')
+  assert.equal(activate?.label, 'Editar relación Orders[Ship Date] → Date[Date]')
   const oneToOne = updateChange(SHIP_DATE, { ...draftOf(SHIP_DATE), cardinality: 'oneToOne' })
   assert.deepEqual(oneToOne?.edit, { type: 'updateRelationship', relationshipId: 40, fromCardinality: 'one', toCardinality: 'one' })
   const both = { ...SHIP_DATE, crossFilter: 'both' as const }
@@ -359,16 +359,16 @@ test("the data's suggestion maps to the editor's cardinality and direction", () 
 })
 
 test('autodetect says how many relationships it found', () => {
-  assert.equal(detectMessage(0), 'Found no new relationships.')
-  assert.equal(detectMessage(1), 'Found 1 new relationship.')
-  assert.equal(detectMessage(4), 'Found 4 new relationships.')
+  assert.equal(detectMessage(0), 'No se encontraron relaciones nuevas.')
+  assert.equal(detectMessage(1), 'Se encontró 1 relación nueva.')
+  assert.equal(detectMessage(4), 'Se encontraron 4 relaciones nuevas.')
 })
 
 test('delete names the relationship', () => {
   const change = deleteChange(SHIP_DATE)
   assert.deepEqual(change.check, { type: 'delete', relationshipId: 40 })
   assert.deepEqual(change.edit, { type: 'deleteRelationship', relationshipId: 40 })
-  assert.equal(change.label, 'Delete relationship Orders[Ship Date] → Date[Date]')
+  assert.equal(change.label, 'Eliminar relación Orders[Ship Date] → Date[Date]')
 })
 
 /** A fake backend: answers `validate` with `answer`, records what `apply` got. */
@@ -459,12 +459,12 @@ test('Create hierarchy names it after the column, unique in the table', () => {
   assert.deepEqual(createHierarchyChange(PRODUCTS, 'Color'), {
     name: 'Color Hierarchy',
     edit: { type: 'createHierarchy', table: 'Products', name: 'Color Hierarchy', levels: [{ column: 'Color' }] },
-    label: "Create hierarchy 'Color Hierarchy'",
+    label: "Crear jerarquía 'Color Hierarchy'",
   })
 })
 
 test('Add to hierarchy appends a level unless the column already is one', () => {
-  assert.equal(addLevelBlocker(PRODUCT_HIERARCHY, 'category'), "'category' is already a level of 'Product Hierarchy'")
+  assert.equal(addLevelBlocker(PRODUCT_HIERARCHY, 'category'), "'category' ya es un nivel de 'Product Hierarchy'")
   assert.equal(addLevelBlocker(PRODUCT_HIERARCHY, 'Color'), null)
   assert.deepEqual(addLevelChange(PRODUCT_HIERARCHY, 'Color').edit, {
     type: 'updateHierarchy',
@@ -475,12 +475,12 @@ test('Add to hierarchy appends a level unless the column already is one', () => 
     levelColumnOptions(PRODUCTS, PRODUCT_HIERARCHY).map((o) => o.value),
     ['', 'Color'],
   )
-  assert.equal(levelColumnOptions({ columns: [] }, PRODUCT_HIERARCHY)[0].label, 'No other columns')
+  assert.equal(levelColumnOptions({ columns: [] }, PRODUCT_HIERARCHY)[0].label, 'No hay otras columnas')
 })
 
 test('levels move, rename and leave by id; the last level deletes the hierarchy', () => {
   assert.deepEqual(moveLevelChange(PRODUCT_HIERARCHY, 53, -1)?.edit, { type: 'updateHierarchy', hierarchyId: 50, levels: [{ levelId: 51 }, { levelId: 53 }, { levelId: 52 }] })
-  assert.equal(moveLevelChange(PRODUCT_HIERARCHY, 53, -1)?.label, "Move level 'Product' up")
+  assert.equal(moveLevelChange(PRODUCT_HIERARCHY, 53, -1)?.label, "Mover el nivel 'Product' hacia arriba")
   assert.deepEqual(moveLevelChange(PRODUCT_HIERARCHY, 51, 1)?.edit, { type: 'updateHierarchy', hierarchyId: 50, levels: [{ levelId: 52 }, { levelId: 51 }, { levelId: 53 }] })
   assert.equal(moveLevelChange(PRODUCT_HIERARCHY, 51, -1), null)
   assert.equal(moveLevelChange(PRODUCT_HIERARCHY, 53, 1), null)
@@ -492,7 +492,7 @@ test('levels move, rename and leave by id; the last level deletes the hierarchy'
 
   assert.deepEqual(removeLevelChange(PRODUCT_HIERARCHY, 52), {
     edit: { type: 'updateHierarchy', hierarchyId: 50, levels: [{ levelId: 51 }, { levelId: 53 }] },
-    label: "Remove level 'Subcategory' from hierarchy 'Product Hierarchy'",
+    label: "Quitar el nivel 'Subcategory' de la jerarquía 'Product Hierarchy'",
   })
   const single = { ...PRODUCT_HIERARCHY, levels: [PRODUCT_HIERARCHY.levels[0]] }
   assert.deepEqual(removeLevelChange(single, 51)?.edit, { type: 'deleteHierarchy', hierarchyId: 50 })
@@ -502,7 +502,7 @@ test('levels move, rename and leave by id; the last level deletes the hierarchy'
 test('a hierarchy rename trims and skips blank or unchanged names', () => {
   assert.deepEqual(renameHierarchyChange(PRODUCT_HIERARCHY, ' Products '), {
     edit: { type: 'updateHierarchy', hierarchyId: 50, name: 'Products' },
-    label: "Rename hierarchy 'Product Hierarchy' to 'Products'",
+    label: "Cambiar el nombre de la jerarquía 'Product Hierarchy' a 'Products'",
   })
   assert.equal(renameHierarchyChange(PRODUCT_HIERARCHY, 'Product Hierarchy'), null)
   assert.equal(renameHierarchyChange(PRODUCT_HIERARCHY, ''), null)
@@ -526,8 +526,8 @@ test('the selected fields of any table become targets, in selection order', () =
     targets.map((t) => `${t.kind}:${t.name}`),
     ['measure:Total', 'column:Region', 'column:Amount'],
   )
-  assert.equal(multiSummary(targets), '2 columns, 1 measure')
-  assert.equal(multiSummary(multiTargets([SALES], [4])), '1 hierarchy')
+  assert.equal(multiSummary(targets), '2 columnas, 1 medida')
+  assert.equal(multiSummary(multiTargets([SALES], [4])), '1 jerarquía')
 })
 
 test('shared values show; differing ones are null', () => {
@@ -561,8 +561,8 @@ test('one edit per field that changes, for one undo step', () => {
     { type: 'updateMeasure', measureId: 3, formatString: '#,0' },
   ])
   assert.deepEqual(multiEdits(targets, 'displayFolder', 'Money').length, 1)
-  assert.equal(multiLabel(targets, 'isHidden', 'true'), 'Hide 3 fields')
-  assert.equal(multiLabel(targets, 'isHidden', 'false'), 'Unhide 3 fields')
-  assert.equal(multiLabel(targets, 'displayFolder', 'A'), 'Change the display folder of 3 fields')
-  assert.equal(multiLabel(targets, 'description', ''), 'Clear the description of 3 fields')
+  assert.equal(multiLabel(targets, 'isHidden', 'true'), 'Ocultar 3 campos')
+  assert.equal(multiLabel(targets, 'isHidden', 'false'), 'Mostrar 3 campos')
+  assert.equal(multiLabel(targets, 'displayFolder', 'A'), 'Cambiar carpeta de presentación de 3 campos')
+  assert.equal(multiLabel(targets, 'description', ''), 'Borrar descripción de 3 campos')
 })

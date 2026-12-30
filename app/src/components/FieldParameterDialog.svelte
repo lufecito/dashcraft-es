@@ -1,5 +1,6 @@
 <script lang="ts">
   import Modal from './Modal.svelte'
+  import { t } from '../lib/i18n'
   import type { FieldParameterFieldParam, FieldParameterOut } from '../lib/ops.gen'
   import {
     addField,
@@ -68,7 +69,7 @@
       if (option) next = addField(next, option)
     }
     edit(next)
-    if (next !== draft) announce = `${next.fields.length} fields`
+    if (next !== draft) announce = t('advanced.fp.announceFields', { count: next.fields.length })
     picked = []
   }
 
@@ -77,7 +78,12 @@
     if (next === draft) return
     edit(next)
     const f = next.fields[index + delta]
-    if (f) announce = `${f.displayName} moved to position ${index + delta + 1} of ${next.fields.length}`
+    if (f)
+      announce = t('advanced.fp.announceMoved', {
+        name: f.displayName,
+        position: index + delta + 1,
+        total: next.fields.length,
+      })
     // Keep the focus on the moved row's button so it can be moved again.
     queueMicrotask(() => document.getElementById(`fp-${delta < 0 ? 'up' : 'down'}-${index + delta}`)?.focus())
   }
@@ -85,7 +91,7 @@
   function remove(index: number) {
     const f = draft.fields[index]
     edit(removeField(draft, index))
-    if (f) announce = `${f.displayName} removed`
+    if (f) announce = t('advanced.fp.announceRemoved', { name: f.displayName })
     queueMicrotask(() => document.getElementById(`fp-name-${Math.min(index, draft.fields.length - 1)}`)?.focus())
   }
 
@@ -113,68 +119,68 @@
   }
 </script>
 
-<Modal title="Parameters" width={760} {onclose}>
+<Modal title={t('advanced.fp.title')} width={760} {onclose}>
   <div class="content">
-    <p class="muted">Add fields: let report readers switch the measures or columns a visual shows.</p>
+    <p class="muted">{t('advanced.fp.intro')}</p>
     <div class="row">
-      <label for="fp-name">Name</label>
+      <label for="fp-name">{t('advanced.fp.name')}</label>
       <input
         id="fp-name"
         value={draft.name}
         readonly={editing}
-        title={editing ? 'Rename the table in Table tools → Name' : undefined}
+        title={editing ? t('advanced.fp.renameTable') : undefined}
         oninput={(e) => edit({ ...draft, name: e.currentTarget.value })}
       />
     </div>
     <div class="lists">
       <div class="list">
-        <label for="fp-fields">Fields</label>
-        <input id="fp-search" aria-label="Search fields" placeholder="Search" bind:value={query} />
+        <label for="fp-fields">{t('advanced.fp.fields')}</label>
+        <input id="fp-search" aria-label={t('advanced.fp.searchFields')} placeholder={t('advanced.fp.search')} bind:value={query} />
         <select id="fp-fields" multiple size="14" bind:value={picked} ondblclick={add} onkeydown={(e) => e.key === 'Enter' && (e.preventDefault(), add())}>
           {#each [...byTable] as [table, list] (table)}
             <optgroup label={table}>
               {#each list as o (fieldKey(o))}
-                <option value={fieldKey(o)} disabled={listed.has(fieldKey(o).toLowerCase())} title={`${fieldKey(o)} (${o.kind})`}>
+                <option value={fieldKey(o)} disabled={listed.has(fieldKey(o).toLowerCase())} title={`${fieldKey(o)} (${o.kind === 'measure' ? t('advanced.fp.kind.measure') : t('advanced.fp.kind.column')})`}>
                   {o.kind === 'measure' ? 'Σ ' : ''}{o.field}
                 </option>
               {/each}
             </optgroup>
           {/each}
         </select>
-        <button class="secondary" onclick={add} disabled={picked.length === 0} title="Add the selected fields to the parameter (Enter or double-click)">Add</button>
+        <button class="secondary" onclick={add} disabled={picked.length === 0} title={t('advanced.fp.addTitle')}>{t('advanced.fp.add')}</button>
       </div>
       <div class="list">
-        <span id="fp-selected-label">Selected fields, in order (Alt+Up / Alt+Down move a field)</span>
+        <span id="fp-selected-label">{t('advanced.fp.selectedLabel')}</span>
         {#if draft.fields.length === 0}
-          <p class="note">No fields yet: pick measures or columns and choose Add.</p>
+          <p class="note">{t('advanced.fp.noFields')}</p>
         {:else}
           <ol class="selected" aria-labelledby="fp-selected-label">
             {#each draft.fields as f, i (fieldKey(f))}
               <li>
                 <input
                   id={`fp-name-${i}`}
-                  aria-label={`Display name of ${fieldKey(f)}`}
+                  aria-label={t('advanced.fp.displayNameOf', { field: fieldKey(f) })}
                   title={fieldKey(f)}
                   value={f.displayName}
                   oninput={(e) => edit(renameField(draft, i, e.currentTarget.value))}
                   onkeydown={(e) => rowKeydown(e, i)}
                 />
-                <button id={`fp-up-${i}`} class="icon" aria-label={`Move ${f.displayName} up`} title="Move up (Alt+Up)" disabled={i === 0} onclick={() => move(i, -1)} onkeydown={(e) => rowKeydown(e, i)}>▲</button>
-                <button id={`fp-down-${i}`} class="icon" aria-label={`Move ${f.displayName} down`} title="Move down (Alt+Down)" disabled={i === draft.fields.length - 1} onclick={() => move(i, 1)} onkeydown={(e) => rowKeydown(e, i)}>▼</button>
-                <button class="icon" aria-label={`Remove ${f.displayName}`} title="Remove" onclick={() => remove(i)}>✕</button>
+                <button id={`fp-up-${i}`} class="icon" aria-label={t('advanced.fp.moveUpLabel', { name: f.displayName })} title={t('advanced.fp.moveUpTitle')} disabled={i === 0} onclick={() => move(i, -1)} onkeydown={(e) => rowKeydown(e, i)}>▲</button>
+                <button id={`fp-down-${i}`} class="icon" aria-label={t('advanced.fp.moveDownLabel', { name: f.displayName })} title={t('advanced.fp.moveDownTitle')} disabled={i === draft.fields.length - 1} onclick={() => move(i, 1)} onkeydown={(e) => rowKeydown(e, i)}>▼</button>
+                <button class="icon" aria-label={t('advanced.fp.removeLabel', { name: f.displayName })} title={t('advanced.fp.removeTitle')} onclick={() => remove(i)}>✕</button>
               </li>
             {/each}
           </ol>
         {/if}
       </div>
     </div>
-    <p class="muted">The display names show in slicers and visuals; the order is the order of the slicer's items and of the fields a visual shows.</p>
+    <p class="muted">{t('advanced.fp.note')}</p>
     <p class="sr-only" aria-live="polite">{announce}</p>
     {#if error}<p class="error" role="alert">{error}</p>{/if}
   </div>
   {#snippet footer()}
-    <button class="primary" onclick={() => void submit()} aria-disabled={busy}>{busy ? 'Applying…' : editing ? 'OK' : 'Create'}</button>
-    <button onclick={onclose}>Cancel</button>
+    <button class="primary" onclick={() => void submit()} aria-disabled={busy}>{busy ? t('system.action.applying') : editing ? t('system.action.ok') : t('system.action.create')}</button>
+    <button onclick={onclose}>{t('system.action.cancel')}</button>
   {/snippet}
 </Modal>
 

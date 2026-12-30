@@ -1,5 +1,6 @@
 <script lang="ts">
   import Modal from './Modal.svelte'
+  import { t } from '../lib/i18n'
   import { hasTarget, kpiDraft, kpiParams, type KpiDraft } from '../lib/kpi'
   import type { KpiGetOut, KpiSetParams } from '../lib/ops.gen'
 
@@ -52,7 +53,7 @@
   }
 </script>
 
-<Modal title={`KPI of ${name}`} width={560} {onclose}>
+<Modal title={t('advanced.kpi.title', { name })} width={560} {onclose}>
   <form
     id="kpi-form"
     aria-busy={busy}
@@ -62,88 +63,87 @@
     }}
   >
     <p class="intro">
-      A KPI compares <strong>{name}</strong> with a target and scores it with a status: clients such as Excel show the status as a graphic. Power BI Desktop has no KPI editor; this follows
-      Visual Studio's.
+      {t('advanced.kpi.introBefore')}<strong>{name}</strong>{t('advanced.kpi.introAfter')}
     </p>
     <fieldset>
-      <legend>Target</legend>
+      <legend>{t('advanced.kpi.target')}</legend>
       <div class="row">
-        <label class="choice"><input type="radio" name="kpi-target" value="measure" bind:group={draft.targetKind} disabled={measureChoices.length === 0} /> Measure</label>
-        <select id="kpi-target-measure" aria-label="Target measure" bind:value={draft.targetMeasure} disabled={draft.targetKind !== 'measure'}>
-          <option value="">(none)</option>
+        <label class="choice"><input type="radio" name="kpi-target" value="measure" bind:group={draft.targetKind} disabled={measureChoices.length === 0} /> {t('advanced.kpi.measure')}</label>
+        <select id="kpi-target-measure" aria-label={t('advanced.kpi.targetMeasure')} bind:value={draft.targetMeasure} disabled={draft.targetKind !== 'measure'}>
+          <option value="">{t('advanced.kpi.none')}</option>
           {#each measureChoices as m (m)}<option value={m}>{m}</option>{/each}
         </select>
       </div>
       <div class="row">
-        <label class="choice"><input type="radio" name="kpi-target" value="value" bind:group={draft.targetKind} /> Absolute value</label>
-        <input id="kpi-target-value" aria-label="Target value" inputmode="decimal" bind:value={draft.targetValue} disabled={draft.targetKind !== 'value'} />
+        <label class="choice"><input type="radio" name="kpi-target" value="value" bind:group={draft.targetKind} /> {t('advanced.kpi.absoluteValue')}</label>
+        <input id="kpi-target-value" aria-label={t('advanced.kpi.targetValue')} inputmode="decimal" bind:value={draft.targetValue} disabled={draft.targetKind !== 'value'} />
       </div>
       <div class="row">
-        <label class="choice"><input type="radio" name="kpi-target" value="expression" bind:group={draft.targetKind} /> Expression</label>
-        <input id="kpi-target-expression" class="mono" aria-label="Target expression" bind:value={draft.targetExpression} disabled={draft.targetKind !== 'expression'} spellcheck="false" />
+        <label class="choice"><input type="radio" name="kpi-target" value="expression" bind:group={draft.targetKind} /> {t('advanced.kpi.expression')}</label>
+        <input id="kpi-target-expression" class="mono" aria-label={t('advanced.kpi.targetExpression')} bind:value={draft.targetExpression} disabled={draft.targetKind !== 'expression'} spellcheck="false" />
       </div>
     </fieldset>
     <fieldset>
-      <legend>Status</legend>
+      <legend>{t('advanced.kpi.status')}</legend>
       <div class="row">
-        <label class="choice"><input type="radio" name="kpi-status" value="thresholds" bind:group={draft.statusKind} /> Thresholds</label>
-        <select id="kpi-direction" aria-label="Status direction" bind:value={draft.direction} disabled={draft.statusKind !== 'thresholds'}>
-          <option value="higherIsBetter">Higher is better</option>
-          <option value="lowerIsBetter">Lower is better</option>
+        <label class="choice"><input type="radio" name="kpi-status" value="thresholds" bind:group={draft.statusKind} /> {t('advanced.kpi.thresholds')}</label>
+        <select id="kpi-direction" aria-label={t('advanced.kpi.direction')} bind:value={draft.direction} disabled={draft.statusKind !== 'thresholds'}>
+          <option value="higherIsBetter">{t('advanced.kpi.higherIsBetter')}</option>
+          <option value="lowerIsBetter">{t('advanced.kpi.lowerIsBetter')}</option>
         </select>
       </div>
       <div class="row indent">
-        <label for="kpi-low">Low{percent ? ' (% of target)' : ''}</label>
+        <label for="kpi-low">{t('advanced.kpi.low')}{percent ? t('advanced.kpi.percentOfTarget') : ''}</label>
         <input id="kpi-low" class="number" inputmode="decimal" bind:value={draft.low} disabled={draft.statusKind !== 'thresholds'} />
-        <label for="kpi-high">High{percent ? ' (% of target)' : ''}</label>
+        <label for="kpi-high">{t('advanced.kpi.high')}{percent ? t('advanced.kpi.percentOfTarget') : ''}</label>
         <input id="kpi-high" class="number" inputmode="decimal" bind:value={draft.high} disabled={draft.statusKind !== 'thresholds'} />
       </div>
       <div class="row">
-        <label class="choice"><input type="radio" name="kpi-status" value="expression" bind:group={draft.statusKind} /> Expression</label>
+        <label class="choice"><input type="radio" name="kpi-status" value="expression" bind:group={draft.statusKind} /> {t('advanced.kpi.expression')}</label>
         <input
           id="kpi-status-expression"
           class="mono"
-          aria-label="Status expression (DAX returning -1, 0 or 1)"
-          placeholder="DAX returning -1, 0 or 1"
+          aria-label={t('advanced.kpi.statusExpression')}
+          placeholder={t('advanced.kpi.statusExpressionPlaceholder')}
           bind:value={draft.statusExpression}
           disabled={draft.statusKind !== 'expression'}
           spellcheck="false"
         />
       </div>
       <div class="row">
-        <label for="kpi-graphic">Status graphic</label>
+        <label for="kpi-graphic">{t('advanced.kpi.statusGraphic')}</label>
         <select id="kpi-graphic" bind:value={draft.statusGraphic}>
           {#each graphics as g (g)}<option value={g}>{g}</option>{/each}
         </select>
       </div>
     </fieldset>
     <fieldset>
-      <legend>Trend</legend>
-      <label class="choice"><input id="kpi-trend" type="checkbox" bind:checked={draft.trend} /> Show a trend</label>
+      <legend>{t('advanced.kpi.trend')}</legend>
+      <label class="choice"><input id="kpi-trend" type="checkbox" bind:checked={draft.trend} /> {t('advanced.kpi.showTrend')}</label>
       {#if draft.trend}
         <div class="row">
-          <label for="kpi-trend-expression">Expression</label>
-          <input id="kpi-trend-expression" class="mono" placeholder="DAX returning -1, 0 or 1" bind:value={draft.trendExpression} spellcheck="false" />
+          <label for="kpi-trend-expression">{t('advanced.kpi.expression')}</label>
+          <input id="kpi-trend-expression" class="mono" placeholder={t('advanced.kpi.statusExpressionPlaceholder')} bind:value={draft.trendExpression} spellcheck="false" />
         </div>
         <div class="row">
-          <label for="kpi-trend-graphic">Trend graphic</label>
+          <label for="kpi-trend-graphic">{t('advanced.kpi.trendGraphic')}</label>
           <input id="kpi-trend-graphic" bind:value={draft.trendGraphic} />
         </div>
       {/if}
     </fieldset>
     <div class="row">
-      <label for="kpi-description">Description</label>
+      <label for="kpi-description">{t('advanced.kpi.description')}</label>
       <input id="kpi-description" bind:value={draft.description} />
     </div>
     {#if error}<p class="error" role="alert">{error}</p>{/if}
   </form>
   {#snippet footer()}
     {#if current.kpi}
-      <button type="button" class="remove" disabled={busy} onclick={() => void run({ remove: true })}>Remove KPI</button>
+      <button type="button" class="remove" disabled={busy} onclick={() => void run({ remove: true })}>{t('advanced.kpi.remove')}</button>
     {/if}
     <span class="spacer"></span>
-    <button type="submit" form="kpi-form" class="primary" disabled={busy}>OK</button>
-    <button type="button" onclick={onclose}>Cancel</button>
+    <button type="submit" form="kpi-form" class="primary" disabled={busy}>{t('system.action.ok')}</button>
+    <button type="button" onclick={onclose}>{t('system.action.cancel')}</button>
   {/snippet}
 </Modal>
 

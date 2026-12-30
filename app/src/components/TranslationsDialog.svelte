@@ -7,10 +7,8 @@
   import {
     captionCount,
     cultureNameError,
-    kindLabel,
     objectLabel,
     propertiesOf,
-    propertyLabel,
     translatedValue,
     translationIndex,
     translationKey,
@@ -18,6 +16,7 @@
     visibleObjects,
     type TranslationProperty,
   } from '../lib/translations'
+  import { t } from '../lib/i18n'
 
   // Modeling → Translations (M11.7): a DashCraft addition, as Power BI Desktop has no translation
   // editor (Tabular Editor and Translations Builder have one). The model's cultures on the left
@@ -42,6 +41,29 @@
   /** Rows shown at most; the search narrows larger models. */
   const MAX_ROWS = 400
   const PROPERTIES: readonly TranslationProperty[] = ['caption', 'description', 'displayFolder']
+  const PROP_LABEL: Record<TranslationProperty, string> = {
+    caption: t('advanced.translations.prop.caption'),
+    description: t('advanced.translations.prop.description'),
+    displayFolder: t('advanced.translations.prop.displayFolder'),
+  }
+  const KIND_LABEL: Record<TranslatableObjectOut['kind'], string> = {
+    model: t('advanced.translations.kind.model'),
+    table: t('advanced.translations.kind.table'),
+    column: t('advanced.translations.kind.column'),
+    measure: t('advanced.translations.kind.measure'),
+    hierarchy: t('advanced.translations.kind.hierarchy'),
+    level: t('advanced.translations.kind.level'),
+  }
+  const propLabel = (p: TranslationProperty) => PROP_LABEL[p]
+  const kindLabel = (k: TranslatableObjectOut['kind']) => KIND_LABEL[k]
+  const objLabel = (o: TranslatableObjectOut) => (o.kind === 'model' ? KIND_LABEL.model : objectLabel(o))
+  function cultureProblem(name: string): string | null {
+    const error = cultureNameError(name, cultures)
+    if (!error) return null
+    if (error.startsWith('Enter a culture')) return t('advanced.translations.enterCulture')
+    if (error.startsWith("'")) return t('advanced.translations.invalidCulture', { name: name.trim() })
+    return t('advanced.translations.cultureExists', { name: name.trim() })
+  }
 
   const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase()
 
@@ -60,7 +82,7 @@
 
   const culture = $derived(cultures.find((c) => same(c.name, selected ?? '')) ?? null)
   const translations = $derived(translationIndex(culture?.translations))
-  const nameProblem = $derived(newName.trim() === '' ? null : cultureNameError(newName, cultures))
+  const nameProblem = $derived(newName.trim() === '' ? null : cultureProblem(newName))
   const rows = $derived(visibleObjects(data.objects, translations, query, untranslatedOnly, showHidden))
   const hiddenCount = $derived(data.objects.filter((o) => o.hidden).length)
 
@@ -91,19 +113,19 @@
     const out = result.value
     const updated = out.culture
     if (updated) cultures = cultures.some((c) => same(c.name, updated.name)) ? cultures.map((c) => (same(c.name, updated.name) ? updated : c)) : [...cultures, updated]
-    done = out.changed ? message(out) : 'Nothing changed'
+    done = out.changed ? message(out) : t('advanced.translations.nothingChanged')
     if (out.changed) onchanged(out, done)
     return out
   }
 
   async function add() {
     const name = newName.trim()
-    const problem = cultureNameError(name, cultures)
+    const problem = cultureProblem(name)
     if (problem) {
       error = problem
       return
     }
-    const out = await edit(() => ops.modelCultureCreate({ docId, name }), (o) => `New culture '${o.culture?.name ?? name}'`)
+    const out = await edit(() => ops.modelCultureCreate({ docId, name }), (o) => t('advanced.translations.newCultureToast', { name: o.culture?.name ?? name }))
     if (out?.culture) {
       selected = out.culture.name
       newName = ''
@@ -113,7 +135,7 @@
   async function remove() {
     if (!culture) return
     const name = culture.name
-    const out = await edit(() => ops.modelCultureDelete({ docId, culture: name }), () => `Deleted culture '${name}'`)
+    const out = await edit(() => ops.modelCultureDelete({ docId, culture: name }), () => t('advanced.translations.deletedToast', { name }))
     if (!out) return
     cultures = cultures.filter((c) => !same(c.name, name))
     confirmDelete = false
@@ -127,10 +149,13 @@
     const text = input.value
     if (text.trim() === before.trim()) return
     const name = culture.name
-    const what = `${propertyLabel(property).toLowerCase()} of ${objectLabel(o)}`
+    const what = t('advanced.translations.what', { property: propLabel(property).toLowerCase(), object: objLabel(o) })
     const out = await edit(
       () => ops.modelTranslationSet(translationParams(docId, name, o, property, text)),
-      () => (text.trim() === '' ? `Cleared the ${name} ${what}` : `Translated the ${what} into ${name}`),
+      () =>
+        text.trim() === ''
+          ? t('advanced.translations.cleared', { culture: name, what })
+          : t('advanced.translations.translated', { what, culture: name }),
     )
     if (!out) input.value = before
   }
@@ -157,29 +182,28 @@
   }
 </script>
 
-<Modal title="Translations" width={1000} {onclose}>
+<Modal title={t('advanced.translations.title')} width={1000} {onclose}>
   <p class="muted intro">
-    A culture holds translated captions, descriptions and display folders of the model's objects (Power BI shows them to report readers in that language). View as a
-    culture shows its captions in the Data pane and the visuals. Power BI Desktop has no translation editor; DashCraft adds one. Each change can be undone.
+    {t('advanced.translations.intro')}
   </p>
   <div class="columns" aria-busy={busy}>
     <section class="pane" aria-labelledby="cultures-heading">
-      <h3 id="cultures-heading">Cultures</h3>
-      {#if data.defaultCulture}<p class="muted small">Model culture: {data.defaultCulture}</p>{/if}
+      <h3 id="cultures-heading">{t('advanced.translations.cultures')}</h3>
+      {#if data.defaultCulture}<p class="muted small">{t('advanced.translations.modelCulture', { name: data.defaultCulture })}</p>{/if}
       {#if cultures.length === 0}
-        <p class="muted small empty">The model has no translations. Add a culture such as pt-PT.</p>
+        <p class="muted small empty">{t('advanced.translations.empty')}</p>
       {:else}
         <div class="list" role="radiogroup" aria-labelledby="cultures-heading">
           {#each cultures as c (c.name)}
             <label class="item" class:selected={culture?.name === c.name}>
               <input type="radio" name="culture" value={c.name} checked={culture?.name === c.name} onchange={(e) => pick(e.currentTarget, c.name)} />
               <span class="name">{c.name}</span>
-              <span class="muted small" title="Objects with a translated caption">{captionCount(c, data.objects)} / {data.objects.length}</span>
+              <span class="muted small" title={t('advanced.translations.captionedTitle')}>{captionCount(c, data.objects)} / {data.objects.length}</span>
             </label>
           {/each}
         </div>
       {/if}
-      <label for="culture-new">New culture</label>
+      <label for="culture-new">{t('advanced.translations.newCulture')}</label>
       <div class="actions">
         <input
           id="culture-new"
@@ -192,41 +216,41 @@
           spellcheck="false"
           autocomplete="off"
         />
-        <button bind:this={addButton} onclick={() => void add()} disabled={newName.trim() === '' || nameProblem !== null} title="Add a culture (a language tag such as pt-PT or de-DE)">
-          <Icon name="add" size={14} /> Add
+        <button bind:this={addButton} onclick={() => void add()} disabled={newName.trim() === '' || nameProblem !== null} title={t('advanced.translations.addTitle')}>
+          <Icon name="add" size={14} /> {t('advanced.translations.add')}
         </button>
       </div>
       {#if nameProblem}<p id="culture-new-error" class="error small">{nameProblem}</p>{/if}
-      <button onclick={() => (confirmDelete = true)} disabled={!culture} title={culture ? `Delete culture '${culture.name}' and its translations` : 'Select a culture first'}>Delete</button>
+      <button onclick={() => (confirmDelete = true)} disabled={!culture} title={culture ? t('advanced.translations.deleteTitle', { name: culture.name }) : t('advanced.translations.selectFirst')}>{t('advanced.translations.delete')}</button>
       {#if confirmDelete && culture}
-        <div class="confirm" role="group" aria-label="Confirm delete">
-          <p class="small">Delete culture '{culture.name}' with its {culture.translations.length} translated objects? You can undo it.</p>
-          <button class="danger" onclick={() => void remove()}>Delete culture</button>
-          <button onclick={() => (confirmDelete = false)}>Keep it</button>
+        <div class="confirm" role="group" aria-label={t('advanced.functionDialog.confirmDelete')}>
+          <p class="small">{t('advanced.translations.deleteQuestion', { name: culture.name, count: culture.translations.length })}</p>
+          <button class="danger" onclick={() => void remove()}>{t('advanced.translations.deleteButton')}</button>
+          <button onclick={() => (confirmDelete = false)}>{t('system.action.keepIt')}</button>
         </div>
       {/if}
       {#if culture?.linguisticMetadata}
-        <p class="muted small">This culture also has Q&amp;A linguistic metadata (synonyms); it is kept as is.</p>
+        <p class="muted small">{t('advanced.translations.linguisticMetadata')}</p>
       {/if}
     </section>
 
-    <section class="pane detail" aria-label="Translations of the culture">
+    <section class="pane detail" aria-label={t('advanced.translations.detail')}>
       {#if !culture}
-        <p class="muted small empty">Select or add a culture.</p>
+        <p class="muted small empty">{t('advanced.translations.emptyDetail')}</p>
       {:else}
         <div class="filters">
-          <input type="search" bind:value={query} placeholder="Search objects and translations" aria-label="Search objects and translations" />
-          <label class="check"><input type="checkbox" bind:checked={untranslatedOnly} /> Without caption only</label>
+          <input type="search" bind:value={query} placeholder={t('advanced.translations.search')} aria-label={t('advanced.translations.search')} />
+          <label class="check"><input type="checkbox" bind:checked={untranslatedOnly} /> {t('advanced.translations.withoutCaption')}</label>
           {#if hiddenCount > 0}
-            <label class="check"><input type="checkbox" bind:checked={showHidden} /> Show hidden ({hiddenCount})</label>
+            <label class="check"><input type="checkbox" bind:checked={showHidden} /> {t('advanced.translations.showHidden', { count: hiddenCount })}</label>
           {/if}
         </div>
         <div class="grid-scroll">
-          <table class="grid" aria-label={`Translations into ${culture.name}`} aria-rowcount={rows.length + 1}>
+          <table class="grid" aria-label={t('advanced.translations.tableLabel', { name: culture.name })} aria-rowcount={rows.length + 1}>
             <thead>
               <tr>
-                <th scope="col">Object</th>
-                {#each PROPERTIES as p (p)}<th scope="col">{propertyLabel(p)} ({culture.name})</th>{/each}
+                <th scope="col">{t('advanced.translations.object')}</th>
+                {#each PROPERTIES as p (p)}<th scope="col">{propLabel(p)} ({culture.name})</th>{/each}
               </tr>
             </thead>
             <tbody>
@@ -234,7 +258,7 @@
                 {@const label = objectLabel(o)}
                 {@const props = propertiesOf(o)}
                 <tr class:hidden-item={o.hidden}>
-                  <th scope="row" class="object" class:member={o.kind !== 'model' && o.kind !== 'table'} title={`${kindLabel(o.kind)} ${label}${o.hidden ? ' (hidden)' : ''}`}>
+                  <th scope="row" class="object" class:member={o.kind !== 'model' && o.kind !== 'table'} title={`${kindLabel(o.kind)} ${label}${o.hidden ? t('advanced.translations.hidden') : ''}`}>
                     <span class="kind muted small">{kindLabel(o.kind)}</span>
                     <span class="name">{o.kind === 'model' || o.kind === 'table' ? o.name : o.kind === 'level' ? `${o.hierarchy} › ${o.name}` : o.name}</span>
                   </th>
@@ -245,14 +269,14 @@
                           type="text"
                           value={translatedValue(translations, o, p)}
                           placeholder={p === 'caption' ? o.name : ''}
-                          aria-label={`${propertyLabel(p)} of ${kindLabel(o.kind).toLowerCase()} ${label} in ${culture.name}`}
+                          aria-label={t('advanced.translations.cellLabel', { property: propLabel(p), kind: kindLabel(o.kind).toLowerCase(), label, culture: culture.name })}
                           onchange={(e) => void setValue(e.currentTarget, o, p)}
                           onkeydown={(e) => cellKeydown(e, o, p)}
                           spellcheck="false"
                           autocomplete="off"
                         />
                       {:else}
-                        <span class="muted small" aria-label="Not translatable">—</span>
+                        <span class="muted small" aria-label={t('advanced.translations.notTranslatable')}>—</span>
                       {/if}
                     </td>
                   {/each}
@@ -261,9 +285,9 @@
             </tbody>
           </table>
           {#if rows.length === 0}
-            <p class="muted small empty">No objects match.</p>
+            <p class="muted small empty">{t('advanced.translations.noMatch')}</p>
           {:else if rows.length > MAX_ROWS}
-            <p class="muted small empty">Showing {MAX_ROWS} of {rows.length} objects: search to narrow the list.</p>
+            <p class="muted small empty">{t('advanced.translations.showing', { shown: MAX_ROWS, total: rows.length })}</p>
           {/if}
         </div>
       {/if}
@@ -275,7 +299,7 @@
   <p class="status small" role="status">{done}</p>
   {#snippet footer()}
     <span class="spacer"></span>
-    <button class="primary" onclick={onclose}>Close</button>
+    <button class="primary" onclick={onclose}>{t('system.action.close')}</button>
   {/snippet}
 </Modal>
 

@@ -111,10 +111,10 @@ test('Tab, Shift+Tab, Enter and the arrows move between cells', () => {
 test('Load needs a free table name and unique column names', () => {
   const g = grid(['Region', 'Target'], [['North', '1']])
   assert.equal(gridProblem('Goals', g, ['Orders']), null)
-  assert.equal(gridProblem('  ', g, []), 'Enter a name for the table.')
-  assert.equal(gridProblem('orders', g, ['Orders']), "The name 'orders' is already used by a table or query.")
-  assert.equal(gridProblem('T', grid(['A', ' '], []), []), 'Column 2 has no name.')
-  assert.equal(gridProblem('T', grid(['A', 'a '], []), []), "Two columns are named 'a'.")
+  assert.equal(gridProblem('  ', g, []), 'Escribe un nombre para la tabla.')
+  assert.equal(gridProblem('orders', g, ['Orders']), "El nombre 'orders' ya lo usa una tabla o una consulta.")
+  assert.equal(gridProblem('T', grid(['A', ' '], []), []), 'La columna 2 no tiene nombre.')
+  assert.equal(gridProblem('T', grid(['A', 'a '], []), []), "Dos columnas se llaman 'a'.")
 })
 
 test('the parameters carry the shown types, blank cells as null and no trailing blank rows', () => {

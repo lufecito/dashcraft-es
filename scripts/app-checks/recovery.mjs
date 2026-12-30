@@ -13,7 +13,7 @@ import { js, launch, reporter, selectTotalSales, sleep, title } from './cdp.mjs'
 const { check, finish } = reporter()
 const PORT = 9337
 const EDITED = 'Total Sales = SUM(Orders[Line Amount]) + 0'
-const dialog = `document.querySelector('[role="dialog"][aria-label="Document recovery"]')`
+const dialog = `document.querySelector('[role="dialog"][aria-label="Recuperación de documentos"]')`
 const journals = (data) => {
   try {
     return readdirSync(join(data, 'recovery')).length
@@ -46,7 +46,7 @@ try {
 
   session = await launch(PORT, undefined, { keep: true })
   const listed = await session.waitFor(`${dialog}?.textContent`, 60000)
-  check('the next start offers Document recovery', listed?.includes('AcmeOutfitters.pbip') && listed.includes('1 unsaved edit'), listed ?? 'no dialog')
+  check('the next start offers Document recovery', listed?.includes('AcmeOutfitters.pbip') && listed.includes('1 cambio sin guardar'), listed ?? 'no dialog')
 
   // Accessibility (ADR-0015, A1 to A5) of Document recovery, with the IBM checker when installed.
   await sleep(300)
@@ -57,24 +57,24 @@ try {
     await session.key('Tab', 'Tab', 9)
     order.push(await session.evaluate(name))
   }
-  const want = 'Close, Restore AcmeOutfitters.pbip, Open saved AcmeOutfitters.pbip, Discard the unsaved edits of AcmeOutfitters.pbip, Decide later'
+  const want = 'Close, Restaurar AcmeOutfitters.pbip, Abrir guardado AcmeOutfitters.pbip, Descartar los cambios sin guardar de AcmeOutfitters.pbip, Decidir más tarde'
   check('A1 Tab goes Close, Restore, Open saved, Discard, Decide later', order.join(', ') === want, order.join(', '))
   await session.key('Tab', 'Tab', 9)
   check('A1 and wraps inside the dialog (no way out behind it)', (await session.evaluate(name)) === 'Close', await session.evaluate(name))
   if (existsSync(aceJs)) {
     await installChecker(session)
-    const issues = await session.evaluate(`__a11y.check('[role="dialog"][aria-label="Document recovery"]')`)
+    const issues = await session.evaluate(`__a11y.check('[role="dialog"][aria-label="Recuperación de documentos"]')`)
     const violations = issues.filter((i) => i.level === 'VIOLATION/FAIL')
     check('A3 checker (WCAG 2.2 A and AA), Document recovery: no violation', violations.length === 0, violations.map((i) => `${i.rule} on ${i.where}: ${i.msg}`).join('; '))
     const text = await session.evaluate(`[...${dialog}.querySelectorAll('h2, p, strong, span, button')].filter((e) => e.textContent.trim()).map((e) => [e.textContent.trim().slice(0, 20), __a11y.ratio(getComputedStyle(e).color, __a11y.bg(e))])`)
     const low = text.filter(([, r]) => r < 4.5)
     check('A4 text at least 4.5:1', low.length === 0, low.map(([t, r]) => `${t} ${r}:1`).join('; ') || `${text.length} elements`)
-    const ring = await session.evaluate(`(document.querySelector('[aria-label="Restore AcmeOutfitters.pbip"]').focus(), __a11y.focused())`)
+    const ring = await session.evaluate(`(document.querySelector('[aria-label="Restaurar AcmeOutfitters.pbip"]').focus(), __a11y.focused())`)
     check('A2 the focused button has a visible ring (2 px, 3:1)', ring?.ok && ring.ratio >= 3, JSON.stringify(ring))
   } else console.log(`SKIP: ${aceJs} missing (A3 checker, A4 contrast)`)
   const moving = await session.evaluate(`[...${dialog}.querySelectorAll('*')].filter((e) => { const s = getComputedStyle(e); return s.animationName !== 'none' || s.transitionDuration.split(',').some((d) => parseFloat(d) > 0) }).map((e) => e.className || e.tagName)`)
   check('A5 no animation or transition', moving.length === 0, moving.join(', '))
-  check('Restore', await session.evaluate(click('[aria-label="Document recovery"] button', 'Restore')))
+  check('Restore', await session.evaluate(click('[aria-label="Recuperación de documentos"] button', 'Restaurar')))
   check('the dialog closes', await session.waitFor(`!${dialog}`))
   check('the restored document is unsaved', await session.waitFor(`${title}.includes('*')`))
   const restoredSaid = await session.waitFor(`(() => { const m = document.querySelector('.status-bar .message')?.textContent ?? ''; return m.startsWith('Se restauraron 1 cambio sin guardar') && m })()`, 5000)
@@ -84,12 +84,12 @@ try {
   const restored = await selectTotalSales(session)
   check('the formula bar shows the recovered edit', restored === EDITED, restored ?? 'no formula')
   const undo = await session.evaluate(`document.querySelector('.qat button[aria-label="Deshacer"]')?.title ?? ''`)
-  check('the recovered edit can be undone', undo.includes("Edit measure 'Total Sales'"), undo)
+  check('the recovered edit can be undone', undo.includes("Editar medida 'Total Sales'"), undo)
   await crash(session)
 
   session = await launch(PORT, undefined, { keep: true })
   check('a restored, unsaved edit is offered again after another crash', await session.waitFor(`${dialog}?.textContent.includes('AcmeOutfitters.pbip')`, 60000))
-  check('Open saved', await session.evaluate(click('[aria-label="Document recovery"] button', 'Open saved')))
+  check('Open saved', await session.evaluate(click('[aria-label="Recuperación de documentos"] button', 'Abrir guardado')))
   check('Open saved closes Document recovery', await session.waitFor(`!${dialog}`))
   check('the saved file is open, without unsaved edits', await session.waitFor(`${title}.includes('AcmeOutfitters') && !${title}.includes('*')`, 30000))
   const saved = await selectTotalSales(session)
@@ -98,10 +98,10 @@ try {
   await crash(session)
 
   session = await launch(PORT, undefined, { keep: true })
-  check('the kept edit is offered again', await session.waitFor(`${dialog}?.textContent.includes('1 unsaved edit')`, 60000))
-  check('Discard asks first', await session.evaluate(click('[aria-label="Document recovery"] button', 'Discard')))
-  check('the question appears', await session.waitFor(`!!document.querySelector('[role="dialog"][aria-label="Discard unsaved edits"]')`))
-  await session.evaluate(click('[aria-label="Discard unsaved edits"] button', 'Discard'))
+  check('the kept edit is offered again', await session.waitFor(`${dialog}?.textContent.includes('1 cambio sin guardar')`, 60000))
+  check('Discard asks first', await session.evaluate(click('[aria-label="Recuperación de documentos"] button', 'Descartar')))
+  check('the question appears', await session.waitFor(`!!document.querySelector('[role="dialog"][aria-label="Descartar cambios sin guardar"]')`))
+  await session.evaluate(click('[aria-label="Descartar cambios sin guardar"] button', 'Descartar'))
   check('Discard closes Document recovery', await session.waitFor(`!${dialog}`))
   await sleep(300)
   check('the journal is deleted', journals(session.data) === 0, `${journals(session.data)} journals`)

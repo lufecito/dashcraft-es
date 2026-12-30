@@ -9,12 +9,13 @@
 import { commands } from './bindings'
 import { execute, hasBackend, ops, type CallOptions } from './ops'
 import type { AiPreviewParams, AiStatusOut, Capability, ConsentGrantParams, DataExposure, OpsOutput, OpsParams, OpsResult, ProviderKind } from './ops'
+import { t } from './i18n.ts'
 
 /** Tooltip of the AI buttons while AI is off. */
-export const AI_OFF_TITLE = 'Turn on AI in Options (File → Options and settings → Options → AI)'
+export const AI_OFF_TITLE = t('ai.library.offTitle')
 
 /** Tooltip of the AI buttons while no provider is configured. */
-export const AI_NO_PROVIDER_TITLE = 'Add an AI provider in Options (File → Options and settings → Options → AI)'
+export const AI_NO_PROVIDER_TITLE = t('ai.library.noProviderTitle')
 
 /** Whether the AI buttons can run, and why not. */
 export interface AiAvailability {
@@ -24,7 +25,7 @@ export interface AiAvailability {
 }
 
 export function availability(status: AiStatusOut | null): AiAvailability {
-  if (!hasBackend) return { ready: false, reason: 'AI needs the desktop app' }
+  if (!hasBackend) return { ready: false, reason: t('ai.library.needsDesktop') }
   if (!status) return { ready: false, reason: AI_OFF_TITLE }
   if (!status.enabled) return { ready: false, reason: AI_OFF_TITLE }
   if (status.providers.length === 0) return { ready: false, reason: AI_NO_PROVIDER_TITLE }
@@ -48,24 +49,24 @@ export async function demoMode(): Promise<boolean> {
 }
 
 export const KIND_LABELS: Record<ProviderKind, string> = {
-  openAiCompatible: 'OpenAI-compatible',
-  azureOpenAi: 'Azure OpenAI',
-  ollama: 'Ollama',
-  mock: 'Mock (no network)',
+  openAiCompatible: t('ai.library.kind.openAiCompatible'),
+  azureOpenAi: t('ai.library.kind.azureOpenAi'),
+  ollama: t('ai.library.kind.ollama'),
+  mock: t('ai.library.kind.mock'),
 }
 
 export const CAPABILITY_LABELS: Record<Capability, string> = {
-  'dax.explain': 'Explain a measure',
-  'dax.generate': 'Suggest a measure',
-  'm.generate': 'Write Power Query (M)',
-  'report.lint': 'Review a report',
-  'chart.suggest': 'Suggest a chart',
+  'dax.explain': t('ai.library.capability.explain'),
+  'dax.generate': t('ai.library.capability.generate'),
+  'm.generate': t('ai.library.capability.mGenerate'),
+  'report.lint': t('ai.library.capability.reportLint'),
+  'chart.suggest': t('ai.library.capability.chartSuggest'),
 }
 
 export const EXPOSURE_LABELS: Record<DataExposure, string> = {
-  metadata: 'Model metadata (names, types, descriptions, relationships, DAX; no row values)',
-  sample: 'Model metadata and sample rows of one table',
-  full: 'Whole tables (never sent)',
+  metadata: t('ai.library.exposure.metadata'),
+  sample: t('ai.library.exposure.sample'),
+  full: t('ai.library.exposure.full'),
 }
 
 /** What a refused request needs: the consent the backend asked for. */
@@ -115,7 +116,7 @@ export type AskConsent = (need: ConsentNeeded, preview: AiPreviewParams) => Prom
 type AiCommand = 'ai.explainMeasure' | 'ai.generateMeasure'
 
 /** Nothing was sent: the person did not allow the request. */
-export const NOT_ALLOWED = 'Nothing was sent: the request was not allowed.'
+export const NOT_ALLOWED = t('ai.library.notAllowed')
 
 /**
  * Runs an AI command; if it needs a consent, asks (`ask`, with the preview of the same request)
@@ -132,11 +133,11 @@ export async function runAi<K extends AiCommand>(id: K, params: OpsParams<K>, pr
 
 /** A short, human description of where requests go. */
 export function placeOf(local: boolean): string {
-  return local ? 'local — data stays on this computer' : 'remote — data leaves this computer'
+  return local ? t('ai.library.placeLocal') : t('ai.library.placeRemote')
 }
 
 /** `2026-10-22T18:07:24Z` → local date and time. */
 export function when(rfc3339: string): string {
   const d = new Date(rfc3339)
-  return Number.isNaN(d.getTime()) ? rfc3339 : d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+  return Number.isNaN(d.getTime()) ? rfc3339 : d.toLocaleString('es', { dateStyle: 'medium', timeStyle: 'short' })
 }

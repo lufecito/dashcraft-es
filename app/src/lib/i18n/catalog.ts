@@ -14,6 +14,9 @@ import { queriesEnglish, queriesSpanish } from './queries.ts'
 import { dialogsEnglish, dialogsSpanish } from './dialogs.ts'
 import { editorsEnglish, editorsSpanish } from './editors.ts'
 import { functionsEnglish, functionsSpanish } from './functions.ts'
+import { advancedEnglish, advancedSpanish } from './advanced.ts'
+import { systemEnglish, systemSpanish } from './system.ts'
+import { aiEnglish, aiSpanish } from './ai.ts'
 
 export const en = {
   ...openingEnglish,
@@ -28,6 +31,9 @@ export const en = {
   ...dialogsEnglish,
   ...editorsEnglish,
   ...functionsEnglish,
+  ...advancedEnglish,
+  ...systemEnglish,
+  ...aiEnglish,
 } as const
 
 export const es: Partial<Record<keyof typeof en, string>> = {
@@ -43,4 +49,7 @@ export const es: Partial<Record<keyof typeof en, string>> = {
   ...dialogsSpanish,
   ...editorsSpanish,
   ...functionsSpanish,
+  ...advancedSpanish,
+  ...systemSpanish,
+  ...aiSpanish,
 }

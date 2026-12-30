@@ -102,21 +102,21 @@ test('Ungroup removes members and dissolves groups; renamed groups keep their va
 
 test('OK checks the name, the groups and the bins', () => {
   const d = listDraft()
-  assert.equal(draftProblem({ ...d, name: ' ' }, 'string', []), 'Enter a name for the group column.')
-  assert.match(draftProblem(d, 'string', ['category (groups)']) ?? '', /already the name/)
-  assert.match(draftProblem(d, 'string', []) ?? '', /at least one group/)
+  assert.equal(draftProblem({ ...d, name: ' ' }, 'string', []), 'Escribe un nombre para la columna de grupo.')
+  assert.match(draftProblem(d, 'string', ['category (groups)']) ?? '', /ya es el nombre/)
+  assert.match(draftProblem(d, 'string', []) ?? '', /al menos un grupo/)
   const two = groupSelected(groupSelected(d, ['Camping'], []), ['Hiking'], [])
-  assert.match(draftProblem(renameGroup(two, 1, 'camping'), 'string', []) ?? '', /Two groups are named/)
-  assert.match(draftProblem({ ...two, includeOther: true, otherName: 'Hiking' }, 'string', []) ?? '', /names a group and the Other group/)
+  assert.match(draftProblem(renameGroup(two, 1, 'camping'), 'string', []) ?? '', /Dos grupos se llaman/)
+  assert.match(draftProblem({ ...two, includeOther: true, otherName: 'Hiking' }, 'string', []) ?? '', /nombra un grupo y el grupo Otro/)
   assert.equal(draftProblem({ ...two, includeOther: true }, 'string', []), null)
 
   const bins: GroupDraft = { ...d, type: 'bins', binSize: '0' }
-  assert.equal(draftProblem(bins, 'string', []), 'Only number and date columns have bins.')
-  assert.equal(draftProblem(bins, 'int64', []), 'Enter a bin size greater than 0.')
+  assert.equal(draftProblem(bins, 'string', []), 'Solo las columnas numéricas y de fecha tienen contenedores.')
+  assert.equal(draftProblem(bins, 'int64', []), 'Escribe un tamaño de contenedor mayor que 0.')
   assert.equal(draftProblem({ ...bins, binSize: '2.5' }, 'double', []), null)
-  assert.match(draftProblem({ ...bins, binSize: '1.5', unit: 'month' }, 'dateTime', []) ?? '', /whole-number size/)
+  assert.match(draftProblem({ ...bins, binSize: '1.5', unit: 'month' }, 'dateTime', []) ?? '', /número entero/)
   assert.equal(draftProblem({ ...bins, binSize: '1.5', unit: 'hour' }, 'dateTime', []), null)
-  assert.match(draftProblem({ ...bins, binType: 'count', binCount: '2.5' }, 'int64', []) ?? '', /bin count from 1/)
+  assert.match(draftProblem({ ...bins, binType: 'count', binCount: '2.5' }, 'int64', []) ?? '', /número de contenedores de 1/)
 })
 
 test('OK sends the definition, and the name only when it changes', () => {
@@ -136,16 +136,16 @@ test('OK sends the definition, and the name only when it changes', () => {
 test('menus offer New group or Edit groups, and say why not', () => {
   const table = { name: 'Products', kind: 'import' } as never
   const column = { name: 'Category', kind: 'data', dataType: 'string', isGroup: false } as const
-  assert.equal(groupMenuLabel(column), 'New group')
-  assert.equal(groupMenuLabel({ isGroup: true }), 'Edit groups')
+  assert.equal(groupMenuLabel(column), 'Nuevo grupo')
+  assert.equal(groupMenuLabel({ isGroup: true }), 'Editar grupos')
   assert.equal(groupBlocker(table, column, true), null)
-  assert.match(groupBlocker(table, column, false) ?? '', /local model/)
-  assert.match(groupBlocker(table, { ...column, dataType: 'binary' }, true) ?? '', /cannot be grouped/)
-  assert.match(groupBlocker({ name: 'Remote', kind: 'remote' } as never, column, true) ?? '', /not available offline/)
+  assert.match(groupBlocker(table, column, false) ?? '', /modelo local/)
+  assert.match(groupBlocker(table, { ...column, dataType: 'binary' }, true) ?? '', /no se pueden agrupar/)
+  assert.match(groupBlocker({ name: 'Remote', kind: 'remote' } as never, column, true) ?? '', /no está disponible sin conexión/)
 })
 
 test('values read as in the dialog', () => {
-  assert.deepEqual([null, true, 12.5, '2018-01-01T00:00:00', '2018-01-01T06:30:00', 'East'].map(valueLabel), ['(Blank)', 'True', '12.5', '2018-01-01', '2018-01-01 06:30:00', 'East'])
+  assert.deepEqual([null, true, 12.5, '2018-01-01T00:00:00', '2018-01-01T06:30:00', 'East'].map(valueLabel), ['(En blanco)', 'Verdadero', '12.5', '2018-01-01', '2018-01-01 06:30:00', 'East'])
 })
 
 test("the Table view's column menu shows New group / Edit groups after Sort by column", () => {
@@ -156,9 +156,9 @@ test("the Table view's column menu shows New group / Edit groups after Sort by c
   ]
   assert.equal(withGroupEntry(entries, null), entries)
   const labels = (e: HeaderMenuEntry[]) => e.map((x) => (x.separator ? '—' : x.label))
-  assert.deepEqual(labels(withGroupEntry(entries, { label: 'New group' })), ['Sort by column', 'New group', '—', 'Column statistics'])
-  const blocked = withGroupEntry(entries, { label: 'Edit groups', enabled: false, title: 'Read-only' })[1]
+  assert.deepEqual(labels(withGroupEntry(entries, { label: 'Nuevo grupo' })), ['Sort by column', 'Nuevo grupo', '—', 'Column statistics'])
+  const blocked = withGroupEntry(entries, { label: 'Editar grupos', enabled: false, title: 'Read-only' })[1]
   assert.ok(!blocked.separator)
   assert.deepEqual([blocked.action, blocked.enabled, blocked.title], ['group', false, 'Read-only'])
-  assert.deepEqual(labels(withGroupEntry(entries.slice(2), { label: 'New group' })), ['Column statistics', 'New group'])
+  assert.deepEqual(labels(withGroupEntry(entries.slice(2), { label: 'Nuevo grupo' })), ['Column statistics', 'Nuevo grupo'])
 })

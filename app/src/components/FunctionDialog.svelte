@@ -1,6 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import Modal from './Modal.svelte'
+  import { t } from '../lib/i18n'
   import { ops, type DependentOut, type FunctionEditOut, type FunctionOut } from '../lib/ops'
   import { callersSummary, createParams, definitionError, draftOf, functionNameError, signature, updateParams } from '../lib/functions'
 
@@ -82,7 +83,13 @@
       const result = await ops.modelFunctionCreate(createParams(docId, draft))
       busy = false
       if (!result.ok) error = result.error
-      else finish(result.value, `New function ${signature(result.value.function ?? { name: draft.name.trim(), parameters: [] })}`)
+      else
+        finish(
+          result.value,
+          t('advanced.functionDialog.newToast', {
+            signature: signature(result.value.function ?? { name: draft.name.trim(), parameters: [] }),
+          }),
+        )
       return
     }
     const params = updateParams(docId, fn, draft)
@@ -100,7 +107,16 @@
     }
     const to = result.value.function?.name ?? from
     const broken = callersSummary(result.value.dependents)
-    finish(result.value, to !== from ? `Renamed function '${from}' to '${to}'${broken ? ` (${broken} by its old name)` : ''}` : `Changed function '${to}'`)
+    finish(
+      result.value,
+      to !== from
+        ? t('advanced.functionDialog.renamedToast', {
+            from,
+            to,
+            broken: broken ? t('advanced.functionDialog.renamedBroken', { callers: broken }) : '',
+          })
+        : t('advanced.functionDialog.changedToast', { to }),
+    )
   }
 
   async function remove() {
@@ -114,7 +130,13 @@
       return
     }
     const broken = callersSummary(result.value.dependents)
-    finish(result.value, `Deleted function '${target}'${broken ? ` (${broken})` : ''}`)
+    finish(
+      result.value,
+      t('advanced.functionDialog.deletedToast', {
+        name: target,
+        broken: broken ? t('advanced.functionDialog.deletedBroken', { callers: broken }) : '',
+      }),
+    )
   }
 
   function keydown(event: KeyboardEvent) {
@@ -125,17 +147,16 @@
   }
 </script>
 
-<Modal title={editing === null ? 'New function' : `Edit function '${editing}'`} width={640} {onclose}>
+<Modal title={editing === null ? t('advanced.functionDialog.titleNew') : t('advanced.functionDialog.titleEdit', { name: editing })} width={640} {onclose}>
   <p class="muted intro">
-    A user-defined function is a DAX definition with parameters, <code>(amount) =&gt; amount * 0.9</code>, that measures, calculated columns and queries call by name,
-    e.g. <code>Sales.Net ( [Total Sales] )</code>. Each change can be undone.
+    {t('advanced.functionDialog.introBefore')}<code>(amount) =&gt; amount * 0.9</code>{t('advanced.functionDialog.introAfter')}<code>Sales.Net ( [Total Sales] )</code>{t('advanced.functionDialog.introEnd')}
   </p>
   {#if loading}
-    <p class="muted" role="status">Loading…</p>
+    <p class="muted" role="status">{t('system.action.loading')}</p>
   {:else}
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="fields" aria-busy={busy} onkeydown={keydown}>
-      <label for="function-name">Name</label>
+      <label for="function-name">{t('advanced.functionDialog.name')}</label>
       <input
         id="function-name"
         type="text"
@@ -149,9 +170,9 @@
         placeholder="Sales.Net"
       />
       {#if nameProblem}<p id="function-name-error" class="error small">{nameProblem}</p>{/if}
-      <label for="function-description">Description</label>
+      <label for="function-description">{t('advanced.functionDialog.description')}</label>
       <input id="function-description" type="text" bind:value={draft.description} disabled={busy} />
-      <label for="function-definition">Definition (DAX)</label>
+      <label for="function-definition">{t('advanced.functionDialog.definition')}</label>
       <textarea
         id="function-definition"
         rows="8"
@@ -162,17 +183,17 @@
         spellcheck="false"
       ></textarea>
       <p id="function-definition-help" class="muted small">
-        {definitionProblem ?? 'Parameters in parentheses, then => and the body. Typed parameters: (amount : SCALAR NUMERIC VAL) => …; Ctrl+Enter saves.'}
+        {definitionProblem ?? t('advanced.functionDialog.definitionHelp')}
       </p>
       {#if fn && callersText}
-        <p class="muted small">{callersText}.{renaming ? ' Renaming does not change the DAX that calls it: those calls fail until they use the new name.' : ''}</p>
+        <p class="muted small">{callersText}.{renaming ? t('advanced.functionDialog.renamingWarning') : ''}</p>
       {/if}
     </div>
     {#if confirmDelete && fn}
-      <div class="confirm" role="group" aria-label="Confirm delete">
-        <p class="small">Delete function '{fn.name}'?{callersText ? ` ${callersText}; those calls fail until they are changed.` : ''} You can undo it.</p>
-        <button class="danger" onclick={() => void remove()} disabled={busy}>Delete function</button>
-        <button onclick={() => (confirmDelete = false)} disabled={busy}>Keep it</button>
+      <div class="confirm" role="group" aria-label={t('advanced.functionDialog.confirmDelete')}>
+        <p class="small">{t('advanced.functionDialog.deleteQuestion', { name: fn.name, callers: callersText ? t('advanced.functionDialog.callersSuffix', { callers: callersText }) : '' })}</p>
+        <button class="danger" onclick={() => void remove()} disabled={busy}>{t('advanced.functionDialog.deleteFunction')}</button>
+        <button onclick={() => (confirmDelete = false)} disabled={busy}>{t('system.action.keepIt')}</button>
       </div>
     {/if}
   {/if}
@@ -181,11 +202,11 @@
   {/if}
   {#snippet footer()}
     {#if fn}
-      <button onclick={() => (confirmDelete = true)} disabled={busy || confirmDelete} title={`Delete function '${fn?.name ?? ''}'`}>Delete…</button>
+      <button onclick={() => (confirmDelete = true)} disabled={busy || confirmDelete} title={t('advanced.functionDialog.deleteTitle', { name: fn?.name ?? '' })}>{t('system.action.deleteEllipsis')}</button>
     {/if}
     <span class="spacer"></span>
-    <button onclick={onclose} disabled={busy}>Cancel</button>
-    <button class="primary" onclick={() => void save()} disabled={busy || loading || (editing !== null && !fn)}>{fn ? 'Save' : 'Create'}</button>
+    <button onclick={onclose} disabled={busy}>{t('system.action.cancel')}</button>
+    <button class="primary" onclick={() => void save()} disabled={busy || loading || (editing !== null && !fn)}>{fn ? t('advanced.functionDialog.save') : t('advanced.functionDialog.create')}</button>
   {/snippet}
 </Modal>
 

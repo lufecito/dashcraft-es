@@ -3,6 +3,7 @@
 // `latest` request (a newer run cancels the older one); the backend lints off the UI thread.
 
 import type { FindingOut } from './ops.gen.ts'
+import { t, tCount } from './i18n.ts'
 
 /** A lint finding as the panel shows it. */
 export interface Problem {
@@ -39,7 +40,7 @@ export function toProblems(findings: FindingOut[]): Problem[] {
 
 /** The tab's label: "Problems (3)", or "Problems" with none. */
 export function problemsLabel(problems: Problem[]): string {
-  return problems.length > 0 ? `Problems (${problems.length})` : 'Problems'
+  return problems.length > 0 ? t('problems.labelCount', { count: problems.length }) : t('problems.label')
 }
 
 /** "2 errors, 1 warning" (the counts that are not zero), or "No problems". */
@@ -47,10 +48,10 @@ export function problemsSummary(problems: Problem[]): string {
   const counts = { error: 0, warning: 0, info: 0 }
   for (const p of problems) counts[p.severity] += 1
   const parts: string[] = []
-  if (counts.error > 0) parts.push(`${counts.error} ${counts.error === 1 ? 'error' : 'errors'}`)
-  if (counts.warning > 0) parts.push(`${counts.warning} ${counts.warning === 1 ? 'warning' : 'warnings'}`)
-  if (counts.info > 0) parts.push(`${counts.info} ${counts.info === 1 ? 'note' : 'notes'}`)
-  return parts.length > 0 ? parts.join(', ') : 'No problems'
+  if (counts.error > 0) parts.push(tCount('problems.summary.errorOne', 'problems.summary.errorOther', counts.error))
+  if (counts.warning > 0) parts.push(tCount('problems.summary.warningOne', 'problems.summary.warningOther', counts.warning))
+  if (counts.info > 0) parts.push(tCount('problems.summary.infoOne', 'problems.summary.infoOther', counts.info))
+  return parts.length > 0 ? parts.join(', ') : t('problems.summary.none')
 }
 
 /** Runs `run` once `delay` ms after the last `schedule()`; `cancel()` drops a pending run. */

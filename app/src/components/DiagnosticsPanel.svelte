@@ -1,6 +1,7 @@
 <script lang="ts">
   import Icon, { type IconName } from './Icon.svelte'
   import type { DetectionDto, DiagnosticDto, SeverityDto } from '../lib/bindings'
+  import { t } from '../lib/i18n'
   import { problemsLabel, problemsSummary, type Problem } from '../lib/problems'
 
   // The diagnostics panel: what reading the file reported, the linter's findings on the document
@@ -32,42 +33,44 @@
   }
 
   const sorted = $derived([...diagnostics].sort((a, b) => SEVERITY[a.severity].rank - SEVERITY[b.severity].rank))
+  const severityLabel = (severity: SeverityDto) =>
+    t(severity === 'error' ? 'system.diagnostics.severity.error' : severity === 'warning' ? 'system.diagnostics.severity.warning' : 'system.diagnostics.severity.info')
 </script>
 
-<section class="diagnostics-panel" aria-label="Diagnostics">
+<section class="diagnostics-panel" aria-label={t('system.diagnostics.title')}>
   <header>
     <div class="tabs" role="tablist">
       <button role="tab" aria-selected={tab === 'diagnostics'} class:active={tab === 'diagnostics'} onclick={() => (tab = 'diagnostics')}>
-        Diagnostics ({diagnostics.length})
+        {t('system.diagnostics.tab', { count: diagnostics.length })}
       </button>
       <button role="tab" aria-selected={tab === 'problems'} class:active={tab === 'problems'} onclick={() => (tab = 'problems')}>
         {problemsLabel(problems ?? [])}
       </button>
       <button role="tab" aria-selected={tab === 'detection'} class:active={tab === 'detection'} onclick={() => (tab = 'detection')}>
-        Detection
+        {t('system.diagnostics.detection')}
       </button>
     </div>
-    <button class="close" onclick={onclose} title="Close (Esc)" aria-label="Close diagnostics"><Icon name="close" size={14} /></button>
+    <button class="close" onclick={onclose} title={t('system.diagnostics.closeTitle')} aria-label={t('system.diagnostics.close')}><Icon name="close" size={14} /></button>
   </header>
 
   <div class="body">
     {#if tab === 'diagnostics'}
       {#if sorted.length === 0}
-        <p class="empty-hint">No diagnostics: the file was read without problems.</p>
+        <p class="empty-hint">{t('system.diagnostics.empty')}</p>
       {:else}
         <table>
           <thead>
-            <tr><th>Severity</th><th>Code</th><th>Message</th><th>Origin</th></tr>
+            <tr><th>{t('system.diagnostics.severity')}</th><th>{t('system.diagnostics.code')}</th><th>{t('system.diagnostics.message')}</th><th>{t('system.diagnostics.origin')}</th></tr>
           </thead>
           <tbody>
             {#each sorted as d, i (i)}
               <tr class={d.severity}>
-                <td class="sev"><Icon name={SEVERITY[d.severity].icon} size={13} /> {d.severity}</td>
+                <td class="sev"><Icon name={SEVERITY[d.severity].icon} size={13} /> {severityLabel(d.severity)}</td>
                 <td class="mono">{d.code}</td>
                 <td>
                   {#if d.objectId != null}
                     {@const objectId = d.objectId}
-                    <button class="link" onclick={() => onselect(objectId)} title="Show the object in Properties">{d.message}</button>
+                    <button class="link" onclick={() => onselect(objectId)} title={t('system.diagnostics.showObject')}>{d.message}</button>
                   {:else}
                     {d.message}
                   {/if}
@@ -80,24 +83,24 @@
       {/if}
     {:else if tab === 'problems'}
       {#if problems === null}
-        <p class="empty-hint">{linting ? 'Checking the model and reports…' : 'The linter checks documents with a local model.'}</p>
+        <p class="empty-hint">{linting ? t('system.diagnostics.checking') : t('system.diagnostics.linterNeedsModel')}</p>
       {:else if problems.length === 0}
-        <p class="empty-hint" aria-busy={linting}>No problems: the linter found nothing to fix in the model and reports as edited.</p>
+        <p class="empty-hint" aria-busy={linting}>{t('system.diagnostics.noProblems')}</p>
       {:else}
-        <p class="summary muted" aria-busy={linting}>{problemsSummary(problems)}{linting ? ' (checking again…)' : ''}</p>
+        <p class="summary muted" aria-busy={linting}>{problemsSummary(problems)}{linting ? t('system.diagnostics.checkingAgain') : ''}</p>
         <table class="problems">
           <thead>
-            <tr><th>Severity</th><th>Rule</th><th>Message</th><th>Origin</th></tr>
+            <tr><th>{t('system.diagnostics.severity')}</th><th>{t('system.diagnostics.rule')}</th><th>{t('system.diagnostics.message')}</th><th>{t('system.diagnostics.origin')}</th></tr>
           </thead>
           <tbody>
             {#each problems as p, i (i)}
               <tr class={p.severity}>
-                <td class="sev"><Icon name={SEVERITY[p.severity].icon} size={13} /> {p.severity}</td>
+                <td class="sev"><Icon name={SEVERITY[p.severity].icon} size={13} /> {severityLabel(p.severity)}</td>
                 <td class="mono">{p.rule}</td>
                 <td>
                   {#if p.objectId != null}
                     {@const objectId = p.objectId}
-                    <button class="link" onclick={() => onselect(objectId)} title="Show the object in Properties">{p.message}</button>
+                    <button class="link" onclick={() => onselect(objectId)} title={t('system.diagnostics.showObject')}>{p.message}</button>
                   {:else}
                     {p.message}
                   {/if}
@@ -111,30 +114,30 @@
       {/if}
     {:else if detection}
       <dl class="detection">
-        <dt>Format</dt>
+        <dt>{t('system.diagnostics.format')}</dt>
         <dd>{detection.label} <span class="muted mono">({detection.format}, {detection.confidence})</span></dd>
         {#if detection.pbipFile}
-          <dt>Project file</dt>
+          <dt>{t('system.diagnostics.projectFile')}</dt>
           <dd class="mono">{detection.pbipFile}</dd>
         {/if}
-        <dt>Entries</dt>
+        <dt>{t('system.diagnostics.entries')}</dt>
         <dd>{detection.entryCount}</dd>
         {#each detection.semanticModels as m (m.path)}
-          <dt>Semantic model</dt>
+          <dt>{t('system.diagnostics.semanticModel')}</dt>
           <dd><span class="mono">{m.path || '.'}</span> <span class="muted">({m.flavour}{m.detail ? `, ${m.detail}` : ''})</span></dd>
         {/each}
         {#each detection.reports as r (r.path)}
-          <dt>Report</dt>
+          <dt>{t('system.diagnostics.report')}</dt>
           <dd><span class="mono">{r.path || '.'}</span> <span class="muted">({r.flavour}{r.detail ? `, ${r.detail}` : ''})</span></dd>
         {/each}
-        <dt>Signals</dt>
+        <dt>{t('system.diagnostics.signals')}</dt>
         <dd>
           <ul>
             {#each detection.signals as s, i (i)}<li>{s}</li>{/each}
           </ul>
         </dd>
         {#if detection.parts.length > 0}
-          <dt>Parts</dt>
+          <dt>{t('system.diagnostics.parts')}</dt>
           <dd>
             <ul>
               {#each detection.parts as p (p.path)}<li><span class="mono">{p.path}</span> <span class="muted">{p.kind}</span></li>{/each}

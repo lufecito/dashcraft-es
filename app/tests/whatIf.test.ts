@@ -26,7 +26,7 @@ test('the default name skips tables and Value measures already there', () => {
     addSlicer: true,
   })
   assert.equal(whatIfBlocker(true), null)
-  assert.match(whatIfBlocker(false) ?? '', /local model/)
+  assert.match(whatIfBlocker(false) ?? '', /modelo local/)
 })
 
 test('typed numbers parse, blanks are undefined and text is refused', () => {
@@ -52,26 +52,26 @@ test('a valid draft becomes create parameters with its value count', () => {
 })
 
 test('OK is refused with the reason', () => {
-  assert.match(problem(draft({ name: '  ' })) ?? '', /Enter a name/)
-  assert.match(problem(draft({ name: 'sales' }), ['Sales']) ?? '', /already has a table 'sales'/)
-  assert.match(problem(draft({ name: 'Rate' }), [], ['Rate Value']) ?? '', /already has a measure 'Rate Value'/)
-  assert.match(problem(draft({ minimum: 'x' })) ?? '', /number for Minimum/)
-  assert.match(problem(draft({ increment: '' })) ?? '', /number for Increment/)
-  assert.match(problem(draft({ default: 'abc' })) ?? '', /Default is not a number/)
-  assert.match(problem(draft({ minimum: '30' })) ?? '', /minimum is greater than the maximum/)
-  assert.match(problem(draft({ increment: '0' })) ?? '', /greater than 0/)
-  assert.match(problem(draft({ increment: '-1' })) ?? '', /greater than 0/)
-  assert.match(problem(draft({ default: '21' })) ?? '', /outside the range/)
-  assert.match(problem(draft({ increment: '0.5' })) ?? '', /whole numbers only/)
-  assert.match(problem(draft({ dataType: 'fixed', increment: '0.00001' })) ?? '', /four decimals/)
-  assert.match(problem(draft({ maximum: '1e16' })) ?? '', /between -1E15 and 1E15/)
-  assert.match(problem(draft({ maximum: '200000' })) ?? '', /200,001 values: at most 100,000/)
+  assert.match(problem(draft({ name: '  ' })) ?? '', /Escribe un nombre/)
+  assert.match(problem(draft({ name: 'sales' }), ['Sales']) ?? '', /ya tiene una tabla llamada 'sales'/)
+  assert.match(problem(draft({ name: 'Rate' }), [], ['Rate Value']) ?? '', /ya tiene una medida llamada 'Rate Value'/)
+  assert.match(problem(draft({ minimum: 'x' })) ?? '', /número para Mínimo/)
+  assert.match(problem(draft({ increment: '' })) ?? '', /número para Incremento/)
+  assert.match(problem(draft({ default: 'abc' })) ?? '', /El valor predeterminado no es un número/)
+  assert.match(problem(draft({ minimum: '30' })) ?? '', /El mínimo es mayor que el máximo/)
+  assert.match(problem(draft({ increment: '0' })) ?? '', /mayor que 0/)
+  assert.match(problem(draft({ increment: '-1' })) ?? '', /mayor que 0/)
+  assert.match(problem(draft({ default: '21' })) ?? '', /fuera del rango/)
+  assert.match(problem(draft({ increment: '0.5' })) ?? '', /solo acepta números enteros/)
+  assert.match(problem(draft({ dataType: 'fixed', increment: '0.00001' })) ?? '', /como máximo cuatro decimales/)
+  assert.match(problem(draft({ maximum: '1e16' })) ?? '', /entre -1E15 y 1E15/)
+  assert.match(problem(draft({ maximum: '200000' })) ?? '', /200\.001 valores: como máximo 100\.000/)
   assert.equal(problem(draft({ maximum: '100000', increment: '1', minimum: '1' })), null)
 })
 
 test('more values than Desktop slices get a note', () => {
   assert.equal(countNote(1000), null)
-  assert.match(countNote(1001) ?? '', /1,001 values: .*at most 1,000/)
+  assert.match(countNote(1001) ?? '', /1001 valores: .*como máximo 1000/)
 })
 
 test('a single value slider snaps to its step', () => {

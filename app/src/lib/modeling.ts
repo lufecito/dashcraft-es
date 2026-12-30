@@ -5,6 +5,7 @@
 // undo steps. No backend calls, so they are unit-tested with `node --test`.
 
 import type { ColumnDto, HierarchyDto, RelationshipCardinality, RelationshipDto, TableDto } from './bindings.ts'
+import { t, tCount } from './i18n.ts'
 import type {
   DataCategoryParam,
   DataTypeParam,
@@ -31,63 +32,65 @@ export interface Option {
 export type ColumnField = 'dataType' | 'isHidden' | 'sortByColumn' | 'summarizeBy' | 'dataCategory' | 'isKey'
 
 export const DATA_TYPES: Option[] = [
-  { value: 'string', label: 'Text' },
-  { value: 'int64', label: 'Whole number' },
-  { value: 'double', label: 'Decimal number' },
-  { value: 'decimal', label: 'Fixed decimal' },
-  { value: 'dateTime', label: 'Date/time' },
-  { value: 'boolean', label: 'True/false' },
+  { value: 'string', label: t('advanced.modeling.dataType.text') },
+  { value: 'int64', label: t('advanced.modeling.dataType.whole') },
+  { value: 'double', label: t('advanced.modeling.dataType.decimal') },
+  { value: 'decimal', label: t('advanced.modeling.dataType.fixed') },
+  { value: 'dateTime', label: t('advanced.modeling.dataType.dateTime') },
+  { value: 'boolean', label: t('advanced.modeling.dataType.boolean') },
 ]
 
 /** A committed type change can leave a calculated column or dependent without values. */
 export function conversionWarnings(recalculated: RecalculatedOut[]): string[] {
   return recalculated.filter((r) => r.status.state === 'error').map((r) => {
     const name = r.column ? `${r.table}[${r.column}]` : r.table
-    return `${name}: ${r.status.message ?? 'Recalculation failed; values are unavailable.'}`
+    return `${name}: ${r.status.message ?? t('advanced.modeling.recalcFailed')}`
   })
 }
 
 /** Labels in Desktop's order (Column tools → Summarization); `''` is the default. */
 export const SUMMARIZE_BY: Option[] = [
-  { value: '', label: 'Default' },
-  { value: 'none', label: "Don't summarize" },
-  { value: 'sum', label: 'Sum' },
-  { value: 'average', label: 'Average' },
-  { value: 'min', label: 'Minimum' },
-  { value: 'max', label: 'Maximum' },
-  { value: 'count', label: 'Count' },
-  { value: 'distinctCount', label: 'Count (Distinct)' },
+  { value: '', label: t('advanced.modeling.summarize.default') },
+  { value: 'none', label: t('advanced.modeling.summarize.none') },
+  { value: 'sum', label: t('advanced.modeling.summarize.sum') },
+  { value: 'average', label: t('advanced.modeling.summarize.average') },
+  { value: 'min', label: t('advanced.modeling.summarize.min') },
+  { value: 'max', label: t('advanced.modeling.summarize.max') },
+  { value: 'count', label: t('advanced.modeling.summarize.count') },
+  { value: 'distinctCount', label: t('advanced.modeling.summarize.distinctCount') },
 ]
 
 /** Desktop's data categories (Column tools → Data category); `''` is Uncategorized. */
 export const DATA_CATEGORIES: Option[] = [
-  { value: '', label: 'Uncategorized' },
-  { value: 'address', label: 'Address' },
-  { value: 'city', label: 'City' },
-  { value: 'continent', label: 'Continent' },
-  { value: 'country', label: 'Country/Region' },
-  { value: 'county', label: 'County' },
-  { value: 'latitude', label: 'Latitude' },
-  { value: 'longitude', label: 'Longitude' },
-  { value: 'place', label: 'Place' },
-  { value: 'postalCode', label: 'Postal code' },
-  { value: 'stateOrProvince', label: 'State or Province' },
-  { value: 'webUrl', label: 'Web URL' },
-  { value: 'imageUrl', label: 'Image URL' },
-  { value: 'barcode', label: 'Barcode' },
+  { value: '', label: t('advanced.modeling.category.none') },
+  { value: 'address', label: t('advanced.modeling.category.address') },
+  { value: 'city', label: t('advanced.modeling.category.city') },
+  { value: 'continent', label: t('advanced.modeling.category.continent') },
+  { value: 'country', label: t('advanced.modeling.category.country') },
+  { value: 'county', label: t('advanced.modeling.category.county') },
+  { value: 'latitude', label: t('advanced.modeling.category.latitude') },
+  { value: 'longitude', label: t('advanced.modeling.category.longitude') },
+  { value: 'place', label: t('advanced.modeling.category.place') },
+  { value: 'postalCode', label: t('advanced.modeling.category.postalCode') },
+  { value: 'stateOrProvince', label: t('advanced.modeling.category.stateOrProvince') },
+  { value: 'webUrl', label: t('advanced.modeling.category.webUrl') },
+  { value: 'imageUrl', label: t('advanced.modeling.category.imageUrl') },
+  { value: 'barcode', label: t('advanced.modeling.category.barcode') },
 ]
 
 /** The field names of undo labels: `Change the sort by column of column 'Month'`. */
 export const COLUMN_FIELD_NAMES: Record<ColumnField, string> = {
-  dataType: 'data type',
-  isHidden: 'visibility',
-  sortByColumn: 'sort by column',
-  summarizeBy: 'summarization',
-  dataCategory: 'data category',
-  isKey: 'key',
+  dataType: t('advanced.modeling.field.dataType'),
+  isHidden: t('advanced.modeling.field.isHidden'),
+  sortByColumn: t('advanced.modeling.field.sortByColumn'),
+  summarizeBy: t('advanced.modeling.field.summarizeBy'),
+  dataCategory: t('advanced.modeling.field.dataCategory'),
+  isKey: t('advanced.modeling.field.isKey'),
 }
 
 /** The read-only Properties rows the column section replaces. */
+// Labels of the read-only rows the backend's object details supply (English keys); the editable
+// column fields replace them, so these stay matched to the backend labels.
 export const COLUMN_FIELD_LABELS = ['Data type', 'Hidden', 'Sort by column', 'Summarize by', 'Data category', 'Key']
 
 /** The model's data category (TOM spelling, `StateOrProvince`) as the select's value. */
@@ -121,19 +124,19 @@ export function dataTypeBlocker(column: { kind: ColumnDto['kind'] | 'derived' | 
     case 'calculated':
       return null
     case 'calculatedTableColumn':
-      return "Its data type follows the calculated table's expression."
+      return t('advanced.modeling.dataTypeBlock.calculatedTable')
     case 'rowNumber':
-      return 'The row-number column has no data type to change.'
+      return t('advanced.modeling.dataTypeBlock.rowNumber')
     case 'derived':
     case 'other':
-      return 'A derived column lives only in this session: it is not part of the model.'
+      return t('advanced.modeling.dataTypeBlock.derived')
   }
 }
 
 /** Sort by column: the table's other columns (`''` sorts by the column itself, the default). */
 export function sortByOptions(table: Pick<TableDto, 'columns'>, column: Pick<ColumnDto, 'id'>): Option[] {
   const others = table.columns.filter((c) => c.id !== column.id && c.kind !== 'rowNumber')
-  return [{ value: '', label: 'None (sort by this column)' }, ...others.map((c) => ({ value: c.name, label: c.name }))]
+  return [{ value: '', label: t('advanced.modeling.sortBy.none') }, ...others.map((c) => ({ value: c.name, label: c.name }))]
 }
 
 /** The `updateColumn` edit of one changed field (`''` clears it; Key takes `'true'` / `'false'`). */
@@ -172,18 +175,16 @@ export function newColumnName(table: Pick<TableDto, 'columns' | 'measures'>): st
 
 /** Why "New column" cannot add a calculated column to `table`, or `null` when it can. */
 export function newColumnBlocker(table: Pick<TableDto, 'name' | 'kind'> | null, editable: boolean): string | null {
-  if (!editable) return 'New column needs a document with a local model'
-  if (!table) return 'Select a table or one of its fields in the Data pane first'
-  if (table.kind === 'calculationGroup') return `'${table.name}' is a calculation group: it cannot have calculated columns`
-  if (table.kind === 'remote') return `'${table.name}' is not available offline: a calculated column cannot be computed`
+  if (!editable) return t('advanced.modeling.newColumn.blocker')
+  if (!table) return t('advanced.modeling.newColumn.selectTable')
+  if (table.kind === 'calculationGroup') return t('advanced.modeling.newColumn.calcGroup', { table: table.name })
+  if (table.kind === 'remote') return t('advanced.modeling.newColumn.remote', { table: table.name })
   return null
 }
 
 /** A failed `model.column.create` in the formula bar's words (it has no data type field). */
 export function newColumnError(error: string): string {
-  return error.includes('give dataType')
-    ? "The new column's data type cannot be inferred from its formula or its values. Change the expression (for example with CONVERT) or refresh the table's data."
-    : error
+  return error.includes('give dataType') ? t('advanced.modeling.newColumn.inferWarning') : error
 }
 
 // -------------------------------------------------------------------------------------------------
@@ -229,20 +230,20 @@ export function newMeasureTable<T extends Pick<TableDto, 'kind' | 'hidden'>>(tab
 
 /** Why "New measure" cannot add a measure to `table`, or `null` when it can. */
 export function newMeasureBlocker(table: Pick<TableDto, 'name' | 'kind'> | null, editable: boolean): string | null {
-  if (!editable) return 'New measure needs a document with a local model'
-  if (!table) return 'The model has no table to hold a measure'
-  if (!canHoldMeasures(table)) return `'${table.name}' is a calculation group: it cannot hold measures`
+  if (!editable) return t('advanced.modeling.newMeasure.blocker')
+  if (!table) return t('advanced.modeling.newMeasure.noTable')
+  if (!canHoldMeasures(table)) return t('advanced.modeling.newMeasure.calcGroup', { table: table.name })
   return null
 }
 
 /** Why "New table" cannot add a calculated table, or `null` when it can. */
 export function newTableBlocker(editable: boolean): string | null {
-  return editable ? null : 'New table needs a document with a local model'
+  return editable ? null : t('advanced.modeling.newTable.blocker')
 }
 
 /** Why "Enter data" cannot create a table, or `null` when it can. */
 export function enterDataBlocker(editable: boolean): string | null {
-  return editable ? null : 'Enter data needs a document with a local model'
+  return editable ? null : t('advanced.modeling.enterData.blocker')
 }
 
 /** The Home table choices of a measure in `current`: every table that can hold measures, by name. */
@@ -280,12 +281,12 @@ type DateTableTarget = Pick<TableDto, 'name' | 'kind' | 'dataCategory' | 'column
  * can always be unmarked; marking needs a date/time column the session can validate.
  */
 export function dateTableBlocker(table: DateTableTarget | null, editable: boolean): string | null {
-  if (!editable) return 'Mark as date table needs a document with a local model'
-  if (!table) return 'Select a table in the Data pane first'
+  if (!editable) return t('advanced.modeling.dateTable.blocker')
+  if (!table) return t('advanced.modeling.dateTable.selectTable')
   if (isDateTable(table)) return null
-  if (table.kind === 'calculationGroup') return `'${table.name}' is a calculation group: it cannot be a date table`
-  if (table.kind === 'remote') return `'${table.name}' is not available offline: its dates cannot be validated`
-  if (dateColumnOptions(table).length === 0) return `'${table.name}' has no date column: a date table needs a column of type Date or Date/time`
+  if (table.kind === 'calculationGroup') return t('advanced.modeling.dateTable.calcGroup', { table: table.name })
+  if (table.kind === 'remote') return t('advanced.modeling.dateTable.remote', { table: table.name })
+  if (dateColumnOptions(table).length === 0) return t('advanced.modeling.dateTable.noDateColumn', { table: table.name })
   return null
 }
 
@@ -312,18 +313,20 @@ export interface DateTableChange {
  * table's current marking (OK only closes).
  */
 export function dateTableChange(table: Pick<TableDto, 'name' | 'dataCategory' | 'columns'>, draft: DateTableDraft): DateTableChange | string | null {
-  if (!draft.mark) return isDateTable(table) ? { dateColumn: null, label: `Unmark '${table.name}' as a date table` } : null
-  if (!draft.column) return 'Choose a date column'
+  if (!draft.mark) return isDateTable(table) ? { dateColumn: null, label: t('advanced.modeling.dateTable.unmark', { table: table.name }) } : null
+  if (!draft.column) return t('advanced.modeling.dateTable.choose')
   if (isDateTable(table) && markedDateColumn(table) === draft.column) return null
-  return { dateColumn: draft.column, label: `Mark '${table.name}' as a date table (${draft.column})` }
+  return { dateColumn: draft.column, label: t('advanced.modeling.dateTable.mark', { table: table.name, column: draft.column }) }
 }
 
 /** The line under "Validated successfully": how many dates, from when to when. */
 export function dateTableSummary(validation: Pick<DateTableValidationOut, 'valid' | 'rows' | 'first' | 'last'>): string | null {
   if (!validation.valid) return null
-  if (validation.rows === 0 || !validation.first || !validation.last) return 'The table has no rows yet.'
-  const rows = `${validation.rows} ${validation.rows === 1 ? 'date' : 'dates'}`
-  return validation.first === validation.last ? `${rows} on ${validation.first}.` : `${rows} from ${validation.first} to ${validation.last}.`
+  if (validation.rows === 0 || !validation.first || !validation.last) return t('advanced.modeling.dateTable.noRows')
+  const dates = tCount('advanced.modeling.dateTable.dateOne', 'advanced.modeling.dateTable.dateOther', validation.rows)
+  return validation.first === validation.last
+    ? t('advanced.modeling.dateTable.on', { dates, date: validation.first })
+    : t('advanced.modeling.dateTable.range', { dates, from: validation.first, to: validation.last })
 }
 
 /** An entry of the date table menu (a `MenuItem` of shell.ts). */
@@ -345,18 +348,18 @@ export function dateTableMenu<T extends DateTableTarget>(table: T, editable: boo
   const marked = isDateTable(table)
   return [
     {
-      label: 'Mark as date table',
+      label: t('advanced.modeling.dateTable.menuMark'),
       icon: 'markDateTable',
       checked: marked,
       enabled: blocker === null,
-      title: blocker ?? (marked ? `'${table.name}' is the date table: change its date column or unmark it` : `Use a date column of '${table.name}' to mark it as a date table`),
+      title: blocker ?? (marked ? t('advanced.modeling.dateTable.markTitle', { table: table.name }) : t('advanced.modeling.dateTable.useColumnTitle', { table: table.name })),
       onclick: () => open(table),
     },
     {
-      label: 'Date table settings',
+      label: t('advanced.modeling.dateTable.menuSettings'),
       icon: 'settings',
       enabled: blocker === null && marked,
-      title: blocker ?? (marked ? `Change the date column of '${table.name}'` : `'${table.name}' is not marked as a date table`),
+      title: blocker ?? (marked ? t('advanced.modeling.dateTable.changeColumnTitle', { table: table.name }) : t('advanced.modeling.dateTable.notMarkedTitle', { table: table.name })),
       onclick: () => open(table),
     },
   ]
@@ -383,15 +386,15 @@ export interface RelationshipDraft {
 }
 
 export const CARDINALITY_OPTIONS: { value: DraftCardinality; label: string }[] = [
-  { value: 'manyToOne', label: 'Many to one (*:1)' },
-  { value: 'oneToOne', label: 'One to one (1:1)' },
-  { value: 'oneToMany', label: 'One to many (1:*)' },
-  { value: 'manyToMany', label: 'Many to many (*:*)' },
+  { value: 'manyToOne', label: t('advanced.modeling.cardinality.manyToOne') },
+  { value: 'oneToOne', label: t('advanced.modeling.cardinality.oneToOne') },
+  { value: 'oneToMany', label: t('advanced.modeling.cardinality.oneToMany') },
+  { value: 'manyToMany', label: t('advanced.modeling.cardinality.manyToMany') },
 ]
 
 export const CROSS_FILTER_OPTIONS: { value: RelationshipDraft['crossFilter']; label: string }[] = [
-  { value: 'single', label: 'Single' },
-  { value: 'both', label: 'Both' },
+  { value: 'single', label: t('advanced.modeling.crossFilter.single') },
+  { value: 'both', label: t('advanced.modeling.crossFilter.both') },
 ]
 
 /** An empty Create relationship form: many to one, single direction, active. */
@@ -425,8 +428,8 @@ export function joinableColumns(tables: Pick<TableDto, 'name' | 'columns'>[], ta
 
 /** What the form misses before it can be checked, or `null`. */
 export function draftProblem(draft: RelationshipDraft): string | null {
-  if (!draft.fromTable || !draft.fromColumn) return 'Select the first table and column.'
-  if (!draft.toTable || !draft.toColumn) return 'Select the second table and column.'
+  if (!draft.fromTable || !draft.fromColumn) return t('advanced.modeling.relationship.selectFirst')
+  if (!draft.toTable || !draft.toColumn) return t('advanced.modeling.relationship.selectSecond')
   return null
 }
 
@@ -465,7 +468,7 @@ export function createChange(draft: RelationshipDraft): RelationshipChange {
   return {
     check: { type: 'create', ...fields },
     edit: { type: 'createRelationship', ...fields },
-    label: `Create relationship ${relationshipLabel(draft)}`,
+    label: t('advanced.modeling.relationship.create', { label: relationshipLabel(draft) }),
   }
 }
 
@@ -496,7 +499,7 @@ export function updateChange(r: RelationshipDto, draft: RelationshipDraft): Rela
   return {
     check: { type: 'update', relationshipId: r.id, ...fields },
     edit: { type: 'updateRelationship', relationshipId: r.id, ...fields },
-    label: `Edit relationship ${relationshipLabel(r)}`,
+    label: t('advanced.modeling.relationship.edit', { label: relationshipLabel(r) }),
   }
 }
 
@@ -505,7 +508,7 @@ export function deleteChange(r: RelationshipDto): RelationshipChange {
   return {
     check: { type: 'delete', relationshipId: r.id },
     edit: { type: 'deleteRelationship', relationshipId: r.id },
-    label: `Delete relationship ${relationshipLabel(r)}`,
+    label: t('advanced.modeling.relationship.delete', { label: relationshipLabel(r) }),
   }
 }
 
@@ -545,7 +548,9 @@ export function withSuggestion(draft: RelationshipDraft, suggestion: Suggestion)
 
 /** Autodetect's answer in Manage relationships. */
 export function detectMessage(found: number): string {
-  return found === 0 ? 'Found no new relationships.' : `Found ${found} new relationship${found === 1 ? '' : 's'}.`
+  return found === 0
+    ? t('advanced.modeling.relationship.foundNone')
+    : t(found === 1 ? 'advanced.modeling.relationship.foundOne' : 'advanced.modeling.relationship.foundOther', { count: found })
 }
 
 /** The editor's next step after a check: show the errors, ask about the warnings, or apply. */
@@ -617,7 +622,7 @@ export function newHierarchyName(table: Pick<TableDto, 'columns' | 'measures' | 
 /** Data pane, column → Create hierarchy: a new hierarchy with the column as its only level. */
 export function createHierarchyChange(table: Pick<TableDto, 'name' | 'columns' | 'measures' | 'hierarchies'>, column: string): HierarchyChange & { name: string } {
   const name = newHierarchyName(table, column)
-  return { name, edit: { type: 'createHierarchy', table: table.name, name, levels: [{ column }] }, label: `Create hierarchy '${name}'` }
+  return { name, edit: { type: 'createHierarchy', table: table.name, name, levels: [{ column }] }, label: t('advanced.modeling.hierarchy.create', { name }) }
 }
 
 /** The levels of `h` as `updateHierarchy` keeps them (by id, in order). */
@@ -627,12 +632,14 @@ function keptLevels(h: HierarchyOf): UpdateLevelParam[] {
 
 /** Why `column` cannot be added to `h` (it already is a level), or `null`. */
 export function addLevelBlocker(h: HierarchyOf, column: string): string | null {
-  return h.levels.some((l) => l.column.toLowerCase() === column.toLowerCase()) ? `'${column}' is already a level of '${h.name}'` : null
+  return h.levels.some((l) => l.column.toLowerCase() === column.toLowerCase())
+    ? t('advanced.modeling.hierarchy.alreadyLevel', { column, hierarchy: h.name })
+    : null
 }
 
 /** Add to hierarchy: `column` becomes the bottom level of `h`, named after it. */
 export function addLevelChange(h: HierarchyOf, column: string): HierarchyChange {
-  return { edit: { type: 'updateHierarchy', hierarchyId: h.id, levels: [...keptLevels(h), { column }] }, label: `Add '${column}' to hierarchy '${h.name}'` }
+  return { edit: { type: 'updateHierarchy', hierarchyId: h.id, levels: [...keptLevels(h), { column }] }, label: t('advanced.modeling.hierarchy.addLevel', { column, hierarchy: h.name }) }
 }
 
 /**
@@ -642,9 +649,9 @@ export function addLevelChange(h: HierarchyOf, column: string): HierarchyChange 
 export function removeLevelChange(h: HierarchyOf, levelId: number): HierarchyChange | null {
   const level = h.levels.find((l) => l.id === levelId)
   if (!level) return null
-  if (h.levels.length === 1) return { edit: { type: 'deleteHierarchy', hierarchyId: h.id }, label: `Delete hierarchy '${h.name}'` }
+  if (h.levels.length === 1) return { edit: { type: 'deleteHierarchy', hierarchyId: h.id }, label: t('advanced.modeling.hierarchy.delete', { name: h.name }) }
   const levels = keptLevels(h).filter((l) => l.levelId !== levelId)
-  return { edit: { type: 'updateHierarchy', hierarchyId: h.id, levels }, label: `Remove level '${level.name}' from hierarchy '${h.name}'` }
+  return { edit: { type: 'updateHierarchy', hierarchyId: h.id, levels }, label: t('advanced.modeling.hierarchy.removeLevel', { level: level.name, hierarchy: h.name }) }
 }
 
 /** Move up (`-1`) or down (`1`) one place; `null` at the top or bottom or for an unknown level. */
@@ -655,7 +662,10 @@ export function moveLevelChange(h: HierarchyOf, levelId: number, delta: -1 | 1):
   const levels = keptLevels(h)
   const [moved] = levels.splice(from, 1)
   levels.splice(to, 0, moved)
-  return { edit: { type: 'updateHierarchy', hierarchyId: h.id, levels }, label: `Move level '${h.levels[from].name}' ${delta < 0 ? 'up' : 'down'}` }
+  return { edit: { type: 'updateHierarchy', hierarchyId: h.id, levels }, label: t('advanced.modeling.hierarchy.moveLevel', {
+      level: h.levels[from].name,
+      direction: t(delta < 0 ? 'advanced.modeling.hierarchy.up' : 'advanced.modeling.hierarchy.down'),
+    }) }
 }
 
 /** Renames a level; `null` when the name is blank or unchanged or the level unknown. */
@@ -664,21 +674,24 @@ export function renameLevelChange(h: HierarchyOf, levelId: number, name: string)
   const next = name.trim()
   if (!level || next === '' || next === level.name) return null
   const levels = h.levels.map((l): UpdateLevelParam => (l.id === levelId ? { levelId: l.id, name: next } : { levelId: l.id }))
-  return { edit: { type: 'updateHierarchy', hierarchyId: h.id, levels }, label: `Rename level '${level.name}' to '${next}'` }
+  return { edit: { type: 'updateHierarchy', hierarchyId: h.id, levels }, label: t('advanced.modeling.hierarchy.renameLevel', { from: level.name, to: next }) }
 }
 
 /** Renames a hierarchy (report fields that use it follow); `null` when blank or unchanged. */
 export function renameHierarchyChange(h: Pick<HierarchyDto, 'id' | 'name'>, name: string): HierarchyChange | null {
   const next = name.trim()
   if (next === '' || next === h.name) return null
-  return { edit: { type: 'updateHierarchy', hierarchyId: h.id, name: next }, label: `Rename hierarchy '${h.name}' to '${next}'` }
+  return { edit: { type: 'updateHierarchy', hierarchyId: h.id, name: next }, label: t('advanced.modeling.hierarchy.rename', { from: h.name, to: next }) }
 }
 
 /** The Properties pane's "Add level" list: the table's columns that are not levels of `h` yet. */
 export function levelColumnOptions(table: Pick<TableDto, 'columns'>, h: HierarchyOf): Option[] {
   const used = new Set(h.levels.map((l) => l.column.toLowerCase()))
   const columns = table.columns.filter((c) => c.kind !== 'rowNumber' && !used.has(c.name.toLowerCase()))
-  return [{ value: '', label: columns.length > 0 ? 'Choose a column…' : 'No other columns' }, ...columns.map((c) => ({ value: c.name, label: c.name }))]
+  return [
+    { value: '', label: columns.length > 0 ? t('advanced.modeling.addLevel.choose') : t('advanced.modeling.addLevel.none') },
+    ...columns.map((c) => ({ value: c.name, label: c.name })),
+  ]
 }
 
 // -------------------------------------------------------------------------------------------------
@@ -750,21 +763,44 @@ export function multiEdits(targets: readonly MultiTarget[], field: MultiField, v
   return edits
 }
 
-const MULTI_FIELD_NAMES: Record<Exclude<MultiField, 'isHidden'>, string> = { description: 'description', displayFolder: 'display folder', formatString: 'format string' }
+const MULTI_FIELD_NAMES: Record<Exclude<MultiField, 'isHidden'>, string> = {
+  description: t('advanced.modeling.multi.description'),
+  displayFolder: t('advanced.modeling.multi.displayFolder'),
+  formatString: t('advanced.modeling.multi.formatString'),
+}
 
 /** "2 columns, 1 measure": what is selected. */
 export function multiSummary(targets: readonly MultiTarget[]): string {
   const count = (kind: MultiTarget['kind']) => targets.filter((t) => t.kind === kind).length
   return (['column', 'measure', 'hierarchy'] as const)
-    .map((kind) => [count(kind), kind === 'hierarchy' ? ['hierarchy', 'hierarchies'] : [kind, `${kind}s`]] as const)
+    .map((kind) => [count(kind), kind] as const)
     .filter(([n]) => n > 0)
-    .map(([n, [one, many]]) => `${n} ${n === 1 ? one : many}`)
+    .map(([n, kind]) =>
+      tCount(
+        kind === 'column'
+          ? 'advanced.modeling.multi.columnOne'
+          : kind === 'measure'
+            ? 'advanced.modeling.multi.measureOne'
+            : 'advanced.modeling.multi.hierarchyOne',
+        kind === 'column'
+          ? 'advanced.modeling.multi.columnOther'
+          : kind === 'measure'
+            ? 'advanced.modeling.multi.measureOther'
+            : 'advanced.modeling.multi.hierarchyOther',
+        n,
+      ),
+    )
     .join(', ')
 }
 
 /** The undo label of a multi-select edit. */
 export function multiLabel(targets: readonly MultiTarget[], field: MultiField, value: string): string {
-  const what = `${targets.length} ${targets.length === 1 ? 'field' : 'fields'}`
-  if (field === 'isHidden') return `${value === 'true' ? 'Hide' : 'Unhide'} ${what}`
-  return `${value === '' ? 'Clear' : 'Change'} the ${MULTI_FIELD_NAMES[field]} of ${what}`
+  const what = tCount('advanced.modeling.multi.fieldOne', 'advanced.modeling.multi.fieldOther', targets.length)
+  if (field === 'isHidden') {
+    return t(value === 'true' ? 'advanced.modeling.multi.hide' : 'advanced.modeling.multi.unhide', { what })
+  }
+  return t(value === '' ? 'advanced.modeling.multi.clear' : 'advanced.modeling.multi.change', {
+    field: MULTI_FIELD_NAMES[field],
+    what,
+  })
 }

@@ -29,7 +29,7 @@ const propValue = (id) => `(${prop(id)}?.value ?? null)`
 const formatString = propValue('#prop-format-string')
 const message = `(document.querySelector('.status-bar .message')?.textContent ?? '')`
 const svgText = `(document.querySelector('.svg-layer')?.textContent ?? '')`
-const kpiDialog = '[role="dialog"][aria-label="KPI of Total Sales"]'
+const kpiDialog = '[role="dialog"][aria-label="KPI de Total Sales"]'
 const footerButton = (text) => `[...document.querySelectorAll(${js(`${kpiDialog} footer button`)})].find((b) => b.textContent.trim() === ${js(text)})`
 
 /** Every file under `dir`, by path relative to it. */

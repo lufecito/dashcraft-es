@@ -4,6 +4,7 @@
 // unit-tested with `node --test`.
 
 import type { CalcGroupOut, CalcItemOut, SelectionExpressionParam } from './ops.gen.ts'
+import { t } from './i18n.ts'
 
 /** Desktop's name of a new item (`Calculation item 2`, … when taken). */
 export const NEW_ITEM_NAME = 'Calculation item'
@@ -11,7 +12,7 @@ export const NEW_ITEM_EXPRESSION = 'SELECTEDMEASURE()'
 
 /** Why Modeling → Calculation group cannot create one, or `null` when it can. */
 export function calcGroupBlocker(editable: boolean): string | null {
-  return editable ? null : 'Calculation group needs a document with a local model'
+  return editable ? null : t('advanced.calcGroups.blocker')
 }
 
 /** The first of `Calculation item`, `Calculation item 2`, … no item of the group has (names compare case-insensitively). */
@@ -51,15 +52,17 @@ export function itemFormulaPatch(item: Pick<CalcItemOut, 'name' | 'expression'>,
 
 /** The undo label of a formula bar commit (Desktop's wording for measures). */
 export function itemFormulaLabel(item: string, patch: { name?: string; expression?: string }): string {
-  return patch.expression === undefined && patch.name !== undefined ? `Rename calculation item '${item}'` : `Edit calculation item '${item}'`
+  return patch.expression === undefined && patch.name !== undefined
+    ? t('advanced.calcGroups.renameItem', { name: item })
+    : t('advanced.calcGroups.editItem', { name: item })
 }
 
 /** Parses the Precedence field: a whole number from 0. */
 export function parsePrecedence(text: string): { ok: true; value: number } | { ok: false; error: string } {
-  const t = text.trim()
-  if (!/^\d+$/.test(t)) return { ok: false, error: 'Precedence is a whole number from 0.' }
-  const value = Number(t)
-  return Number.isSafeInteger(value) ? { ok: true, value } : { ok: false, error: 'Precedence is too large.' }
+  const trimmed = text.trim()
+  if (!/^\d+$/.test(trimmed)) return { ok: false, error: t('advanced.calcGroups.precedenceWhole') }
+  const value = Number(trimmed)
+  return Number.isSafeInteger(value) ? { ok: true, value } : { ok: false, error: t('advanced.calcGroups.precedenceLarge') }
 }
 
 export type SelectionKind = 'multipleOrEmptySelectionExpression' | 'noSelectionExpression'
@@ -79,7 +82,7 @@ export function selectionChange(
     if (value === null) return { ok: true, value: null }
     return { ok: true, value: { ...(current ?? {}), expression: value } }
   }
-  if (!current) return value === null ? { ok: true, value: null } : { ok: false, error: 'Write the expression first: a format string expression applies to its results.' }
+  if (!current) return value === null ? { ok: true, value: null } : { ok: false, error: t('advanced.calcGroups.expressionFirst') }
   const next: SelectionExpressionParam = { ...current }
   if (value === null) delete next.formatStringDefinition
   else next.formatStringDefinition = value
@@ -88,10 +91,10 @@ export function selectionChange(
 
 /** The undo label of a group property change. */
 export function groupLabel(group: Pick<CalcGroupOut, 'name'>, what: string): string {
-  return `Change the ${what} of calculation group '${group.name}'`
+  return t('advanced.calcGroups.groupLabel', { what, name: group.name })
 }
 
 export const SELECTION_LABELS: Record<SelectionKind, string> = {
-  multipleOrEmptySelectionExpression: 'Multiple or empty selection expression',
-  noSelectionExpression: 'No selection expression',
+  multipleOrEmptySelectionExpression: t('advanced.calcGroups.selection.multipleOrEmpty'),
+  noSelectionExpression: t('advanced.calcGroups.selection.noSelection'),
 }

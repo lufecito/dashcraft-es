@@ -17,7 +17,7 @@ const message = `(document.querySelector('.status-bar .message')?.textContent ??
 const tab = (label) => `[...document.querySelectorAll('[role="tab"]')].find((t) => t.textContent.trim() === ${js(label)})`
 const ribbonButton = (label) => `[...document.querySelectorAll('.ribbon .btn')].find((b) => b.querySelector('.label')?.textContent.trim() === ${js(label)})`
 const menuItem = (label) => `[...document.querySelectorAll('.menu [role="menuitem"]')].find((b) => b.querySelector('.text')?.textContent === ${js(label)})`
-const dialog = `document.querySelector('[role="dialog"][aria-label="Parameters"]')`
+const dialog = `document.querySelector('[role="dialog"][aria-label="Parámetros"]')`
 const dialogError = `(document.querySelector('[role="dialog"] .error')?.textContent ?? '')`
 const slider = `document.querySelector('.range-handle[role="slider"][aria-label="Value"]')`
 const sliderValue = `(${slider}?.getAttribute('aria-valuenow') ?? '')`
@@ -67,12 +67,12 @@ try {
   await input(`document.querySelector('#wi-name')`, 'Discount')
   await input(`document.querySelector('#wi-max')`, '50')
   await input(`document.querySelector('#wi-inc')`, '0')
-  await dialogButton('Create')
+  await dialogButton('Crear')
   check('an increment of 0 is refused', await waitFor(`${dialogError}.includes('greater than 0')`, 5000), await evaluate(dialogError))
   await input(`document.querySelector('#wi-inc')`, '5')
   await input(`document.querySelector('#wi-default')`, '10')
   check('the value count is announced', await waitFor(`document.querySelector('#wi-count')?.textContent.includes('11 values')`, 5000), await evaluate(`document.querySelector('#wi-count')?.textContent`))
-  await dialogButton('Create')
+  await dialogButton('Crear')
   check('Create closes the dialog', await waitFor(`!${dialog}`, 30000), await evaluate(dialogError))
   check('the status bar names it', await waitFor(`${message}.includes("Nuevo parámetro what-if 'Discount'")`, 10000), await evaluate(message))
   check('QAT Undo names it', (await evaluate(qatUndo)).includes("New what-if parameter 'Discount'"), await evaluate(qatUndo))

@@ -77,9 +77,9 @@ test('only a PBIP project saves in place; refusals are recognised', () => {
 
 test('Quick Access Toolbar tooltips name the step', () => {
   const history = { dirty: true, canUndo: true, canRedo: true, undoLabel: "Edit measure 'Total'", redoLabel: 'Rename' }
-  assert.deepEqual(historyTitles(history), { undo: "Undo Edit measure 'Total' (Ctrl+Z)", redo: 'Redo Rename (Ctrl+Y)' })
-  assert.deepEqual(historyTitles(history, true), { undo: "Undo Edit measure 'Total' (⌘Z)", redo: 'Redo Rename (⌘⇧Z)' })
-  assert.deepEqual(historyTitles(null), { undo: 'Nothing to undo (Ctrl+Z)', redo: 'Nothing to redo (Ctrl+Y)' })
+  assert.deepEqual(historyTitles(history), { undo: "Deshacer Edit measure 'Total' (Ctrl+Z)", redo: 'Rehacer Rename (Ctrl+Y)' })
+  assert.deepEqual(historyTitles(history, true), { undo: "Deshacer Edit measure 'Total' (⌘Z)", redo: 'Rehacer Rename (⌘⇧Z)' })
+  assert.deepEqual(historyTitles(null), { undo: 'Nada que deshacer (Ctrl+Z)', redo: 'Nada que rehacer (Ctrl+Y)' })
 })
 
 const key = (k: string, mods: { ctrl?: boolean; meta?: boolean; shift?: boolean; alt?: boolean } = {}, target: object | null = null) => ({

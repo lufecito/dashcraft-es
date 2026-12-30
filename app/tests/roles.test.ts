@@ -15,7 +15,7 @@ const columns = [
 
 test('manage roles needs an editable model', () => {
   assert.equal(rolesBlocker(true), null)
-  assert.match(rolesBlocker(false) ?? '', /local model/)
+  assert.match(rolesBlocker(false) ?? '', /modelo local/)
 })
 
 test('a new role takes the first free Untitled name', () => {
@@ -27,9 +27,9 @@ test('a new role takes the first free Untitled name', () => {
 test('role names must be non-empty and unique, ignoring case', () => {
   const existing = roles('Region West', 'Store Manager')
   assert.equal(roleNameError('Region East', existing, null), null)
-  assert.match(roleNameError('  ', existing, null) ?? '', /Enter a role name/)
-  assert.match(roleNameError('region west', existing, null) ?? '', /already exists/)
-  assert.match(roleNameError(' Store Manager ', existing, 'Region West') ?? '', /already exists/)
+  assert.match(roleNameError('  ', existing, null) ?? '', /Escribe un nombre de rol/)
+  assert.match(roleNameError('region west', existing, null) ?? '', /ya existe/i)
+  assert.match(roleNameError(' Store Manager ', existing, 'Region West') ?? '', /ya existe/i)
   // Renaming a role to another spelling of its own name is allowed.
   assert.equal(roleNameError('REGION WEST', existing, 'Region West'), null)
 })
@@ -79,7 +79,7 @@ test('date rules send ISO text and contains sends text', () => {
     rules: [{ column: 'Opened', operator: 'in', values: ['2024-01-01', '2024-06-30T12:30'] }],
   })
   assert.deepEqual(ruleParams([{ column: 'Opened', operator: 'equals', value: '1/2/2024' }], withDate), {
-    error: "'1/2/2024' is not a date (YYYY-MM-DD)",
+    error: "'1/2/2024' no es una fecha (AAAA-MM-DD)",
   })
   assert.deepEqual(ruleParams([{ column: 'StoreKey', operator: 'contains', value: '12' }], withDate), {
     rules: [{ column: 'StoreKey', operator: 'contains', values: ['12'] }],
@@ -87,9 +87,9 @@ test('date rules send ISO text and contains sends text', () => {
 })
 
 test('rules report the first problem', () => {
-  assert.deepEqual(ruleParams([], columns), { error: 'Add a rule' })
-  assert.deepEqual(ruleParams([{ column: 'Missing', operator: 'equals', value: 'x' }], columns), { error: 'Choose a column' })
-  assert.deepEqual(ruleParams([{ column: 'StoreKey', operator: 'in', value: ' , ' }], columns), { error: 'Enter a value' })
+  assert.deepEqual(ruleParams([], columns), { error: 'Agrega una regla' })
+  assert.deepEqual(ruleParams([{ column: 'Missing', operator: 'equals', value: 'x' }], columns), { error: 'Elige una columna' })
+  assert.deepEqual(ruleParams([{ column: 'StoreKey', operator: 'in', value: ' , ' }], columns), { error: 'Escribe un valor' })
   assert.deepEqual(
     ruleParams(
       [
@@ -98,9 +98,9 @@ test('rules report the first problem', () => {
       ],
       columns,
     ),
-    { error: "'ten' is not a number (rule 2)" },
+    { error: "'ten' no es un número (regla 2)" },
   )
-  assert.deepEqual(ruleParams([{ column: 'Open', operator: 'equals', value: 'yes' }], columns), { error: "'yes' is not TRUE or FALSE" })
+  assert.deepEqual(ruleParams([{ column: 'Open', operator: 'equals', value: 'yes' }], columns), { error: "'yes' no es VERDADERO o FALSO" })
   assert.equal(arity('isNotBlank'), 0)
   assert.equal(arity('notIn'), 'many')
 })

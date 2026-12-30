@@ -58,8 +58,8 @@ try {
   }
   const load = () => evaluate(`[...document.querySelectorAll('[role="dialog"] footer button')].find((b) => b.textContent.trim() === 'Cargar').click(), true`)
   const viewData = async (table) => {
-    await contextMenu(tableRow(table), 'View data')
-    await evaluate(`${menuItem('View data')}.click(), true`)
+    await contextMenu(tableRow(table), 'Ver datos')
+    await evaluate(`${menuItem('Ver datos')}.click(), true`)
   }
 
   check('the document opens', await waitFor(`${title}.includes('AcmeOutfitters')`, 60000))
@@ -68,7 +68,7 @@ try {
   // Home → Enter data: the Create Table dialog with one empty cell of Column1.
   await evaluate(`${tab('Inicio')}?.click(), true`)
   check('Home → Enter data is enabled', await ribbonCommand('data', 'Escribir datos'))
-  check('the Create Table dialog opens', await waitFor(`!!${dialog('Create Table')}`, 5000))
+  check('the Create Table dialog opens', await waitFor(`!!${dialog('Crear tabla')}`, 5000))
   const initial = await evaluate(`({ name: document.querySelector('#enter-data-name')?.value, headers: [...document.querySelectorAll('th.column button.header')].map((b) => b.textContent), cells: document.querySelectorAll('input[data-row]').length })`)
   check('it starts with a free name and one empty Column1 cell', initial.name === 'Table' && initial.headers.join() === 'Column1' && initial.cells === 1, JSON.stringify(initial))
 
@@ -116,10 +116,10 @@ try {
   check('the Table view shows its 3 rows', three, `${await evaluate(rowCount)} / ${(await evaluate(gridText)).slice(0, 120)}`)
 
   // Edit data: the same dialog with the content; a new row; Load replaces it.
-  check('the Goals context menu has Edit data', await contextMenu(tableRow('Goals'), 'Edit data'))
-  check('Edit data is enabled', await evaluate(`${menuItem('Edit data')}.disabled === false`))
-  await evaluate(`${menuItem('Edit data')}.click(), true`)
-  check('the dialog opens on the table', await waitFor(`!!${dialog('Edit data: Goals')}`, 10000))
+  check('the Goals context menu has Edit data', await contextMenu(tableRow('Goals'), 'Editar datos'))
+  check('Edit data is enabled', await evaluate(`${menuItem('Editar datos')}.disabled === false`))
+  await evaluate(`${menuItem('Editar datos')}.click(), true`)
+  check('the dialog opens on the table', await waitFor(`!!${dialog('Editar datos: Goals')}`, 10000))
   const content = await evaluate(`({ name: document.querySelector('#enter-data-name')?.value, disabled: document.querySelector('#enter-data-name')?.disabled, headers: [...document.querySelectorAll('th.column button.header')].map((b) => b.textContent).join(), cells: [...document.querySelectorAll('input[data-row]')].map((i) => i.value).join('|'), types: [...document.querySelectorAll('th.column select')].map((s) => s.value).join() })`)
   check(
     'it holds the names, chosen types and cells',
@@ -162,8 +162,8 @@ try {
   const refreshed = await again.waitFor(`${message}.startsWith('Actualización:') && ${message}`, 120000)
   check('Refresh runs the queries', refreshed, (await again.evaluate(message)) || 'no message')
   await again.evaluate(`(() => { const r = ${tableRow('Goals')}; const b = r.getBoundingClientRect(); r.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: b.left + 20, clientY: b.top + 5 })); return true })()`)
-  await again.waitFor(`!!${menuItem('View data')}`, 5000)
-  await again.evaluate(`${menuItem('View data')}.click(), true`)
+  await again.waitFor(`!!${menuItem('Ver datos')}`, 5000)
+  await again.evaluate(`${menuItem('Ver datos')}.click(), true`)
   const reopened = await again.waitFor(`${rowCount} === '4 filas' && ${gridText}.includes('East')`, 30000)
   check('the reopened table has the 4 rows from its M', reopened, `${await again.evaluate(rowCount)} / ${(await again.evaluate(gridText)).slice(0, 120)}`)
 } catch (e) {

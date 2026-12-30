@@ -109,7 +109,7 @@ try {
   check('a second Autodetect finds nothing new', !!none, none ?? (await evaluate(`document.querySelector(${js(`${manage} .detected`)})?.textContent`)))
 
   // Save: relationships.tmdl has the detected relationship and the security filter.
-  await click(footerButton(manage, 'Close'))
+  await click(footerButton(manage, 'Cerrar'))
   await waitFor(`!document.querySelector(${js(manage)})`, 5000)
   await evaluate(`document.activeElement?.blur(), true`)
   await key('s', 'KeyS', 83, CTRL)

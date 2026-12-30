@@ -4,6 +4,7 @@
   import Icon from '../Icon.svelte'
   import Modal from '../Modal.svelte'
   import Markdown from './Markdown.svelte'
+  import { t, tCount } from '../../lib/i18n'
   import { failureReason, placeOf, runAi, type AskConsent } from '../../lib/ai'
   import { daxColumnRef } from '../../lib/model'
   import { cancelLatest, ops, type AiStatusOut, type GenerateMeasureOut } from '../../lib/ops'
@@ -67,7 +68,7 @@
     if (!canSend) return
     const mine = ++seq
     running = true
-    progress = 'Preparing the request…'
+    progress = t('ai.suggest.preparing')
     result = null
     error = null
     evaluation = null
@@ -79,10 +80,10 @@
       sampleRows: withSample && table && sampleRows > 0 ? sampleRows : null,
     }
     const askHere: AskConsent = async (need, preview) => {
-      progress = 'Waiting for your permission…'
+      progress = t('ai.suggest.waiting')
       const ok = await ask(need, preview)
       if (mine !== seq) return false
-      if (ok) progress = 'Sending…'
+      if (ok) progress = t('ai.suggest.sending')
       return ok
     }
     const r = await runAi('ai.generateMeasure', params, { capability: 'dax.generate', ...params }, askHere, {
@@ -110,7 +111,7 @@
     if (!evaluation) return
     if (r.ok) {
       const cell = r.value.tables[0]?.rows[0]?.[0]
-      evaluation = { running: false, value: cell == null ? '(Blank)' : String(cell), error: null }
+      evaluation = { running: false, value: cell == null ? t('ai.suggest.blank') : String(cell), error: null }
     } else evaluation = { running: false, value: null, error: r.error }
     ondatachanged()
   }
@@ -123,38 +124,38 @@
   }
 </script>
 
-<Modal title="Suggest a measure (AI)" width={720} {onclose}>
+<Modal title={t('ai.suggest.title')} width={720} {onclose}>
   <div class="info" role="note">
     <Icon name="info" size={14} />
-    <span>Suggestions are <strong>never written to the model</strong>. DashCraft checks the DAX with its own parser; copy it, or open it in the DAX query view.</span>
+    <span>{t('ai.suggest.infoBefore')}<strong>{t('ai.suggest.infoStrong')}</strong>{t('ai.suggest.infoAfter')}</span>
   </div>
 
   <label class="field">
-    <span>Describe the measure</span>
-    <textarea bind:value={prompt} rows="3" maxlength="4000" placeholder="e.g. Share of orders shipped late, as a percentage" onkeydown={keydown} disabled={running}></textarea>
+    <span>{t('ai.suggest.describe')}</span>
+    <textarea bind:value={prompt} rows="3" maxlength="4000" placeholder={t('ai.suggest.placeholder')} onkeydown={keydown} disabled={running}></textarea>
   </label>
   <div class="row">
     <label class="field inline">
-      <span>Home table</span>
+      <span>{t('ai.suggest.homeTable')}</span>
       <select bind:value={table} disabled={running}>
-        <option value="">(any)</option>
+        <option value="">{t('ai.suggest.any')}</option>
         {#each tables as t (t)}<option value={t}>{t}</option>{/each}
       </select>
     </label>
     {#if providers.length > 1}
       <label class="field inline">
-        <span>Provider</span>
+        <span>{t('ai.suggest.provider')}</span>
         <select bind:value={provider} disabled={running}>
-          <option value="">Default</option>
-          {#each providers as p (p.id)}<option value={p.id}>{p.label ?? p.id}{p.local ? ' (local)' : ''}</option>{/each}
+          <option value="">{t('ai.suggest.default')}</option>
+          {#each providers as p (p.id)}<option value={p.id}>{p.label ?? p.id}{p.local ? t('ai.suggest.localSuffix') : ''}</option>{/each}
         </select>
       </label>
     {/if}
   </div>
   {#if sampleRows > 0}
-    <label class="check" title={table ? 'Sends the first rows of the home table; needs a separate “sample” consent' : 'Choose a home table first'}>
+    <label class="check" title={table ? t('ai.suggest.sampleTitle') : t('ai.suggest.chooseTableFirst')}>
       <input type="checkbox" bind:checked={withSample} disabled={running || !table} />
-      Include {sampleRows} sample {sampleRows === 1 ? 'row' : 'rows'} of the home table (row values leave this computer for remote providers)
+      {t('ai.suggest.includeSample', { count: sampleRows, rows: tCount('ai.suggest.rowOne', 'ai.suggest.rowOther', sampleRows) })}
     </label>
   {/if}
 
@@ -162,62 +163,62 @@
     <div class="progress" role="status">
       <span class="spinner" aria-hidden="true"></span>
       <span class="progress-text">{progress}</span>
-      <button class="small-btn" onclick={() => void cancelLatest(LATEST)}>Cancel</button>
+      <button class="small-btn" onclick={() => void cancelLatest(LATEST)}>{t('ai.suggest.cancelled')}</button>
     </div>
   {:else if error}
     <div class="error" role="alert">
       <Icon name="error" size={14} />
       <span>{error.message}</span>
-      {#if needsOptions}<button class="small-btn" onclick={onoptions}><Icon name="settings" size={14} /> AI options</button>{/if}
+      {#if needsOptions}<button class="small-btn" onclick={onoptions}><Icon name="settings" size={14} /> {t('ai.suggest.aiOptions')}</button>{/if}
     </div>
   {/if}
 
   {#if result}
     {@const r = result}
-    <section class="result" aria-label="Suggestion">
-      <h3>{r.name} <span class="muted">in {r.table}{r.formatString ? ` · format ${r.formatString}` : ''}</span></h3>
+    <section class="result" aria-label={t('ai.suggest.suggestion')}>
+      <h3>{r.name} <span class="muted">{t('ai.suggest.inTable', { table: r.table, format: r.formatString ? t('ai.suggest.format', { format: r.formatString }) : '' })}</span></h3>
       <CodeView text={r.expression} language="dax" label={r.name} />
       {#if r.diagnostics.length > 0}
         <ul class="diagnostics">
           {#each r.diagnostics as d, i (i)}
             <li class={d.severity}>
               <Icon name={d.severity === 'error' ? 'error' : 'warning'} size={14} />
-              <span>{d.line != null ? `Line ${d.line}, column ${d.column ?? 1}: ` : ''}{d.message}{(d.expected ?? []).length > 0 ? ` (expected ${(d.expected ?? []).slice(0, 6).join(', ')})` : ''}</span>
+              <span>{d.line != null ? t('ai.suggest.lineColumn', { line: d.line, column: d.column ?? 1 }) : ''}{d.message}{(d.expected ?? []).length > 0 ? t('ai.suggest.expected', { expected: (d.expected ?? []).slice(0, 6).join(', ') }) : ''}</span>
             </li>
           {/each}
         </ul>
       {:else}
-        <p class="ok"><Icon name="check" size={14} /> Parses as DAX; every table, column and measure it names exists.</p>
+        <p class="ok"><Icon name="check" size={14} /> {t('ai.suggest.parses')}</p>
       {/if}
       <Markdown text={r.explanation} />
       {#if r.assumptions.length > 0}
-        <h4>Assumptions</h4>
+        <h4>{t('ai.suggest.assumptions')}</h4>
         <Markdown text={r.assumptions.map((a) => `- ${a.trim().replace(/\n/g, ' ')}`).join('\n')} />
       {/if}
       <div class="eval">
-        <button class="small-btn" onclick={() => void evaluate()} disabled={!r.parsed || evaluation?.running} title="Evaluates the suggestion on this computer over the loaded data (no filters); loads the data first if needed. Nothing is sent.">
-          <Icon name="play" size={14} /> Evaluate locally
+        <button class="small-btn" onclick={() => void evaluate()} disabled={!r.parsed || evaluation?.running} title={t('ai.suggest.evaluateTitle')}>
+          <Icon name="play" size={14} /> {t('ai.suggest.evaluateLocally')}
         </button>
-        <button class="small-btn" onclick={() => onopenquery(evaluationQuery(r))} title="Open a DEFINE MEASURE … EVALUATE query in the DAX query view">
-          <Icon name="code" size={14} /> Open in DAX query view
+        <button class="small-btn" onclick={() => onopenquery(evaluationQuery(r))} title={t('ai.suggest.openQueryTitle')}>
+          <Icon name="code" size={14} /> {t('ai.suggest.openQuery')}
         </button>
         {#if evaluation?.running}
-          <span class="muted"><span class="spinner" aria-hidden="true"></span> Evaluating…</span>
+          <span class="muted"><span class="spinner" aria-hidden="true"></span> {t('ai.suggest.evaluating')}</span>
         {:else if evaluation?.error}
           <span class="eval-error">{evaluation.error}</span>
         {:else if evaluation}
-          <span>Value (no filters): <strong>{evaluation.value}</strong></span>
+          <span>{t('ai.suggest.value')}<strong>{evaluation.value}</strong></span>
         {/if}
       </div>
       <p class="call muted">
-        AI-generated by <strong>{r.call.provider}</strong>{r.call.model ? ` (${r.call.model})` : ''} at <code>{r.call.endpointHost}</code> — {placeOf(r.call.local)}; {(r.call.durationMs / 1000).toFixed(1)} s. Not applied to the model{errors.length > 0 ? '; fix the parse errors before using it' : ''}.
+        {t('ai.suggest.generatedBy')} <strong>{r.call.provider}</strong>{r.call.model ? ` (${r.call.model})` : ''} {t('ai.suggest.callAt', { endpoint: r.call.endpointHost, place: placeOf(r.call.local), seconds: (r.call.durationMs / 1000).toFixed(1), fix: errors.length > 0 ? t('ai.suggest.fixErrors') : '' })}
       </p>
     </section>
   {/if}
 
   {#snippet footer()}
-    <button onclick={onclose}>Close</button>
-    <button class="primary" onclick={() => void suggest()} disabled={!canSend} title="Ask the AI provider (Ctrl+Enter)">{result ? 'Suggest again' : 'Suggest'}</button>
+    <button onclick={onclose}>{t('ai.suggest.close')}</button>
+    <button class="primary" onclick={() => void suggest()} disabled={!canSend} title={t('ai.suggest.askTitle')}>{result ? t('ai.suggest.again') : t('ai.suggest.suggest')}</button>
   {/snippet}
 </Modal>
 

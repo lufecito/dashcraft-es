@@ -17,7 +17,7 @@ const message = `(document.querySelector('.status-bar .message')?.textContent ??
 const tab = (label) => `[...document.querySelectorAll('[role="tab"]')].find((t) => t.textContent.trim() === ${js(label)})`
 const ribbonButton = (label) => `[...document.querySelectorAll('.ribbon .btn')].find((b) => b.querySelector('.label')?.textContent.trim() === ${js(label)})`
 const menuItem = (label) => `[...document.querySelectorAll('.menu [role="menuitem"]')].find((b) => b.querySelector('.text')?.textContent === ${js(label)})`
-const dialog = `document.querySelector('[role="dialog"][aria-label="Parameters"]')`
+const dialog = `document.querySelector('[role="dialog"][aria-label="Parámetros"]')`
 const dialogError = `(document.querySelector('[role="dialog"] .error')?.textContent ?? '')`
 const displayNames = `[...document.querySelectorAll('[role="dialog"] ol.selected input')].map((i) => i.value)`
 
@@ -66,20 +66,20 @@ try {
   await key('ArrowDown', 'ArrowDown', 40, ALT)
   check('Alt+Down moves a field down', await waitFor(`${displayNames}.join('|') === 'Units Sold|Total Sales'`, 5000), JSON.stringify(await evaluate(displayNames)))
   await input(`document.querySelector('#fp-name-0')`, 'Total Sales')
-  await dialogButton('Create')
+  await dialogButton('Crear')
   check('a repeated display name is refused', await waitFor(`${dialogError}.includes('Two fields')`, 5000), await evaluate(dialogError))
   await input(`document.querySelector('#fp-name-0')`, 'Units')
-  await dialogButton('Create')
+  await dialogButton('Crear')
   check('Create closes the dialog', await waitFor(`!${dialog}`, 30000), await evaluate(dialogError))
   check('the status bar names it', await waitFor(`${message}.includes("Nuevo parámetro de campo 'Sales Metric'")`, 10000), await evaluate(message))
   check('QAT Undo names it', (await evaluate(qatUndo)).includes('New field parameter'), await evaluate(qatUndo))
 
   // Edit fields reopens the selected parameter; Remove drops Total Sales.
-  check('New parameter → Edit fields of the selected parameter', await ribbonMenu('parameters', 'New parameter', "Editar campos de 'Sales Metric'"))
+  check('New parameter → Edit fields of the selected parameter', await ribbonMenu('parameters', 'Nuevo parámetro', "Editar campos de 'Sales Metric'"))
   check('it lists the fields in order', await waitFor(`!!${dialog} && ${displayNames}.join('|') === 'Units|Total Sales'`, 10000), JSON.stringify(await evaluate(displayNames)))
   check('the name is read-only', await evaluate(`document.querySelector('#fp-name').readOnly`))
   check('Remove drops a field', (await dialogButton('Remove Total Sales')) && (await waitFor(`${displayNames}.join('|') === 'Units'`, 5000)))
-  await dialogButton('OK')
+  await dialogButton('Aceptar')
   check('OK applies the edit', await waitFor(`!${dialog} && ${qatUndo}.includes('Edit field parameter')`, 30000), await evaluate(qatUndo))
   await undoKey('z', 'KeyZ', 90)
   check('Ctrl+Z undoes the edit', await waitFor(`${qatUndo}.includes('New field parameter')`, 10000), await evaluate(qatUndo))

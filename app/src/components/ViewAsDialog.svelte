@@ -5,7 +5,7 @@
   import * as backend from '../lib/backend'
   import type { SecurityRole, ViewAsResult, ViewAsState } from '../lib/backend'
   import type { CultureOut, PerspectiveOut } from '../lib/ops'
-  import { plural } from '../lib/format'
+  import { t, tCount } from '../lib/i18n'
 
   // Modeling → View as: Power BI Desktop's "View as roles" dialog. Check roles (a row is visible
   // if any checked role allows it) and / or "Other user" (what USERPRINCIPALNAME() returns, for
@@ -65,7 +65,7 @@
 
   /** `Table: filter` lines of a role (its tooltip and summary). */
   function filters(role: SecurityRole): string[] {
-    return role.tablePermissions.map((p) => `${p.table}: ${p.filterExpression?.trim() || '(no row filter)'}`)
+    return role.tablePermissions.map((p) => `${p.table}: ${p.filterExpression?.trim() || t('advanced.viewAs.noRowFilter')}`)
   }
 
   async function apply() {
@@ -88,12 +88,11 @@
   }
 </script>
 
-<Modal title="View as roles" width={520} {onclose}>
+<Modal title={t('advanced.viewAs.title')} width={520} {onclose}>
   <p class="muted intro">
-    See the report and the data as members of the checked roles would: each role's DAX row filters apply to every
-    visual, table and measure (a row is visible if any checked role allows it). Nothing is saved to the file.
+    {t('advanced.viewAs.intro')}
   </p>
-  <ul class="roles" aria-label="Roles">
+  <ul class="roles" aria-label={t('advanced.viewAs.roles')}>
     {#each roles as role, i (i)}
       {@const lines = filters(role)}
       <li>
@@ -101,12 +100,12 @@
           <input type="checkbox" checked={checked.includes(role.name)} onchange={(e) => toggle(role.name, (e.currentTarget as HTMLInputElement).checked)} disabled={applying} />
           <span class="name">{role.name}</span>
           {#if role.dynamic}
-            <span class="tag" title="A filter uses USERPRINCIPALNAME(), USERNAME(), USEROBJECTID() or CUSTOMDATA(): check Other user and enter a user name">
-              <Icon name="viewAs" size={12} /> per user
+            <span class="tag" title={t('advanced.viewAs.dynamicTitle')}>
+              <Icon name="viewAs" size={12} /> {t('advanced.viewAs.perUser')}
             </span>
           {/if}
           {#if role.members != null}
-            <span class="muted small">{plural(role.members, 'member')}</span>
+            <span class="muted small">{tCount('advanced.viewAs.memberOne', 'advanced.viewAs.memberOther', role.members)}</span>
           {/if}
         </label>
         {#if role.description}
@@ -121,7 +120,7 @@
   <div class="other">
     <label class="check">
       <input type="checkbox" checked={otherUser} onchange={(e) => toggleOther((e.currentTarget as HTMLInputElement).checked)} disabled={applying} />
-      <span class="name">Other user</span>
+      <span class="name">{t('advanced.viewAs.otherUser')}</span>
     </label>
     <input
       bind:this={userInput}
@@ -131,46 +130,46 @@
       oninput={() => (error = null)}
       onkeydown={keydown}
       disabled={!otherUser || applying}
-      placeholder="someone@contoso.com"
-      aria-label="Other user: user principal name"
+      placeholder="alguien@contoso.com"
+      aria-label={t('advanced.viewAs.otherUserLabel')}
       spellcheck="false"
       autocomplete="off"
     />
   </div>
-  <p class="muted small hint">Other user is what <code>USERPRINCIPALNAME()</code> and <code>USERNAME()</code> return, for roles that filter by user.</p>
+  <p class="muted small hint">{t('advanced.viewAs.otherUserHint')}</p>
   {#if perspectives.length > 0}
     <div class="other">
-      <label class="name" for="view-as-perspective">Perspective</label>
+      <label class="name" for="view-as-perspective">{t('advanced.viewAs.perspective')}</label>
       <select id="view-as-perspective" class="user" bind:value={perspective} onchange={() => (error = null)} disabled={applying} aria-describedby="view-as-perspective-hint">
-        <option value="">(None: the whole model)</option>
+        <option value="">{t('advanced.viewAs.perspectiveNone')}</option>
         {#each perspectives as p (p.name)}<option value={p.name}>{p.name}</option>{/each}
       </select>
     </div>
-    <p id="view-as-perspective-hint" class="muted small hint">The Data pane lists only the perspective's objects. It is not security: queries still see the whole model.</p>
+    <p id="view-as-perspective-hint" class="muted small hint">{t('advanced.viewAs.perspectiveHint')}</p>
   {/if}
   {#if cultures.length > 0}
     <div class="other">
-      <label class="name" for="view-as-culture">Culture</label>
+      <label class="name" for="view-as-culture">{t('advanced.viewAs.culture')}</label>
       <select id="view-as-culture" class="user" bind:value={culture} onchange={() => (error = null)} disabled={applying} aria-describedby="view-as-culture-hint">
-        <option value="">(None: the object names)</option>
+        <option value="">{t('advanced.viewAs.cultureNone')}</option>
         {#each cultures as c (c.name)}<option value={c.name}>{c.name}</option>{/each}
       </select>
     </div>
-    <p id="view-as-culture-hint" class="muted small hint">The Data pane and the visuals show the culture's translated captions. Nothing is saved and no row is hidden.</p>
+    <p id="view-as-culture-hint" class="muted small hint">{t('advanced.viewAs.cultureHint')}</p>
   {/if}
   {#if dynamicChecked.length > 0 && !otherUser}
     <p class="note small" role="note">
       <Icon name="info" size={14} />
       {dynamicChecked.map((r) => r.name).join(', ')}
-      {dynamicChecked.length === 1 ? 'filters' : 'filter'} by user: without Other user no user matches.
+      {t(dynamicChecked.length === 1 ? 'advanced.viewAs.dynamicFiltersOne' : 'advanced.viewAs.dynamicFiltersOther')}
     </p>
   {/if}
   {#if error}
     <p class="error" role="alert">{error}</p>
   {/if}
   {#snippet footer()}
-    <button class="primary" onclick={() => void apply()} disabled={applying || needsUser} title={needsUser ? 'Enter the other user' : undefined}>{applying ? 'Applying…' : 'OK'}</button>
-    <button onclick={onclose}>Cancel</button>
+    <button class="primary" onclick={() => void apply()} disabled={applying || needsUser} title={needsUser ? t('advanced.viewAs.enterOtherUser') : undefined}>{applying ? t('system.action.applying') : t('system.action.ok')}</button>
+    <button onclick={onclose}>{t('system.action.cancel')}</button>
   {/snippet}
 </Modal>
 

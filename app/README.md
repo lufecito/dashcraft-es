@@ -57,7 +57,8 @@ app/
                        English source fallback, `{name}` interpolation; plain records, no DOM
     lib/i18n/          surface message files (`opening.ts`, `shell.ts`, `ribbon.ts`, `status.ts`,
                        `report.ts`, `panes.ts`, `tables.ts`, `model.ts`, `queries.ts`, `dialogs.ts`,
-                       `editors.ts`, `functions.ts`), merged by `catalog.ts`; see "Spanish interface (i18n)" below
+                       `editors.ts`, `functions.ts`, `advanced.ts`, `system.ts`, `ai.ts`), merged by
+                       `catalog.ts`; see "Spanish interface (i18n)" below
   scripts/gen-ops.mjs  runs the ops.gen.ts generator (a pbi-ai test) with or without --write
   tests/markdown.test.ts  the Markdown renderer's escaping tests (`node --test`, part of `npm run check`)
   tests/editing.test.ts   the editing helpers' tests (same runner)
@@ -545,11 +546,24 @@ covers `TableView`, `DataGrid`, `ColumnStatsPanel`, `PeopleDialog`, `ModelView`,
 `CsvDialog`, `EnterDataDialog`, `RelationshipsDialog` and `DateTableDialog` (labels, tooltips,
 empty and error states and accessible names), plus their helpers (`lib/tableview.ts`,
 `lib/data.ts`, `lib/model.ts`, `lib/diagram.ts`, `lib/powerQuery.ts`, `lib/functions.ts`).
-Advanced editors, AI surfaces and backend diagnostics remain pending in later slices; helper- or
-backend-provided labels still come from English domain sources (data-table, relationship-option
-and dependents helpers in `lib/modeling.ts`, `lib/enterData.ts` and `lib/deletion.ts`,
-`App.svelte` context menus and dialog titles, backend validation/error messages and diagnostics;
-the default layout name `All tables` stays as model data).
+The advanced editors, options, recovery, diagnostics and AI slice covers the Options dialog pages
+(AI, Auto recovery, Data Load, Regional settings and Model), the Auto recovery and Data Load
+pages, Document recovery, Compare, Refresh, Code view, the delete confirmation and dependents list,
+the Diagnostics panel and Problems tab, the Manage roles, Perspectives, Translations, View as,
+Field parameter, Numeric range, Group, KPI and Function dialogs, calculation-group helpers, the
+AI Options, consent, Explain and Suggest-a-measure surfaces, and the remaining `App.svelte`
+context menus, confirmation dialogs, slideshow and web-link dialog (`lib/modeling.ts`,
+`lib/enterData.ts`, `lib/deletion.ts`, `lib/groups.ts`, `lib/calcGroups.ts`, `lib/roles.ts`,
+`lib/ols.ts`, `lib/perspectives.ts`, `lib/whatIf.ts`, `lib/fieldParameters.ts`,
+`lib/synonyms.ts`, `lib/modelSettings.ts`, `lib/autoDate.ts`, `lib/kpi.ts`, `lib/editing.ts`,
+`lib/problems.ts`, `lib/ai.ts`, `lib/backend.ts`; catalogs `advanced.ts`, `system.ts`, `ai.ts`).
+Remaining English UI text is backend- or helper-provided where no code mapping exists: translation
+helper labels in `lib/translations.ts`, backend object-detail property labels, diagnostics and
+validation messages, command undo labels, and the shared modal close label
+(`components/Modal.svelte`); persisted names and identifiers (model object default names such as
+`Column`, `Measure`, `Table`, `Parameter`, `Untitled`, `Calculation item`, `Other`,
+`Category (groups)`, `Category (bins)`, KPI graphic names and the layout name `All tables`) stay
+as model data.
 
 ## Architecture: an adapter over the command registry
 

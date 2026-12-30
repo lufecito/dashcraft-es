@@ -10,7 +10,7 @@ const items = (...names: string[]) => names.map((name) => ({ name }))
 
 test('calculation group needs an editable model', () => {
   assert.equal(calcGroupBlocker(true), null)
-  assert.match(calcGroupBlocker(false) ?? '', /local model/)
+  assert.match(calcGroupBlocker(false) ?? '', /modelo local/)
 })
 
 test('a new item takes the first free Desktop name', () => {
@@ -46,10 +46,10 @@ test('the formula bar changes only what differs', () => {
   assert.deepEqual(itemFormulaPatch(item, 'YTD', item.expression), {})
   const renamed = itemFormulaPatch(item, 'Year to date', item.expression)
   assert.deepEqual(renamed, { name: 'Year to date' })
-  assert.equal(itemFormulaLabel('YTD', renamed), "Rename calculation item 'YTD'")
+  assert.equal(itemFormulaLabel('YTD', renamed), "Cambiar el nombre del elemento de cálculo 'YTD'")
   const both = itemFormulaPatch(item, 'Year to date', 'SELECTEDMEASURE()')
   assert.deepEqual(both, { name: 'Year to date', expression: 'SELECTEDMEASURE()' })
-  assert.equal(itemFormulaLabel('YTD', both), "Edit calculation item 'YTD'")
+  assert.equal(itemFormulaLabel('YTD', both), "Editar el elemento de cálculo 'YTD'")
 })
 
 test('precedence is a whole number from 0', () => {

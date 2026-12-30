@@ -359,13 +359,13 @@ async function journey() {
   await step('S35', 'A1 Enter opens Compare and says its name', 'Enter', async () => {
     await press('Enter')
     await settle(3000)
-  }, /Compare .*files on disk/i)
+  }, /Comparar .*archivos en disco/i)
   // The result can arrive during the Enter step, so retain that speech while waiting for it.
   await step('S36', 'A1 the comparison result is announced', 'wait', () => settle(2000), /\b(?:1|one) different\b/i, { clearLog: false })
   await step('S37', 'A2 Tab reaches the changed measure as TMDL', 'Tab ×n', async () => `${await tabUntil(/TMDL of Customers/, 15)} Tab presses`, /TMDL of Customers/)
   if (win) await step('S37a', 'A3 the Compare dialog is exposed to Narrator', 'UI Automation', () => uia({
-    'Compare AcmeOutfitters.pbip with the files on disk': 'Window',
-    'Reload from disk': 'Button',
+    'Comparar AcmeOutfitters.pbip con los archivos en disco': 'Window',
+    'Recargar desde el disco': 'Button',
   }), null)
   // NVDA may switch to browse mode with a sound instead of words, so the focus report shows
   // whether the first Escape closed the dialog.
@@ -408,11 +408,11 @@ async function journey() {
   await step('S41', 'A1 the next start shows Document recovery with the focus in it', 'focus report', async () => {
     await settle(2000)
     await focus()
-  }, /Document recovery|Restore Acme ?Outfitters/i)
-  await step('S42', 'A2 Tab reaches Restore, named with the file', 'Tab ×n', async () => `${await tabUntil(/Restore Acme ?Outfitters/i, 8)} Tab presses`, /Restore Acme ?Outfitters/i)
+  }, /Recuperación de documentos|Restaurar Acme ?Outfitters/i)
+  await step('S42', 'A2 Tab reaches Restore, named with the file', 'Tab ×n', async () => `${await tabUntil(/Restaurar Acme ?Outfitters/i, 8)} Tab presses`, /Restaurar Acme ?Outfitters/i)
   if (win) await step('S42a', 'A3 Document recovery is exposed to Narrator', 'UI Automation', () => uia({
-    'Document recovery': 'Window',
-    'Restore AcmeOutfitters.pbip': 'Button',
+    'Recuperación de documentos': 'Window',
+    'Restaurar AcmeOutfitters.pbip': 'Button',
   }), null)
   await step('S43', 'A1 Restore announces the restored edit', 'Enter', async () => {
     await press('Enter')

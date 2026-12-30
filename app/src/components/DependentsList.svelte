@@ -1,5 +1,6 @@
 <script lang="ts">
   import { groupDependents, propertyLabel } from '../lib/deletion'
+  import { t } from '../lib/i18n'
   import type { DependentOut } from '../lib/ops'
 
   // What refers to an object about to be deleted, grouped by kind (measures, calculated columns,
@@ -22,7 +23,7 @@
       </ul>
       {#if group.items.length > limit}
         <button class="more" onclick={() => (expanded = { ...expanded, [group.kind]: !expanded[group.kind] })}>
-          {expanded[group.kind] ? 'Show fewer' : `Show all ${group.items.length}`}
+          {expanded[group.kind] ? t('system.dependents.showFewer') : t('system.dependents.showAll', { count: group.items.length })}
         </button>
       {/if}
     </section>

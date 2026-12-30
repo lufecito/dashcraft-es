@@ -36,8 +36,8 @@ test('a change is one setObjectPermission call on the table or one column', () =
     table: 'Customers',
     columnPermissions: [{ column: 'Email', metadataPermission: 'default' }],
   })
-  assert.equal(objectPermissionMessage('Auditor', 'Customers', 'Email', 'none'), "Role 'Auditor' no longer sees 'Customers'[Email]")
-  assert.equal(objectPermissionMessage('Auditor', 'Web Sessions', null, 'read'), "Role 'Auditor' sees 'Web Sessions'")
+  assert.equal(objectPermissionMessage('Auditor', 'Customers', 'Email', 'none'), "El rol 'Auditor' ya no ve 'Customers'[Email]")
+  assert.equal(objectPermissionMessage('Auditor', 'Web Sessions', null, 'read'), "El rol 'Auditor' ve 'Web Sessions'")
 })
 
 const column = (id: number, name: string) => ({ id, name }) as ModelTreeDto['tables'][number]['columns'][number]

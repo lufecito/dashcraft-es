@@ -113,8 +113,8 @@ try {
   await openMenu('Store Label')
   await evaluate(`${action('delete')}.click(), true`)
   const question = await waitFor(`document.querySelector('[role="dialog"] .body')?.textContent || null`, 10000)
-  check('deleting a calculated column asks first', question?.includes("Delete the column 'Store Label' from 'Stores'?"), question)
-  await evaluate(`${dialogButton('Cancel')}.click(), true`)
+  check('deleting a calculated column asks first', question?.includes("¿Eliminar columna 'Store Label' de 'Stores'?"), question)
+  await evaluate(`${dialogButton('Cancelar')}.click(), true`)
   check('Cancel keeps it', await waitFor(`!document.querySelector('[role="dialog"]') && !!${header('Store Label')}`, 5000))
 
   // Column tools: sort by column.

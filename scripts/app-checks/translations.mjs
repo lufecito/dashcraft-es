@@ -14,7 +14,7 @@ import { CTRL, js, launch, reporter, sleep, title } from './cdp.mjs'
 
 const { check, finish } = reporter()
 const dialog = (name) => `document.querySelector(${js(`[role="dialog"][aria-label="${name}"]`)})`
-const TRANSLATIONS = dialog('Translations')
+const TRANSLATIONS = dialog('Traducciones')
 const cultures = `[...(${TRANSLATIONS}?.querySelectorAll('input[name="culture"]') ?? [])].map((r) => r.value)`
 const qatUndo = `(document.querySelector('.qat button[aria-label="Deshacer"]')?.title ?? '')`
 const status = `(${TRANSLATIONS}?.querySelector('.status')?.textContent ?? '')`
@@ -25,12 +25,12 @@ const ribbonButton = (label) => `[...document.querySelectorAll('.ribbon .btn')].
 const menuItem = (label) => `[...document.querySelectorAll('.menu [role="menuitem"]')].find((b) => b.querySelector('.text')?.textContent === ${js(label)})`
 const button = (label) => `[...${TRANSLATIONS}.querySelectorAll('button')].find((b) => b.textContent.trim() === ${js(label)})`
 const cell = (label) => `${TRANSLATIONS}?.querySelector(${js(`input[aria-label="${label}"]`)})`
-const CAPTION = "Caption of measure 'Orders'[Total Sales] in pt-PT"
-const GERMAN = "Caption of measure 'Orders'[Total Sales] in de-DE"
+const CAPTION = "Título de medida 'Orders'[Total Sales] en pt-PT"
+const GERMAN = "Título de medida 'Orders'[Total Sales] en de-DE"
 const dataTable = (table) => `[...document.querySelectorAll('[role="tree"] > li')].find((li) => li.querySelector('.table-row .name')?.textContent === ${js(table)})`
 const fields = (table) => `[...(${dataTable(table)}?.querySelectorAll('ul .name') ?? [])].map((n) => n.textContent)`
 const canvasText = `[...document.querySelectorAll('.svg-layer svg text')].map((t) => t.textContent).join('|')`
-const stopViewing = `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Stop viewing')`
+const stopViewing = `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Dejar de ver como')`
 
 let session
 try {
@@ -60,7 +60,7 @@ try {
   }
   const selectCulture = (name) => click(`${TRANSLATIONS}?.querySelector(${js(`input[name="culture"][value="${name}"]`)})`)
   const closeTranslations = async () => {
-    await click(button('Close'))
+    await click(button('Cerrar'))
     return waitFor(`!${TRANSLATIONS}`, 5000)
   }
   const expandOrders = async () => {
@@ -86,7 +86,7 @@ try {
   check('QAT Undo names it', await waitFor(`${qatUndo}.includes("New culture 'pt-PT'")`, 5000), await evaluate(qatUndo))
   check('the title is marked', await waitFor(`${title}.includes('*')`, 5000))
   await fill(newField, 'PT-pt', false)
-  check('a duplicate culture is refused in place', await waitFor(`(document.querySelector('#culture-new-error')?.textContent ?? '').includes('already')`, 5000))
+  check('a duplicate culture is refused in place', await waitFor(`(document.querySelector('#culture-new-error')?.textContent ?? '').includes('ya tiene')`, 5000))
   await evaluate(`(() => { const f = ${newField}; f.focus(); f.select(); return true })()`)
   await key('Backspace', 'Backspace', 8)
 
@@ -94,21 +94,21 @@ try {
   check('the grid lists the measure', await waitFor(`!!${cell(CAPTION)}`, 10000))
   check('the grid has a row header per object', await evaluate(`${TRANSLATIONS}.querySelectorAll('table.grid th[scope="row"]').length > 10`))
   await fill(cell(CAPTION), 'Vendas totais')
-  check('Enter translates the caption', await waitFor(`${status}.includes('into pt-PT')`, 10000), `${await evaluate(status)} ${await evaluate(alert)}`)
+  check('Enter translates the caption', await waitFor(`${status}.includes('a pt-PT')`, 10000), `${await evaluate(status)} ${await evaluate(alert)}`)
   check('QAT Undo names the edit', await waitFor(`${qatUndo}.includes("Edit translation of")`, 5000), await evaluate(qatUndo))
   check('the culture counts the translation', await waitFor(`${cell(CAPTION)}.value === 'Vendas totais'`, 5000))
   check('the dialog closes', await closeTranslations())
 
   // View as the culture: captions in the Data pane and the visuals.
   await evaluate(`${tab('Modelado')}?.click(), true`)
-  check('Modeling → View as opens', (await ribbonCommand('security', 'Ver como')) && (await waitFor(`!!${dialog('View as roles')}`, 5000)))
+  check('Modeling → View as opens', (await ribbonCommand('security', 'Ver como')) && (await waitFor(`!!${dialog('Ver como roles')}`, 5000)))
   check(
     'View as offers the culture',
     await evaluate(`(() => { const s = document.querySelector('#view-as-culture'); if (!s) return false; s.value = 'pt-PT'; s.dispatchEvent(new Event('change', { bubbles: true })); return s.value === 'pt-PT' })()`),
   )
-  await click(`[...${dialog('View as roles')}.querySelectorAll('button')].find((b) => b.textContent.trim() === 'OK')`)
-  check('View as the culture applies', await waitFor(`!${dialog('View as roles')} && !!${stopViewing}`, 15000))
-  check('the bar names the culture', await evaluate(`document.querySelector('.bar.view-as')?.textContent.includes("culture 'pt-PT'")`))
+  await click(`[...${dialog('Ver como roles')}.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Aceptar')`)
+  check('View as the culture applies', await waitFor(`!${dialog('Ver como roles')} && !!${stopViewing}`, 15000))
+  check('the bar names the culture', await evaluate(`document.querySelector('.bar.view-as')?.textContent.includes('Cultura: pt-PT')`))
   await expandOrders()
   check('the Data pane shows the caption', await waitFor(`${fields('Orders')}.includes('Vendas totais') && !${fields('Orders')}.includes('Total Sales')`, 10000), JSON.stringify(await evaluate(fields('Orders'))))
   check(
@@ -134,9 +134,9 @@ try {
   check('Translations opens again', await openTranslations())
   await selectCulture('pt-PT')
   check('pt-PT is selected', await waitFor(`${cultures}.join('|') === 'de-DE|pt-PT' && !!${cell(CAPTION)}`, 5000))
-  await click(button('Delete'))
-  check('Delete asks first', await waitFor(`!!${button('Delete culture')}`, 5000))
-  await click(button('Delete culture'))
+  await click(button('Eliminar'))
+  check('Delete asks first', await waitFor(`!!${button('Eliminar referencia cultural')}`, 5000))
+  await click(button('Eliminar referencia cultural'))
   check('Delete removes the culture', await waitFor(`${cultures}.join('|') === 'de-DE'`, 10000), JSON.stringify(await evaluate(cultures)))
   check('QAT Undo names the delete', await waitFor(`${qatUndo}.includes('Undo Delete culture')`, 5000), await evaluate(qatUndo))
   await closeTranslations()

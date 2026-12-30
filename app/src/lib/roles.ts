@@ -3,13 +3,14 @@
 // unit-tested with `node --test`.
 
 import type { FilterRuleParam, RuleOperator, SecurityRoleOut } from './ops.gen.ts'
+import { t } from './i18n.ts'
 
 /** Desktop's name of a new role (`Untitled 2`, … when taken); `security.role.create` picks the same. */
 export const NEW_ROLE_NAME = 'Untitled'
 
 /** Why Modeling → Manage roles cannot edit roles, or `null` when it can. */
 export function rolesBlocker(editable: boolean): string | null {
-  return editable ? null : 'Manage roles needs a document with a local model'
+  return editable ? null : t('advanced.roles.blocker')
 }
 
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase()
@@ -27,8 +28,8 @@ export function nextRoleName(roles: readonly Pick<SecurityRoleOut, 'name'>[]): s
 /** Why `name` (trimmed, as `security.role.update` does) cannot be the name of role `current` (`null` for a new one), or `null` when it can. */
 export function roleNameError(name: string, roles: readonly Pick<SecurityRoleOut, 'name'>[], current: string | null): string | null {
   const trimmed = name.trim()
-  if (trimmed === '') return 'Enter a role name'
-  if (roles.some((r) => same(r.name, trimmed) && (current === null || !same(r.name, current)))) return `A role named '${trimmed}' already exists`
+  if (trimmed === '') return t('advanced.roles.nameRequired')
+  if (roles.some((r) => same(r.name, trimmed) && (current === null || !same(r.name, current)))) return t('advanced.roles.nameExists', { name: trimmed })
   return null
 }
 
@@ -58,17 +59,17 @@ export type Arity = 0 | 1 | 'many'
 
 /** The rule builder's conditions, in menu order, with Desktop-like labels. */
 export const OPERATORS: readonly { value: RuleOperator; label: string; arity: Arity }[] = [
-  { value: 'equals', label: 'Equals', arity: 1 },
-  { value: 'notEquals', label: 'Does not equal', arity: 1 },
-  { value: 'greaterThan', label: 'Is greater than', arity: 1 },
-  { value: 'greaterThanOrEqual', label: 'Is greater than or equal to', arity: 1 },
-  { value: 'lessThan', label: 'Is less than', arity: 1 },
-  { value: 'lessThanOrEqual', label: 'Is less than or equal to', arity: 1 },
-  { value: 'in', label: 'Is one of', arity: 'many' },
-  { value: 'notIn', label: 'Is not one of', arity: 'many' },
-  { value: 'contains', label: 'Contains', arity: 1 },
-  { value: 'isBlank', label: 'Is blank', arity: 0 },
-  { value: 'isNotBlank', label: 'Is not blank', arity: 0 },
+  { value: 'equals', label: t('advanced.roles.operators.equals'), arity: 1 },
+  { value: 'notEquals', label: t('advanced.roles.operators.notEquals'), arity: 1 },
+  { value: 'greaterThan', label: t('advanced.roles.operators.greaterThan'), arity: 1 },
+  { value: 'greaterThanOrEqual', label: t('advanced.roles.operators.greaterThanOrEqual'), arity: 1 },
+  { value: 'lessThan', label: t('advanced.roles.operators.lessThan'), arity: 1 },
+  { value: 'lessThanOrEqual', label: t('advanced.roles.operators.lessThanOrEqual'), arity: 1 },
+  { value: 'in', label: t('advanced.roles.operators.in'), arity: 'many' },
+  { value: 'notIn', label: t('advanced.roles.operators.notIn'), arity: 'many' },
+  { value: 'contains', label: t('advanced.roles.operators.contains'), arity: 1 },
+  { value: 'isBlank', label: t('advanced.roles.operators.isBlank'), arity: 0 },
+  { value: 'isNotBlank', label: t('advanced.roles.operators.isNotBlank'), arity: 0 },
 ]
 
 export function arity(operator: RuleOperator): Arity {
@@ -87,9 +88,9 @@ const DATE_TEXT = /^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?)?$/
 /** What a value of `dataType` must look like, for messages. */
 function expected(dataType: string): string {
   const type = dataType.toLowerCase()
-  if (type === 'boolean') return 'TRUE or FALSE'
-  if (DATE_TYPES.has(type)) return 'a date (YYYY-MM-DD)'
-  return 'a number'
+  if (type === 'boolean') return t('advanced.roles.expected.boolean')
+  if (DATE_TYPES.has(type)) return t('advanced.roles.expected.date')
+  return t('advanced.roles.expected.number')
 }
 
 /**
@@ -115,8 +116,8 @@ function typedValue(text: string, dataType: string | undefined): string | number
 /** The placeholder of a rule's value field. */
 export function valuePlaceholder(operator: RuleOperator, dataType: string | undefined): string {
   const date = operator !== 'contains' && DATE_TYPES.has((dataType ?? '').toLowerCase())
-  if (arity(operator) === 'many') return date ? 'Dates (YYYY-MM-DD), separated by commas' : 'Values, separated by commas'
-  return date ? 'YYYY-MM-DD' : 'Value'
+  if (arity(operator) === 'many') return date ? t('advanced.roles.placeholder.dateList') : t('advanced.roles.placeholder.valueList')
+  return date ? 'YYYY-MM-DD' : t('advanced.roles.placeholder.value')
 }
 
 /**
@@ -125,20 +126,20 @@ export function valuePlaceholder(operator: RuleOperator, dataType: string | unde
  * (`Is one of`) are separated by commas.
  */
 export function ruleParams(drafts: readonly RuleDraft[], columns: readonly { name: string; dataType: string }[]): { rules: FilterRuleParam[] } | { error: string } {
-  if (drafts.length === 0) return { error: 'Add a rule' }
+  if (drafts.length === 0) return { error: t('advanced.roles.rule.add') }
   const rules: FilterRuleParam[] = []
   for (const [i, d] of drafts.entries()) {
-    const n = drafts.length > 1 ? ` (rule ${i + 1})` : ''
+    const n = drafts.length > 1 ? t('advanced.roles.rule.ruleSuffix', { number: i + 1 }) : ''
     const column = columns.find((c) => c.name === d.column)
-    if (!column) return { error: `Choose a column${n}` }
+    if (!column) return { error: t('advanced.roles.rule.chooseColumn', { rule: n }) }
     const a = arity(d.operator)
     const texts = a === 0 ? [] : a === 1 ? [d.value] : d.value.split(',').filter((v) => v.trim() !== '')
-    if (a !== 0 && texts.length === 0) return { error: `Enter a value${n}` }
+    if (a !== 0 && texts.length === 0) return { error: t('advanced.roles.rule.enterValue', { rule: n }) }
     const values: (string | number | boolean)[] = []
     for (const text of texts) {
       // `contains` compares text, whatever the column's type.
       const v = d.operator === 'contains' ? text : typedValue(a === 'many' ? text.trim() : text, column.dataType)
-      if (v === null) return { error: `'${text.trim()}' is not ${expected(column.dataType)}${n}` }
+      if (v === null) return { error: t('advanced.roles.rule.notExpected', { value: text.trim(), expected: expected(column.dataType), rule: n }) }
       values.push(v)
     }
     rules.push({ column: d.column, operator: d.operator, values })

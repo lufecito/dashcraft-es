@@ -32,7 +32,7 @@ try {
   check('Total Sales is selected', await selectTotalSales(session))
   check('the Properties pane shows the editable fields', await openProperties(session))
   check('it has an empty Synonyms field', await waitFor(`${value} === ''`, 10000), String(await evaluate(value)))
-  check('labelled Synonyms (en-US)', (await evaluate(label)) === 'Synonyms (en-US)', await evaluate(label))
+  check('labelled Synonyms (en-US)', (await evaluate(label)) === 'Sinónimos (en-US)', await evaluate(label))
   check('next to the de-DE field', await evaluate(`!!document.querySelector('#prop-synonyms-de-de')`))
   check('with a hint', await evaluate(`${FIELD}.placeholder.includes('separated by commas')`))
 

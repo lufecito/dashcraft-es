@@ -6,6 +6,7 @@
 // `node --test`.
 
 import type { KpiDirection, KpiOut, KpiSetParams } from './ops.gen.ts'
+import { t } from './i18n.ts'
 
 export type KpiTargetKind = 'measure' | 'value' | 'expression'
 export type KpiStatusKind = 'thresholds' | 'expression'
@@ -89,24 +90,24 @@ export function kpiParams(draft: KpiDraft, kpi: KpiOut | null | undefined): { ok
   if (draft.targetKind === 'measure' && draft.targetMeasure) params.target = { measure: draft.targetMeasure }
   else if (draft.targetKind === 'value' && draft.targetValue.trim() !== '') {
     const value = number(draft.targetValue)
-    if (value === null) return { ok: false, error: 'The target value must be a number' }
+    if (value === null) return { ok: false, error: t('advanced.kpi.error.targetNumber') }
     params.target = { value }
   } else if (draft.targetKind === 'expression' && draft.targetExpression.trim() !== '') params.target = { expression: draft.targetExpression.trim() }
   if (draft.statusKind === 'thresholds') {
     const low = number(draft.low)
     const high = number(draft.high)
-    if (low === null || high === null) return { ok: false, error: 'Both thresholds must be numbers' }
-    if (low > high) return { ok: false, error: 'The low threshold must not be above the high one' }
+    if (low === null || high === null) return { ok: false, error: t('advanced.kpi.error.thresholdsNumbers') }
+    if (low > high) return { ok: false, error: t('advanced.kpi.error.lowAboveHigh') }
     const percent = params.target ? 100 : 1
     params.status = { thresholds: [low / percent, high / percent], direction: draft.direction, graphic: draft.statusGraphic || DEFAULT_STATUS_GRAPHIC }
   } else if (draft.statusExpression.trim() !== '') {
     params.status = { expression: draft.statusExpression.trim(), graphic: draft.statusGraphic || DEFAULT_STATUS_GRAPHIC }
   }
   if (draft.trend) {
-    if (draft.trendExpression.trim() === '') return { ok: false, error: 'Type the trend expression (DAX returning -1, 0 or 1), or turn the trend off' }
+    if (draft.trendExpression.trim() === '') return { ok: false, error: t('advanced.kpi.error.trendExpression') }
     params.trend = { expression: draft.trendExpression.trim(), graphic: draft.trendGraphic || DEFAULT_TREND_GRAPHIC }
   }
-  if (!params.target && !params.status && !params.trend) return { ok: false, error: 'Choose a target, a status or a trend' }
+  if (!params.target && !params.status && !params.trend) return { ok: false, error: t('advanced.kpi.error.choose') }
   if (draft.description.trim() !== '') params.description = draft.description.trim()
   if (params.target && kpi?.targetFormatString) params.targetFormatString = kpi.targetFormatString
   if (params.target && kpi?.targetDescription) params.targetDescription = kpi.targetDescription

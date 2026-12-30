@@ -4,31 +4,39 @@
 
 import type { ColumnDto } from './bindings.ts'
 import type { AutoDateTimeSetOut } from './ops.gen.ts'
+import { t, tCount } from './i18n.ts'
 
 /** Why the option cannot be changed now, or `null` when it can. */
 export function autoDateBlocker(hasDocument: boolean, editable: boolean): string | null {
-  if (!hasDocument) return 'Open a file to set its auto date/time option.'
-  if (!editable) return 'This document cannot be edited: it has no local model.'
+  if (!hasDocument) return t('system.autoDate.noDocument')
+  if (!editable) return t('app.error.readOnly')
   return null
 }
 
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
-
 /** The status line after turning the option on or off. */
 export function autoDateMessage(out: Pick<AutoDateTimeSetOut, 'changed' | 'enabled' | 'columns' | 'removedTables'>): string {
-  const state = out.enabled ? 'on' : 'off'
-  if (!out.changed) return `Auto date/time is already ${state}.`
+  if (!out.changed) return t(out.enabled ? 'system.autoDate.alreadyOn' : 'system.autoDate.alreadyOff')
   if (out.enabled) {
     const columns = out.columns ?? []
-    return columns.length === 0 ? 'Auto date/time on: no date column needs a date hierarchy.' : `Auto date/time on: a date hierarchy for ${plural(columns.length, 'date column')}.`
+    return columns.length === 0
+      ? t('system.autoDate.onNone')
+      : t('system.autoDate.onSome', {
+          columns: tCount('system.autoDate.dateColumnOne', 'system.autoDate.dateColumnOther', columns.length),
+        })
   }
   const removed = (out.removedTables ?? []).filter((t) => t.startsWith('LocalDateTable_')).length
-  return `Auto date/time off: ${plural(removed, 'date hierarchy', 'date hierarchies')} removed.`
+  return t('system.autoDate.off', {
+    hierarchies: tCount('system.autoDate.dateHierarchyOne', 'system.autoDate.dateHierarchyOther', removed),
+  })
 }
 
 /** The tooltip of a date column's auto date/time hierarchy in the Data pane. */
 export function variationTooltip(column: Pick<ColumnDto, 'name' | 'variation'>): string | null {
   const v = column.variation
   if (!v) return null
-  return `${v.hierarchy.name} of ${column.name} (auto date/time): ${v.hierarchy.levels.map((l) => l.name).join(' › ')}`
+  return t('system.autoDate.variationTooltip', {
+    hierarchy: v.hierarchy.name,
+    column: column.name,
+    levels: v.hierarchy.levels.map((l) => l.name).join(' › '),
+  })
 }

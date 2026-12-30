@@ -26,7 +26,7 @@ const columnMenuItem = (label) => `[...document.querySelectorAll('.column-menu [
 const ribbonButton = (label) => `[...document.querySelectorAll('.ribbon .btn')].find((b) => b.querySelector('.label')?.textContent.trim() === ${js(label)})`
 const tab = (label) => `[...document.querySelectorAll('[role="tab"]')].find((t) => t.textContent.trim() === ${js(label)})`
 const message = `(document.querySelector('.status-bar .message')?.textContent ?? '')`
-const dialog = `document.querySelector('[role="dialog"][aria-label="Groups"]')`
+const dialog = `document.querySelector('[role="dialog"][aria-label="Grupos"]')`
 const anyDialog = `document.querySelector('[role="dialog"]')`
 const dialogError = `(document.querySelector('[role="dialog"] .error')?.textContent ?? '')`
 const options = (id) => `[...document.querySelectorAll(${js(`#${id} option`)})].map((o) => o.textContent.trim())`
@@ -67,7 +67,7 @@ try {
     await evaluate(`(() => { const i = document.querySelector(${js(selector)}); i.focus(); i.select(); return true })()`)
     await type(value)
   }
-  const ok = () => dialogButton('OK')
+  const ok = () => dialogButton('Aceptar')
   /** Sorts the Table view by `column` in `direction` (`ascending`/`descending`) with header clicks. */
   const sortBy = async (column, direction) => {
     for (let i = 0; i < 3; i++) {
@@ -78,8 +78,8 @@ try {
     return (await evaluate(`${header(column)}?.getAttribute('aria-sort')`)) === direction
   }
   const viewData = async (table) => {
-    await contextMenu(tableRow(table), 'View data')
-    await clickMenu('View data')
+    await contextMenu(tableRow(table), 'Ver datos')
+    await clickMenu('Ver datos')
   }
   const ribbonMenu = async (group, button, item) => {
     if (!(await waitFor(`!!document.querySelector('.ribbon [data-group=${js(group)}]')`, 5000))) return false
@@ -96,8 +96,8 @@ try {
   await waitFor(`!!${fieldRow('Products', 'Category')}`)
 
   // Data pane → Category → New group: a list group of Camping and Hiking, the rest in Other.
-  check('a column menu has New group', await contextMenu(fieldRow('Products', 'Category'), 'New group'))
-  check('New group is enabled', await clickMenu('New group'))
+  check('a column menu has New group', await contextMenu(fieldRow('Products', 'Category'), 'Nuevo grupo'))
+  check('New group is enabled', await clickMenu('Nuevo grupo'))
   check('the Groups dialog opens', await waitFor(`!!${dialog}`, 10000))
   const initial = await evaluate(`({ name: document.querySelector('#group-name')?.value, type: document.querySelector('#group-type')?.value, ungrouped: ${options('group-ungrouped')}, binDisabled: document.querySelector('#group-type option[value="bins"]')?.disabled })`)
   check(
@@ -127,8 +127,8 @@ try {
 
   // Table view column menu → Edit groups: Climbing becomes its own group, renamed "Vertical".
   await evaluate(`(() => { const h = ${header('Category (groups)')}; const b = h.getBoundingClientRect(); h.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: b.left + 10, clientY: b.bottom })); return true })()`)
-  check('the column menu has Edit groups', await waitFor(`!!${columnMenuItem('Edit groups')}`, 5000), await evaluate(`[...document.querySelectorAll('.column-menu [role="menuitem"]')].map((b) => b.textContent.trim()).join(' | ')`))
-  await evaluate(`${columnMenuItem('Edit groups')}.click(), true`)
+  check('the column menu has Edit groups', await waitFor(`!!${columnMenuItem('Editar grupos')}`, 5000), await evaluate(`[...document.querySelectorAll('.column-menu [role="menuitem"]')].map((b) => b.textContent.trim()).join(' | ')`))
+  await evaluate(`${columnMenuItem('Editar grupos')}.click(), true`)
   check('the dialog reopens on the group', await waitFor(`!!${dialog} && document.querySelector('#group-name')?.value === 'Category (groups)'`, 10000))
   const reopened = await evaluate(`({ members: ${options('group-members')}.join(), ungrouped: ${options('group-ungrouped')}.join(), other: document.querySelector('input[aria-label="Other group name"]')?.value })`)
   check('with its groups, ungrouped values and Other', reopened.members === 'Camping & Hiking,Camping,Hiking' && reopened.ungrouped === 'Apparel,Climbing,Paddling' && reopened.other === 'Other', JSON.stringify(reopened))
@@ -172,8 +172,8 @@ try {
 
   // Data pane → Launch Date → New group: 10 bins by count of a date column.
   await expand('Products')
-  check('a date column menu has New group', await contextMenu(fieldRow('Products', 'Launch Date'), 'New group'))
-  await clickMenu('New group')
+  check('a date column menu has New group', await contextMenu(fieldRow('Products', 'Launch Date'), 'Nuevo grupo'))
+  await clickMenu('Nuevo grupo')
   check('the dialog opens on Launch Date with bins', await waitFor(`!!${dialog} && document.querySelector('#group-name')?.value === 'Launch Date (bins)' && document.querySelector('#group-type')?.value === 'bins'`, 10000))
   const unit = await evaluate(`document.querySelector('select[aria-label="Bin size unit"]')?.value ?? ''`)
   check('a date column has a bin size unit', ['year', 'month', 'day', 'hour', 'minute', 'second'].includes(unit), unit)
@@ -205,11 +205,11 @@ try {
   await again.evaluate(`(() => { const t = ${tableRow('Products')}.querySelector('.twisty'); if (!t.classList.contains('open')) t.click(); return true })()`)
   await again.waitFor(`!!${fieldRow('Products', 'Category (groups)')}`, 10000)
   await again.evaluate(`(() => { const r = ${fieldRow('Products', 'Category (groups)')}; const b = r.getBoundingClientRect(); r.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: b.left + 20, clientY: b.top + 5 })); return true })()`)
-  check('the reopened group column offers Edit groups', await again.waitFor(`!!${menuItem('Edit groups')}`, 5000))
-  await again.evaluate(`${menuItem('Edit groups')}.click(), true`)
+  check('the reopened group column offers Edit groups', await again.waitFor(`!!${menuItem('Editar grupos')}`, 5000))
+  await again.evaluate(`${menuItem('Editar grupos')}.click(), true`)
   const back = await again.waitFor(`!!${dialog} && ${options('group-members')}.join() === 'Camping & Hiking,Camping,Hiking,Vertical,Climbing' && ${options('group-members')}.join()`, 10000)
   check('… with its groups read back', back, await again.evaluate(`${options('group-members')}.join()`))
-  await again.evaluate(`[...document.querySelectorAll('[role="dialog"] button')].find((x) => x.textContent.trim() === 'Cancel').click(), true`)
+  await again.evaluate(`[...document.querySelectorAll('[role="dialog"] button')].find((x) => x.textContent.trim() === 'Cancelar').click(), true`)
   check('Cancel closes the dialog unchanged', await again.waitFor(`!${anyDialog} && !${title}.includes('*')`, 5000))
 } catch (e) {
   check('no error', false, e.message)

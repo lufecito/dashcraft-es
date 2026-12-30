@@ -22,7 +22,7 @@ const SAVED = 'Total Sales = SUM(Orders[Line Amount])'
 const EXTERNAL = 'Total Sales = SUM(Orders[Line Amount]) * 1'
 const MINE = 'Total Sales = SUM(Orders[Line Amount]) + 0'
 const bar = `document.querySelector('.bar.external')`
-const compare = `document.querySelector('[role="dialog"][aria-label^="Compare "]')`
+const compare = `document.querySelector('[role="dialog"][aria-label^="Comparar "]')`
 const click = (selector, text) =>
   `(() => { const b = [...document.querySelectorAll(${js(selector)})].find((b) => b.textContent.trim() === ${js(text)}); if (!b || b.disabled) return false; b.click(); return true })()`
 /** Clicks the File menu action whose heading is `heading`. */
@@ -85,7 +85,7 @@ try {
   check('A2 focus moves into Compare', await evaluate(`${compare}.contains(document.activeElement)`))
   await waitFor(`${compare}?.querySelector('.objects')`, 15000)
   const announcement = await waitFor(`${compare}?.querySelector('[role="status"]')?.textContent`, 5000)
-  check('A1 Compare announces the result in a mounted live region', announcement === '1 different' && await evaluate(`
+  check('A1 Compare announces the result in a mounted live region', announcement === '1 diferente' && await evaluate(`
     window.compareStatus?.initialText === '' &&
     window.compareStatus.node === ${compare}.querySelector('[role="status"]') &&
     !window.compareStatus.node.closest('[aria-busy="true"]')
@@ -95,22 +95,22 @@ try {
     const legend = document.getElementById(snippet.getAttribute('aria-describedby'))
     return legend?.getBoundingClientRect().height > 0 ? legend.textContent : ''
   })()`)
-  check('A3 the visible markers also describe the snippet', /Minus\. Only on disk/.test(legend) && /Plus\. Only here/.test(legend), legend)
+  check('A3 the visible markers also describe the snippet', /Menos\. Solo en disco/.test(legend) && /Más\. Solo aquí/.test(legend), legend)
   if (existsSync(aceJs)) {
     await installChecker(session)
     for (const [surface, scope] of [
       ['notification bar', '.bar.external'],
-      ['Compare', '[role="dialog"][aria-label^="Compare "]'],
+      ['Compare', '[role="dialog"][aria-label^="Comparar "]'],
     ]) {
       const issues = await evaluate(`__a11y.check(${JSON.stringify(scope)})`)
       const violations = issues.filter((i) => i.level === 'VIOLATION/FAIL')
       check(`A3 checker (WCAG 2.2 A and AA), ${surface}: no violation`, violations.length === 0, violations.map((i) => `${i.rule} on ${i.where}: ${i.msg}`).join('; '))
     }
-    const text = await evaluate(`[...document.querySelectorAll('.bar.external span, .bar.external button, [role="dialog"][aria-label^="Compare "] :is(h2, h3, p, summary, th, td, pre, button, code, .line)')].map((e) => [e.textContent.trim().slice(0, 20), __a11y.ratio(getComputedStyle(e).color, __a11y.bg(e))])`)
+    const text = await evaluate(`[...document.querySelectorAll('.bar.external span, .bar.external button, [role="dialog"][aria-label^="Comparar "] :is(h2, h3, p, summary, th, td, pre, button, code, .line)')].map((e) => [e.textContent.trim().slice(0, 20), __a11y.ratio(getComputedStyle(e).color, __a11y.bg(e))])`)
     const low = text.filter(([, r]) => r < 4.5)
     check('A4 text at least 4.5:1', low.length === 0, low.map(([t, r]) => `${t} ${r}:1`).join('; ') || `${text.length} elements`)
   } else console.log(`SKIP: ${aceJs} missing (A3 checker, A4 contrast)`)
-  const moving = await evaluate(`[...document.querySelectorAll('.bar.external, .bar.external *, [role="dialog"][aria-label^="Compare "] *')].filter((e) => { const s = getComputedStyle(e); return s.animationName !== 'none' || s.transitionDuration.split(',').some((d) => parseFloat(d) > 0) }).map((e) => e.className || e.tagName)`)
+  const moving = await evaluate(`[...document.querySelectorAll('.bar.external, .bar.external *, [role="dialog"][aria-label^="Comparar "] *')].filter((e) => { const s = getComputedStyle(e); return s.animationName !== 'none' || s.transitionDuration.split(',').some((d) => parseFloat(d) > 0) }).map((e) => e.className || e.tagName)`)
   check('A5 no animation or transition', moving.length === 0, moving.join(', '))
   await key('Escape', 'Escape', 27)
   await sleep(300)
@@ -118,13 +118,13 @@ try {
 
   check('Compare', await evaluate(click('.bar.external button', 'Comparar')))
   const listed = await waitFor(`${compare}?.querySelector('.objects') && ${compare}.textContent`, 15000)
-  check('Compare lists the changed measure as different', listed?.includes('Orders[Total Sales]') && listed.includes('Different'), listed?.slice(0, 200) ?? 'no list')
+  check('Compare lists the changed measure as different', listed?.includes('Orders[Total Sales]') && listed.includes('Diferente'), listed?.slice(0, 200) ?? 'no list')
   check('Compare shows both expressions', listed?.includes('SUM(Orders[Line Amount]) * 1') && listed.includes('expression'), listed?.slice(0, 200) ?? '')
   check('Compare names the changed file', listed?.includes('Orders.tmdl'))
   const lines = await evaluate(`[...${compare}.querySelectorAll('.snippet .line')].map((l) => l.textContent)`)
   check('Compare shows the TMDL: the disk line minus, this line plus', lines?.includes("-measure 'Total Sales' = SUM(Orders[Line Amount]) * 1") && lines.includes("+measure 'Total Sales' = SUM(Orders[Line Amount])"), JSON.stringify(lines?.slice(0, 4)))
   check('unchanged TMDL lines are kept once', lines?.some((l) => l.startsWith(' \tformatString')), JSON.stringify(lines?.slice(0, 6)))
-  check('Keep mine in Compare', await evaluate(click('[role="dialog"][aria-label^="Compare "] button', 'Keep mine')))
+  check('Keep mine in Compare', await evaluate(click('[role="dialog"][aria-label^="Comparar "] button', 'Conservar la mía')))
   check('Keep mine closes Compare and the bar', await waitFor(`!${compare} && !${bar}`, 5000))
   await sleep(300)
   const after = await evaluate(`document.activeElement?.getAttribute('role') === 'tab' ? 'ribbon tab' : (document.activeElement?.tagName ?? 'none')`)
@@ -138,20 +138,20 @@ try {
   check('an in-app edit marks the title', await waitFor(`${title}.includes('*')`))
   await evaluate(`document.activeElement?.blur(), true`)
   await key('s', 'KeyS', 83, CTRL)
-  const question = await waitFor(`document.querySelector('[role="dialog"][aria-label="Files changed on disk"]')?.textContent`, 10000)
-  check('Save asks before overwriting the external change', question?.includes('Overwrite'), question ?? 'no question')
-  await evaluate(click('[aria-label="Files changed on disk"] button', 'Cancel'))
-  check('Cancel keeps the edit unsaved', await waitFor(`!document.querySelector('[aria-label="Files changed on disk"]') && ${title}.includes('*')`, 5000))
+  const question = await waitFor(`document.querySelector('[role="dialog"][aria-label="Archivos cambiados en el disco"]')?.textContent`, 10000)
+  check('Save asks before overwriting the external change', question?.includes('Sobrescribir'), question ?? 'no question')
+  await evaluate(click('[aria-label="Archivos cambiados en el disco"] button', 'Cancelar'))
+  check('Cancel keeps the edit unsaved', await waitFor(`!document.querySelector('[aria-label="Archivos cambiados en el disco"]') && ${title}.includes('*')`, 5000))
   check('the file on disk keeps the external change', readFileSync(join(copy, 'AcmeOutfitters.SemanticModel', 'definition', 'tables', 'Orders.tmdl'), 'utf8').includes("'Total Sales' = SUM(Orders[Line Amount]) * 1"))
 
   edit(copy, 'Customers', "measure 'Customer Count' = COUNTROWS(Customers)", "measure 'Customer Count' = COUNTROWS(Customers) + 0")
   const again = await waitFor(`${bar}?.textContent`, 5000)
   check('another external change brings the bar back', again?.includes('2 archivos del proyecto') && again.includes('cambios sin guardar'), again ?? 'no bar')
   check('Reload', await evaluate(click('.bar.external button', 'Recargar')))
-  const ask = await waitFor(`document.querySelector('[role="dialog"][aria-label="Reload from disk"]')?.textContent`, 5000)
-  check('Reload asks before discarding the unsaved edit', ask?.includes('discards your unsaved edits'), ask ?? 'no question')
-  await evaluate(click('[aria-label="Reload from disk"] button', 'Reload and discard edits'))
-  check('the reloaded document is saved (no *)', await waitFor(`!document.querySelector('[aria-label="Reload from disk"]') && ${title}.includes('AcmeOutfitters') && !${title}.includes('*')`, 30000))
+  const ask = await waitFor(`document.querySelector('[role="dialog"][aria-label="Recargar desde el disco"]')?.textContent`, 5000)
+  check('Reload asks before discarding the unsaved edit', ask?.includes('descarta los cambios sin guardar'), ask ?? 'no question')
+  await evaluate(click('[aria-label="Recargar desde el disco"] button', 'Recargar y descartar cambios'))
+  check('the reloaded document is saved (no *)', await waitFor(`!document.querySelector('[aria-label="Recargar desde el disco"]') && ${title}.includes('AcmeOutfitters') && !${title}.includes('*')`, 30000))
   check('the bar is gone', await waitFor(`!${bar}`, 5000))
   const reloadedSaid = await waitFor(`(() => { const m = document.querySelector('.status-bar .message')?.textContent ?? ''; return m.startsWith('Se recargó') && m })()`, 5000)
   check('A1 the status bar says Reloaded (after the focus moved)', !!reloadedSaid, reloadedSaid || 'no message')
@@ -177,30 +177,30 @@ try {
     check('A3 checker (WCAG 2.2 A and AA), File > Compare: no violation', violations.length === 0, violations.map((i) => `${i.rule} on ${i.where}: ${i.msg}`).join('; '))
   }
   check('With the files on disk', await evaluate(action('Con los archivos del disco')))
-  const same = await waitFor(`!document.querySelector('.backstage') && ${compare}?.querySelector('[role="status"]')?.textContent.includes('same') && ${compare}.textContent`, 15000)
-  check('the saved document is the same as on disk', same?.includes('The model and reports are the same on disk and here.'), same?.slice(0, 200) ?? 'no dialog')
+  const same = await waitFor(`!document.querySelector('.backstage') && ${compare}?.querySelector('[role="status"]')?.textContent.includes('iguales') && ${compare}.textContent`, 15000)
+  check('the saved document is the same as on disk', same?.includes('El modelo y los informes son iguales en disco y aquí.'), same?.slice(0, 200) ?? 'no dialog')
   const buttons = await evaluate(`[...${compare}.querySelectorAll('button')].map((b) => b.textContent.trim()).filter((t) => t)`)
-  check('no Reload or Keep mine without an external change', !buttons.includes('Reload from disk') && !buttons.includes('Keep mine'), buttons.join(', '))
+  check('no Reload or Keep mine without an external change', !buttons.includes('Recargar desde el disco') && !buttons.includes('Conservar la mía'), buttons.join(', '))
   check('no changed-files list', !(await evaluate(`!!${compare}.querySelector('#compare-files')`)))
   await key('Escape', 'Escape', 27)
   check('Esc closes it', await waitFor(`!${compare}`, 3000))
 
   check('File > Compare again', await compareSection())
   check('With another folder', await evaluate(action('Con otra carpeta')))
-  const pick = spawnSync('pwsh', ['-NoProfile', '-File', join(root, 'scripts', 'app-checks', 'pick.ps1'), String(session.app.pid), 'Compare with a PBIP or TMDL folder', other], { encoding: 'utf8' })
+  const pick = spawnSync('pwsh', ['-NoProfile', '-File', join(root, 'scripts', 'app-checks', 'pick.ps1'), String(session.app.pid), 'Comparar con una carpeta PBIP o TMDL', other], { encoding: 'utf8' })
   const picked = `${pick.stdout}${pick.stderr}`.trim()
   check('the folder is picked in the native dialog', picked === 'PICKED', picked || `status ${pick.status}, ${pick.error ?? 'no error'}`)
   const versus = await waitFor(`${compare}?.querySelector('.objects') && ${compare}.getAttribute('aria-label')`, 15000)
-  check('the dialog names the other folder', versus === 'Compare AcmeOutfitters.pbip with acme-outfitters-other', versus ?? 'no dialog')
+  check('the dialog names the other folder', versus === 'Comparar AcmeOutfitters.pbip con acme-outfitters-other', versus ?? 'no dialog')
   const text = await evaluate(`${compare}.textContent`)
-  check('the changed measure is different, labelled with the folder', text.includes('Orders[Total Sales]') && text.includes('1 different') && text.includes('In acme-outfitters-other'), text.slice(0, 300))
+  check('the changed measure is different, labelled with the folder', text.includes('Orders[Total Sales]') && text.includes('1 diferente') && text.includes('En acme-outfitters-other'), text.slice(0, 300))
   const otherLegend = await evaluate(`${compare}.querySelector('.legend')?.textContent`)
-  check('the legend names the other folder', otherLegend?.includes('Only in acme-outfitters-other'), otherLegend ?? 'no legend')
+  check('the legend names the other folder', otherLegend?.includes('Solo en acme-outfitters-other'), otherLegend ?? 'no legend')
   const otherLines = await evaluate(`[...${compare}.querySelectorAll('.snippet .line')].map((l) => l.textContent)`)
   check("its TMDL: the other folder's line minus, this line plus", otherLines.includes("-measure 'Total Sales' = SUM(Orders[Line Amount]) * 2") && otherLines.includes("+measure 'Total Sales' = SUM(Orders[Line Amount]) * 1"), JSON.stringify(otherLines.slice(0, 4)))
   const otherButtons = await evaluate(`[...${compare}.querySelectorAll('button')].map((b) => b.textContent.trim()).filter((t) => t)`)
-  check('only Close, no Reload or Keep mine', !otherButtons.includes('Reload from disk') && !otherButtons.includes('Keep mine') && otherButtons.includes('Close'), otherButtons.join(', '))
-  await evaluate(click('[role="dialog"][aria-label^="Compare "] button', 'Close'))
+  check('only Close, no Reload or Keep mine', !otherButtons.includes('Recargar desde el disco') && !otherButtons.includes('Conservar la mía') && otherButtons.includes('Cerrar'), otherButtons.join(', '))
+  await evaluate(click('[role="dialog"][aria-label^="Comparar "] button', 'Cerrar'))
   check('Close closes it and nothing changed', (await waitFor(`!${compare}`, 3000)) && !(await evaluate(`!!${bar} || ${title}.includes('*')`)))
   rmSync(other, { recursive: true, force: true })
 } catch (e) {

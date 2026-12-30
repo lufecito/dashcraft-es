@@ -1,7 +1,7 @@
 <script lang="ts">
   import Icon, { type IconName } from './Icon.svelte'
   import { kindLabel, runProgress, type RefreshEntry, type RefreshRun, type StepState } from '../lib/data'
-  import { plural } from '../lib/format'
+  import { t, tCount } from '../lib/i18n'
 
   // Refresh progress (per table, from `refresh-progress` events) and results: errors with their
   // hint and "Load CSV manually…" where the source can be replaced by a CSV.
@@ -26,26 +26,29 @@
   let showDiagnostics = $state(false)
 
   const ICON: Record<Exclude<StepState, 'running'>, { icon: IconName; label: string }> = {
-    pending: { icon: 'info', label: 'Waiting' },
-    notLoaded: { icon: 'info', label: 'Not loaded' },
-    ok: { icon: 'check', label: 'Done' },
-    partial: { icon: 'warning', label: 'Loaded, some calculated columns failed' },
-    error: { icon: 'error', label: 'Failed' },
-    skipped: { icon: 'warning', label: 'Skipped' },
+    pending: { icon: 'info', label: t('system.refresh.state.pending') },
+    notLoaded: { icon: 'info', label: t('system.refresh.state.notLoaded') },
+    ok: { icon: 'check', label: t('system.refresh.state.ok') },
+    partial: { icon: 'warning', label: t('system.refresh.state.partial') },
+    error: { icon: 'error', label: t('system.refresh.state.error') },
+    skipped: { icon: 'warning', label: t('system.refresh.state.skipped') },
   }
 
   const title = $derived.by(() => {
     switch (run.outcome) {
       case 'running':
-        return run.cancelling ? 'Cancelling…' : `Refreshing… ${progress.done}/${progress.total || '?'}`
+        return run.cancelling ? t('system.refresh.cancelling') : t('system.refresh.refreshing', { done: progress.done, total: progress.total || '?' })
       case 'ok':
-        return `Refreshed ${plural(run.entries.length, 'table')}`
+        return t('system.refresh.refreshed', { tables: tCount('system.refresh.tableOne', 'system.refresh.tableOther', run.entries.length) })
       case 'failed':
-        return `Refresh finished: ${plural(failed, 'table')} failed${skipped ? `, ${skipped} skipped` : ''}`
+        return t('system.refresh.finishedFailed', {
+          tables: tCount('system.refresh.tableOne', 'system.refresh.tableOther', failed),
+          skipped: skipped ? t('system.refresh.skipped', { count: skipped }) : '',
+        })
       case 'cancelled':
-        return 'Refresh cancelled — the previous data is kept'
+        return t('system.refresh.cancelled')
       case 'error':
-        return 'Refresh failed'
+        return t('system.refresh.failed')
     }
   })
 
@@ -54,17 +57,17 @@
   }
 
   function detail(e: RefreshEntry): string {
-    const parts = [e.kind ? kindLabel(e.kind) : null, e.rows != null ? `${e.rows.toLocaleString()} rows` : null, seconds(e.durationMs) || null]
+    const parts = [e.kind ? kindLabel(e.kind) : null, e.rows != null ? t('system.refresh.rows', { count: e.rows.toLocaleString('es') }) : null, seconds(e.durationMs) || null]
     return parts.filter(Boolean).join(' · ')
   }
 </script>
 
-<section class="refresh-panel" aria-label="Refresh">
+<section class="refresh-panel" aria-label={t('system.refresh.aria')}>
   <header>
     <strong class:err={run.outcome === 'failed' || run.outcome === 'error'}>{title}</strong>
     {#if run.durationMs != null && !running}<span class="muted">{seconds(run.durationMs)}</span>{/if}
     <span class="spacer"></span>
-    <button class="icon-btn" onclick={onclose} title={running ? 'Hide (the refresh continues)' : 'Close'} aria-label="Close"><Icon name="close" size={12} /></button>
+    <button class="icon-btn" onclick={onclose} title={running ? t('system.refresh.hideTitle') : t('system.refresh.closeTitle')} aria-label={t('system.refresh.close')}><Icon name="close" size={12} /></button>
   </header>
   {#if running}
     <div class="bar" role="progressbar" aria-valuemin={0} aria-valuemax={progress.total} aria-valuenow={progress.done}>
@@ -77,13 +80,13 @@
   <ul>
     {#each run.entries as e (e.name)}
       <li class={e.state}>
-        <span class="state" title={e.state === 'running' ? 'Running' : e.state === 'pending' && !running ? 'Not refreshed' : ICON[e.state].label}>
+        <span class="state" title={e.state === 'running' ? t('system.refresh.state.running') : e.state === 'pending' && !running ? t('system.refresh.state.notRefreshed') : ICON[e.state].label}>
           {#if e.state === 'running'}<span class="spinner" aria-hidden="true"></span>{:else}<Icon name={ICON[e.state].icon} size={14} />{/if}
         </span>
         <span class="main">
-          <button class="name" onclick={() => onselecttable(e.name)} title="Show in the Data tab">{e.name}</button>
+          <button class="name" onclick={() => onselecttable(e.name)} title={t('system.refresh.showInData')}>{e.name}</button>
           <span class="detail muted">
-            {detail(e)}{#if e.current}{detail(e) ? ' · ' : ''}computing [{e.current}]…{/if}
+            {detail(e)}{#if e.current}{detail(e) ? ' · ' : ''}{t('system.refresh.computing', { name: e.current })}{/if}
           </span>
           {#if e.message}
             <span class="message" title={e.message}>{e.message}</span>
@@ -96,18 +99,18 @@
           {/each}
         </span>
         {#if e.csvFallback && !running}
-          <button class="csv" onclick={() => onloadcsv(e.name, e.message)} title="Replace this table's data with a local CSV">
-            <Icon name="csv" size={14} /> Load CSV manually…
+          <button class="csv" onclick={() => onloadcsv(e.name, e.message)} title={t('system.refresh.loadCsvTitle')}>
+            <Icon name="csv" size={14} /> {t('system.refresh.loadCsv')}
           </button>
         {/if}
       </li>
     {:else}
-      <li class="pending muted">Starting…</li>
+      <li class="pending muted">{t('system.refresh.starting')}</li>
     {/each}
   </ul>
   {#if run.diagnostics.length > 0}
     <button class="diag-toggle" onclick={() => (showDiagnostics = !showDiagnostics)} aria-expanded={showDiagnostics}>
-      <Icon name="warning" size={12} /> {plural(run.diagnostics.length, 'diagnostic')}
+      <Icon name="warning" size={12} /> {tCount('system.refresh.diagnosticOne', 'system.refresh.diagnosticOther', run.diagnostics.length)}
     </button>
     {#if showDiagnostics}
       <ul class="diagnostics">
@@ -119,7 +122,7 @@
   {/if}
   {#if running}
     <footer>
-      <button onclick={oncancel} disabled={run.cancelling}><Icon name="stop" size={12} /> {run.cancelling ? 'Cancelling…' : 'Cancel'}</button>
+      <button onclick={oncancel} disabled={run.cancelling}><Icon name="stop" size={12} /> {run.cancelling ? t('system.refresh.cancelling') : t('system.refresh.cancel')}</button>
     </footer>
   {/if}
 </section>

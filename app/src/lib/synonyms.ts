@@ -4,6 +4,7 @@
 // backend calls, so they are unit-tested with `node --test`.
 
 import type { ModelSynonymsOut, SynonymCultureOut, SynonymsSetParams } from './ops.gen.ts'
+import { t } from './i18n.ts'
 
 /** The object a field is about: a table, or a column or measure of it. */
 export interface SynonymObject {
@@ -28,7 +29,7 @@ export interface SynonymField {
 /** The fallback culture when the model has none (as `model.synonyms.set`). */
 export const FALLBACK_CULTURE = 'en-US'
 
-export const XML_REASON = "This culture's linguistic schema is XML (an older model): its synonyms are read-only."
+export const XML_REASON = t('advanced.synonyms.xmlReason')
 
 const same = (a: string | null | undefined, b: string | null | undefined) => (a ?? '').toLowerCase() === (b ?? '').toLowerCase()
 
@@ -79,7 +80,7 @@ export function synonymFields(data: ModelSynonymsOut | null | undefined, o: Syno
   if (!cultures.some((c) => same(c.name, defaultName))) {
     fields.unshift({ key: defaultName.toLowerCase(), culture: null, label: defaultName, value: '', disabledReason: null })
   }
-  return fields.map((f) => ({ ...f, label: fields.length === 1 ? 'Synonyms' : `Synonyms (${f.label})` }))
+  return fields.map((f) => ({ ...f, label: fields.length === 1 ? t('advanced.synonyms.one') : t('advanced.synonyms.many', { culture: f.label }) }))
 }
 
 /** The `model.synonyms.set` parameters making `text` the synonyms of `o` in the field's culture. */
@@ -99,5 +100,8 @@ export function synonymsMessage(o: SynonymObject, culture: string | null, count:
   const field = o.column ?? o.measure
   const name = field != null ? `'${o.table}'[${field}]` : `'${o.table}'`
   const where = culture ? ` (${culture})` : ''
-  return count === 0 ? `Removed the synonyms of ${name}${where}` : `Set ${count === 1 ? '1 synonym' : `${count} synonyms`} of ${name}${where}`
+  if (count === 0) return t('advanced.synonyms.messageRemoved', { name, where })
+  return count === 1
+    ? t('advanced.synonyms.messageSetOne', { name, where })
+    : t('advanced.synonyms.messageSetOther', { count, name, where })
 }

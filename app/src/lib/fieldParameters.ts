@@ -4,6 +4,7 @@
 // with `node --test`.
 
 import type { FieldParameterFieldParam, FieldParameterOut } from './ops.gen.ts'
+import { t } from './i18n.ts'
 
 /** Desktop's name of a new field parameter (`Parameter 2`, … when taken). */
 export const DEFAULT_NAME = 'Parameter'
@@ -37,7 +38,7 @@ export interface FieldSource {
 
 /** Why Modeling → New parameter → Fields cannot run, or `null` when it can. */
 export function fieldParameterBlocker(editable: boolean): string | null {
-  return editable ? null : 'Field parameters need a document with a local model'
+  return editable ? null : t('advanced.fp.blocker')
 }
 
 const lower = (s: string) => s.toLowerCase()
@@ -122,15 +123,15 @@ export function renameField(draft: FieldParameterDraft, index: number, displayNa
 export function draftProblem(draft: FieldParameterDraft, taken: readonly string[], editing: boolean): string | null {
   const name = draft.name.trim()
   if (!editing) {
-    if (name === '' || /[\r\n]/.test(name)) return 'Enter a name for the parameter.'
-    if (taken.some((t) => lower(t) === lower(name))) return `The model already has a table '${name}'.`
+    if (name === '' || /[\r\n]/.test(name)) return t('advanced.fp.enterName')
+    if (taken.some((t) => lower(t) === lower(name))) return t('advanced.fp.tableExists', { name })
   }
-  if (draft.fields.length === 0) return 'Add at least one field.'
+  if (draft.fields.length === 0) return t('advanced.fp.noFieldsYet')
   const seen = new Set<string>()
   for (const f of draft.fields) {
     const d = f.displayName.trim()
-    if (d === '' || /[\r\n]/.test(d)) return `Enter a display name for ${fieldKey(f)}.`
-    if (seen.has(lower(d))) return `Two fields are shown as '${d}': give each its own display name.`
+    if (d === '' || /[\r\n]/.test(d)) return t('advanced.fp.enterDisplayName', { field: fieldKey(f) })
+    if (seen.has(lower(d))) return t('advanced.fp.duplicateDisplayName', { name: d })
     seen.add(lower(d))
   }
   return null

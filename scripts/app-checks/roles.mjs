@@ -15,18 +15,18 @@ import { CTRL, js, launch, reporter, root, sleep, title } from './cdp.mjs'
 
 const { check, finish } = reporter()
 const dialog = (name) => `document.querySelector(${js(`[role="dialog"][aria-label="${name}"]`)})`
-const roles = `[...(${dialog('Manage roles')}?.querySelectorAll('input[name="role"]') ?? [])].map((r) => r.value)`
+const roles = `[...(${dialog('Administrar roles')}?.querySelectorAll('input[name="role"]') ?? [])].map((r) => r.value)`
 const qatUndo = `(document.querySelector('.qat button[aria-label="Deshacer"]')?.title ?? '')`
-const status = `(${dialog('Manage roles')}?.querySelector('.status')?.textContent ?? '')`
-const alert = `(${dialog('Manage roles')}?.querySelector('[role="alert"]')?.textContent ?? '')`
-const note = `([...(${dialog('Manage roles')}?.querySelectorAll('[role="note"]') ?? [])].map((n) => n.textContent).join(' '))`
-const current = `(${dialog('Manage roles')}?.querySelector('.current code')?.textContent ?? '')`
+const status = `(${dialog('Administrar roles')}?.querySelector('.status')?.textContent ?? '')`
+const alert = `(${dialog('Administrar roles')}?.querySelector('[role="alert"]')?.textContent ?? '')`
+const note = `([...(${dialog('Administrar roles')}?.querySelectorAll('[role="note"]') ?? [])].map((n) => n.textContent).join(' '))`
+const current = `(${dialog('Administrar roles')}?.querySelector('.current code')?.textContent ?? '')`
 const nameField = `document.querySelector('#role-name')`
 const tab = (label) => `[...document.querySelectorAll('[role="tab"]')].find((t) => t.textContent.trim() === ${js(label)})`
 const ribbonButton = (label) => `[...document.querySelectorAll('.ribbon .btn')].find((b) => b.querySelector('.label')?.textContent.trim() === ${js(label)})`
 const menuItem = (label) => `[...document.querySelectorAll('.menu [role="menuitem"]')].find((b) => b.querySelector('.text')?.textContent === ${js(label)})`
-const button = (label) => `[...${dialog('Manage roles')}.querySelectorAll('button')].find((b) => b.textContent.trim() === ${js(label)})`
-const radio = (name, value) => `${dialog('Manage roles')}.querySelector(${js(`input[name="${name}"][value="${value}"]`)})`
+const button = (label) => `[...${dialog('Administrar roles')}.querySelectorAll('button')].find((b) => b.textContent.trim() === ${js(label)})`
+const radio = (name, value) => `${dialog('Administrar roles')}.querySelector(${js(`input[name="${name}"][value="${value}"]`)})`
 
 let session
 try {
@@ -55,11 +55,11 @@ try {
     evaluate(`(() => { const s = ${selector}; s.value = ${js(value)}; s.dispatchEvent(new Event('change', { bubbles: true })); return s.value === ${js(value)} })()`)
   const openRoles = async () => {
     await evaluate(`${tab('Modelado')}?.click(), true`)
-    return (await ribbonCommand('security', 'Administrar roles')) && (await waitFor(`!!${dialog('Manage roles')}`, 5000))
+    return (await ribbonCommand('security', 'Administrar roles')) && (await waitFor(`!!${dialog('Administrar roles')}`, 5000))
   }
   const closeRoles = async () => {
-    await click(button('Close'))
-    return waitFor(`!${dialog('Manage roles')}`, 5000)
+    await click(button('Cerrar'))
+    return waitFor(`!${dialog('Administrar roles')}`, 5000)
   }
 
   check('the document opens', await waitFor(`${title}.includes('AcmeOutfitters')`, 60000))
@@ -68,7 +68,7 @@ try {
   check('the first role is selected', await waitFor(`${nameField}?.value === 'Region West'`, 5000), await evaluate(`${nameField}?.value`))
 
   // New, rename.
-  check('New is clicked', await click(button('New')))
+  check('New is clicked', await click(button('Nuevo')))
   check('New creates Untitled', await waitFor(`${roles}.includes('Untitled') && ${nameField}.value === 'Untitled'`, 10000), JSON.stringify(await evaluate(roles)))
   check('QAT Undo names it', await waitFor(`${qatUndo}.includes("New role 'Untitled'")`, 5000), await evaluate(qatUndo))
   check('the title is marked', await waitFor(`${title}.includes('*')`, 5000))
@@ -78,36 +78,36 @@ try {
 
   // The rule builder.
   await click(radio('role-table', 'Stores'))
-  check('Stores has no filter yet and the rule builder shows', await waitFor(`${current} === '' && !!${dialog('Manage roles')}.querySelector('select[aria-label="Column of rule 1"]')`, 5000))
-  check('the column is chosen', await choose(`${dialog('Manage roles')}.querySelector('select[aria-label="Column of rule 1"]')`, 'Region'))
-  check('the condition is chosen', await choose(`${dialog('Manage roles')}.querySelector('select[aria-label="Condition of rule 1"]')`, 'equals'))
-  await fill(`${dialog('Manage roles')}.querySelector('input[aria-label="Value of rule 1"]')`, 'East')
+  check('Stores has no filter yet and the rule builder shows', await waitFor(`${current} === '' && !!${dialog('Administrar roles')}.querySelector('select[aria-label="Columna de la regla 1"]')`, 5000))
+  check('the column is chosen', await choose(`${dialog('Administrar roles')}.querySelector('select[aria-label="Columna de la regla 1"]')`, 'Region'))
+  check('the condition is chosen', await choose(`${dialog('Administrar roles')}.querySelector('select[aria-label="Condición de la regla 1"]')`, 'equals'))
+  await fill(`${dialog('Administrar roles')}.querySelector('input[aria-label="Valor de la regla 1"]')`, 'East')
   check('Apply compiles the rule to DAX', await waitFor(`${current} === 'Stores[Region] = "East"'`, 10000), `${await evaluate(current)} ${await evaluate(alert)}`)
-  check('the Stores table is marked filtered', await evaluate(`!!${radio('role-table', 'Stores')}.parentElement.querySelector('[aria-label="Filtered"]')`))
+  check('the Stores table is marked filtered', await evaluate(`!!${radio('role-table', 'Stores')}.parentElement.querySelector('[aria-label="Filtrada"]')`))
   check('QAT Undo names the filter edit', await waitFor(`${qatUndo}.includes("Edit filter of role 'Region East' on 'Stores'")`, 5000), await evaluate(qatUndo))
 
   // A DAX syntax error is kept with a warning.
   await click(radio('role-table', 'Products'))
   await click(radio('filter-mode', 'dax'))
   await fill(`document.querySelector('#role-dax')`, 'Products[Category] = ', false)
-  await click(button('Apply filter'))
+  await click(button('Aplicar filtro'))
   check('a DAX syntax error is kept with a warning', await waitFor(`${note}.length > 0 && ${current}.trim() === 'Products[Category] ='`, 10000), `${await evaluate(note)} / ${await evaluate(current)} / ${await evaluate(alert)}`)
-  await click(button('Clear filter'))
-  check('Clear filter removes it', await waitFor(`${current} === '' && ${status}.includes('Cleared')`, 10000), await evaluate(status))
+  await click(button('Borrar filtro'))
+  check('Clear filter removes it', await waitFor(`${current} === '' && ${status}.includes('Se borró')`, 10000), await evaluate(status))
 
   // Members as text.
   await fill(`document.querySelector('#role-members')`, 'east.manager@acme.example', false)
-  await click(button('Apply members'))
-  check('members are kept as text', await waitFor(`${status}.includes('1 member')`, 10000), `${await evaluate(status)} ${await evaluate(alert)}`)
+  await click(button('Aplicar miembros'))
+  check('members are kept as text', await waitFor(`${status}.includes('1 miembro')`, 10000), `${await evaluate(status)} ${await evaluate(alert)}`)
 
   // Picking another role while an edit applies keeps the role the edit started on.
   await evaluate(`(() => { const f = document.querySelector('#role-members'); f.value = 'east.manager@acme.example\\neast.lead@acme.example'; f.dispatchEvent(new Event('input', { bubbles: true })); return true })()`)
   await sleep(100)
   check(
     'Region West is clicked while Apply members runs',
-    await evaluate(`(() => { const b = ${button('Apply members')}; if (!b || b.disabled) return false; b.click(); ${radio('role', 'Region West')}.click(); return true })()`),
+    await evaluate(`(() => { const b = ${button('Aplicar miembros')}; if (!b || b.disabled) return false; b.click(); ${radio('role', 'Region West')}.click(); return true })()`),
   )
-  check('the members edit applies to Region East', await waitFor(`${status}.includes("Role 'Region East' has 2 members")`, 10000), `${await evaluate(status)} ${await evaluate(alert)}`)
+  check('the members edit applies to Region East', await waitFor(`${status}.includes("El rol 'Region East' tiene 2 miembros")`, 10000), `${await evaluate(status)} ${await evaluate(alert)}`)
   check(
     'Region East stays selected with its own fields',
     await evaluate(
@@ -118,17 +118,17 @@ try {
 
   // Object-level security (M11.5): hide Customers[Email] from the role.
   const olsSelect = (label) =>
-    `(() => { const l = [...${dialog('Manage roles')}.querySelectorAll('.access label')].find((x) => x.textContent.trim() === ${js(label)}); return l ? document.getElementById(l.htmlFor) : null })()`
+    `(() => { const l = [...${dialog('Administrar roles')}.querySelectorAll('.access label')].find((x) => x.textContent.trim() === ${js(label)}); return l ? document.getElementById(l.htmlFor) : null })()`
   await click(radio('role-table', 'Customers'))
   check('object security lists the columns', await waitFor(`!!${olsSelect('Email')} && !!${olsSelect("Table 'Customers'")}`, 5000))
   check('Email is set to None', await choose(olsSelect('Email'), 'none'))
-  check('the column is hidden from the role', await waitFor(`${status}.includes("no longer sees 'Customers'[Email]")`, 10000), `${await evaluate(status)} ${await evaluate(alert)}`)
-  check('the Customers table is marked', await evaluate(`!!${radio('role-table', 'Customers')}.parentElement.querySelector('[aria-label="Object security"]')`))
+  check('the column is hidden from the role', await waitFor(`${status}.includes("ya no ve 'Customers'[Email]")`, 10000), `${await evaluate(status)} ${await evaluate(alert)}`)
+  check('the Customers table is marked', await evaluate(`!!${radio('role-table', 'Customers')}.parentElement.querySelector('[aria-label="Seguridad de objetos"]')`))
   check('QAT Undo names the object security edit', await waitFor(`${qatUndo}.includes("Edit object security of role 'Region East' on 'Customers'")`, 5000), await evaluate(qatUndo))
 
   // A duplicate name is refused in place.
   await fill(nameField, 'region west', false)
-  check('a duplicate name is refused in place', await waitFor(`(document.querySelector('#role-name-error')?.textContent ?? '').includes('already exists')`, 5000))
+  check('a duplicate name is refused in place', await waitFor(`(document.querySelector('#role-name-error')?.textContent ?? '').includes('Ya existe')`, 5000))
   await key('Enter', 'Enter', 13)
   await sleep(300)
   check('Enter does not rename', await evaluate(`${roles}.includes('Region East')`))
@@ -137,12 +137,12 @@ try {
 
   // View as lists the new role.
   await evaluate(`${tab('Modelado')}?.click(), true`)
-  check('Modeling → View as opens', (await ribbonCommand('security', 'Ver como')) && (await waitFor(`!!${dialog('View as roles')}`, 5000)))
-  check('View as lists Region East', await waitFor(`[...${dialog('View as roles')}.querySelectorAll('.roles .name')].some((n) => n.textContent === 'Region East')`, 5000))
-  await click(`[...${dialog('View as roles')}.querySelectorAll('.roles .name')].find((n) => n.textContent === 'Region East').parentElement.querySelector('input')`)
-  await click(`[...${dialog('View as roles')}.querySelectorAll('button')].find((b) => b.textContent.trim() === 'OK')`)
-  const stopViewing = `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Stop viewing')`
-  check('View as Region East applies', await waitFor(`!${dialog('View as roles')} && !!${stopViewing}`, 15000))
+  check('Modeling → View as opens', (await ribbonCommand('security', 'Ver como')) && (await waitFor(`!!${dialog('Ver como roles')}`, 5000)))
+  check('View as lists Region East', await waitFor(`[...${dialog('Ver como roles')}.querySelectorAll('.roles .name')].some((n) => n.textContent === 'Region East')`, 5000))
+  await click(`[...${dialog('Ver como roles')}.querySelectorAll('.roles .name')].find((n) => n.textContent === 'Region East').parentElement.querySelector('input')`)
+  await click(`[...${dialog('Ver como roles')}.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Aceptar')`)
+  const stopViewing = `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Dejar de ver como')`
+  check('View as Region East applies', await waitFor(`!${dialog('Ver como roles')} && !!${stopViewing}`, 15000))
   // The Data pane leaves out what the role hides.
   const customers = `[...document.querySelectorAll('[role="tree"] > li')].find((li) => li.querySelector('.table-row .name')?.textContent === 'Customers')`
   await evaluate(`(() => { const li = ${customers}; if (li && li.getAttribute('aria-expanded') !== 'true') li.querySelector('.twisty').click(); return true })()`)
@@ -154,9 +154,9 @@ try {
   // Delete, then undo.
   check('Manage roles opens again', await openRoles())
   await click(radio('role', 'Region East'))
-  await click(button('Delete'))
-  check('Delete asks first', await waitFor(`!!${button('Delete role')}`, 5000))
-  await click(button('Delete role'))
+  await click(button('Eliminar'))
+  check('Delete asks first', await waitFor(`!!${button('Eliminar rol')}`, 5000))
+  await click(button('Eliminar rol'))
   check('Delete removes the role', await waitFor(`${roles}.join('|') === 'Region West|Store Manager|Customer Privacy'`, 10000), JSON.stringify(await evaluate(roles)))
   check('QAT Undo names the delete', await waitFor(`${qatUndo}.includes('Undo Delete role')`, 5000), await evaluate(qatUndo))
   await closeRoles()

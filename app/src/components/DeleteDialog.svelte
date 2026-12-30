@@ -1,5 +1,6 @@
 <script lang="ts">
   import DependentsList from './DependentsList.svelte'
+  import { t } from '../lib/i18n'
   import Modal from './Modal.svelte'
   import { deleteQuestion, deleteTitle, dependentsHeading, removedHeading, type DeletionCheck } from '../lib/deletion'
 
@@ -24,10 +25,10 @@
   {#if check.dependents.length > 0}
     <DependentsList dependents={check.dependents} />
   {/if}
-  {#each check.warnings as warning, i (i)}<p class="note">Note: {warning}</p>{/each}
+  {#each check.warnings as warning, i (i)}<p class="note">{t('system.deletion.note', { warning })}</p>{/each}
   {#snippet footer()}
-    <button class="primary" onclick={ondelete}>Delete</button>
-    <button onclick={oncancel}>Cancel</button>
+    <button class="primary" onclick={ondelete}>{t('system.action.delete')}</button>
+    <button onclick={oncancel}>{t('system.action.cancel')}</button>
   {/snippet}
 </Modal>
 

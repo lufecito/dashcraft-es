@@ -18,7 +18,7 @@ const tableRow = (name) => `[...document.querySelectorAll('.table-row')].find((r
 const message = `(document.querySelector('.status-bar .message')?.textContent ?? '')`
 const qatUndo = `(document.querySelector('.qat button[aria-label="Deshacer"]')?.title ?? '')`
 const qat = (label) => `document.querySelector('.qat button[aria-label="${label}"]')`
-const options = `document.querySelector('[role="dialog"][aria-label="Options"]')`
+const options = `document.querySelector('[role="dialog"][aria-label="Opciones"]')`
 const checkbox = `document.querySelector('.data-load-page input[type="checkbox"]')`
 const pageStatus = `(document.querySelector('.data-load-page [role="status"]')?.textContent.trim() ?? '')`
 const hierarchyTwisty = (column) => `document.querySelector(${js(`button.twisty[aria-label$="jerarquía de fechas de ${column}"]`)})`
@@ -47,11 +47,11 @@ try {
     await waitFor(`[...document.querySelectorAll('.backstage .action')].some((b) => b.querySelector('strong')?.textContent === 'Opciones')`, 5000)
     await evaluate(`[...document.querySelectorAll('.backstage .action')].find((b) => b.querySelector('strong')?.textContent === 'Opciones').click(), true`)
     if (!(await waitFor(`!!${options}`, 10000))) return false
-    await evaluate(`[...${options}.querySelectorAll('.page-item:not([disabled])')].find((b) => b.textContent.trim() === 'Data Load')?.click(), true`)
+    await evaluate(`[...${options}.querySelectorAll('.page-item:not([disabled])')].find((b) => b.textContent.trim() === 'Carga de datos')?.click(), true`)
     return waitFor(`${checkbox} && !${checkbox}.disabled`, 15000)
   }
   const closeOptions = async () => {
-    await evaluate(`[...${options}.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Close')?.click(), true`)
+    await evaluate(`[...${options}.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Cerrar')?.click(), true`)
     return waitFor(`!${options}`, 5000)
   }
   const expand = async (table) => {
@@ -59,9 +59,9 @@ try {
     return evaluate(`(() => { const row = ${tableRow(table)}; if (row.parentElement.getAttribute('aria-expanded') !== 'true') row.querySelector('.twisty').click(); return true })()`)
   }
   const openHierarchy = async (column) => {
-    await evaluate(`(() => { const t = ${hierarchyTwisty(column)}; if (t?.getAttribute('aria-label').startsWith('Expand')) t.click(); return true })()`)
+    await evaluate(`(() => { const t = ${hierarchyTwisty(column)}; if (t?.getAttribute('aria-label').startsWith('Expandir')) t.click(); return true })()`)
     await waitFor(`!!${hierarchyTwisty(column)}?.closest('li')?.querySelector('.variation .twisty')`, 5000)
-    await evaluate(`(() => { const t = ${hierarchyTwisty(column)}.closest('li').querySelector('.variation .twisty'); if (t.getAttribute('aria-label').startsWith('Expand')) t.click(); return true })()`)
+    await evaluate(`(() => { const t = ${hierarchyTwisty(column)}.closest('li').querySelector('.variation .twisty'); if (t.getAttribute('aria-label').startsWith('Expandir')) t.click(); return true })()`)
     return waitFor(`${levels(column)}.length === 4 && ${levels(column)}`, 5000)
   }
 
@@ -79,8 +79,8 @@ try {
   check('File → Options → Data Load opens on the current file', await openDataLoad())
   check('Auto date/time is off for the example', (await evaluate(`${checkbox}.checked`)) === false)
   await evaluate(`${checkbox}.click(), true`)
-  const on = await waitFor(`${pageStatus}.startsWith('Auto date/time on') && ${checkbox}.checked && ${pageStatus}`, 60000)
-  check('turning it on says how many date columns got a date hierarchy', /^Auto date\/time on: a date hierarchy for \d+ date columns?\.$/.test(on ?? ''), on ?? (await evaluate(pageStatus)))
+  const on = await waitFor(`${pageStatus}.startsWith('Fecha y hora automáticas activadas') && ${checkbox}.checked && ${pageStatus}`, 60000)
+  check('turning it on says how many date columns got a date hierarchy', /^Fecha y hora automáticas activadas: se creó una jerarquía de fechas para \d+ columnas? de fecha\.$/.test(on ?? ''), on ?? (await evaluate(pageStatus)))
   const created = Number(/(\d+)/.exec(on ?? '')?.[1] ?? 0)
   check('the status bar says it too', await waitFor(`${message} === ${js(on)}`, 5000), await evaluate(message))
   check('the document is dirty', await waitFor(`${title}.includes('*')`, 5000))
@@ -133,8 +133,8 @@ try {
   // Off: removed again; the files are the example's.
   check('Options → Data Load shows it on', (await openDataLoad()) && (await evaluate(`${checkbox}.checked`)) === true)
   await evaluate(`${checkbox}.click(), true`)
-  const off = await waitFor(`${pageStatus}.startsWith('Auto date/time off') && !${checkbox}.checked && ${pageStatus}`, 60000)
-  check(`turning it off removes the ${created} date hierarchies`, off === `Auto date/time off: ${created} date ${created === 1 ? 'hierarchy' : 'hierarchies'} removed.`, off ?? (await evaluate(pageStatus)))
+  const off = await waitFor(`${pageStatus}.startsWith('Fecha y hora automáticas desactivadas') && !${checkbox}.checked && ${pageStatus}`, 60000)
+  check(`turning it off removes the ${created} date hierarchies`, off === `Fecha y hora automáticas desactivadas: se quitaron ${created} ${created === 1 ? 'jerarquía de fechas' : 'jerarquías de fechas'}.`, off ?? (await evaluate(pageStatus)))
   check('QAT Undo names it', await waitFor(`${qatUndo}.includes('Turn off auto date/time')`, 5000), await evaluate(qatUndo))
   await closeOptions()
   check('Join Date has no date hierarchy again', await waitFor(`!${hierarchyTwisty('Join Date')}`, 10000))
