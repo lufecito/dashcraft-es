@@ -51,7 +51,7 @@ try {
     await key('Tab', 'Tab', 9)
     qatOrder.push(await evaluate('__a11y.focused()'))
   }
-  check('A2 Tab goes Save, Undo and on (Redo disabled, skipped)', qatOrder[0]?.name === 'Save' && qatOrder[1]?.name === 'Undo' && qatOrder[2]?.name !== 'Redo', qatOrder.map((f) => f?.name).join(', '))
+  check('A2 Tab goes Save, Undo and on (Redo disabled, skipped)', qatOrder[0]?.name === 'Guardar' && qatOrder[1]?.name === 'Deshacer' && qatOrder[2]?.name !== 'Rehacer', qatOrder.map((f) => f?.name).join(', '))
   await evaluate(`document.querySelector('#prop-description').focus(), true`)
   const fieldOrder = [await evaluate('__a11y.focused()')]
   for (let i = 0; i < 3; i++) {
@@ -60,7 +60,7 @@ try {
   }
   check('A2 Tab goes Description, Home table, Display folder, Format', fieldOrder.map((f) => f?.name).join(', ') === 'Description, Home table, Display folder, Format', fieldOrder.map((f) => f?.name).join(', '))
   await evaluate(`document.querySelector('.formula-bar textarea').focus(), true`)
-  const editor = { name: 'Measure formula', ...(await evaluate(`__a11y.ring(document.querySelector('.formula-bar .editor'))`)) }
+  const editor = { name: 'Fórmula: Medida', ...(await evaluate(`__a11y.ring(document.querySelector('.formula-bar .editor'))`)) }
   const rings = [...qatOrder.slice(0, 2), ...fieldOrder, editor]
   for (const r of rings) console.log(`  focus ring ${r?.name}: ${r?.outline}, ${r?.ratio}:1`)
   check('A2 focus rings at least 2 px and 3:1', rings.every((r) => r?.ok && r.ratio >= 3))
@@ -76,10 +76,10 @@ try {
   const names = await evaluate(`[...document.querySelectorAll('.qat button, .formula-bar button, .formula-bar textarea, ${field} input, ${field} textarea')].map((e) => e.tagName.toLowerCase() + ':' + (__a11y.name(e) || '?'))`)
   check('A3 every new control has an accessible name', names.every((n) => !n.endsWith(':?')), names.join(', '))
   await checker('QAT, formula bar and Properties fields')
-  uia(['Save'])
+  uia(['Guardar'])
   await sleep(1500)
-  const uiaControls = tree(['Quick access toolbar', 'Save', 'Undo', 'Redo', 'Measure formula', 'Commit', 'Description', 'Display folder', 'Format string'])
-  check('A3 UI Automation exposes the controls with roles and values', !uiaControls.some((l) => l.startsWith('MISSING')) && uiaControls.some((l) => l.includes('Measure formula\tControlType.Edit')) && uiaControls.some((l) => /Redo\tControlType.Button\tenabled=False/.test(l)))
+  const uiaControls = tree(['Barra de herramientas de acceso rápido', 'Guardar', 'Deshacer', 'Rehacer', 'Fórmula: Medida', 'Confirmar', 'Description', 'Display folder', 'Format string'])
+  check('A3 UI Automation exposes the controls with roles and values', !uiaControls.some((l) => l.startsWith('MISSING')) && uiaControls.some((l) => l.includes('Fórmula: Medida\tControlType.Edit')) && uiaControls.some((l) => /Rehacer\tControlType.Button\tenabled=False/.test(l)))
 
   // A4: text and component contrast (one shell theme).
   const text = await evaluate(`[...document.querySelectorAll('.qat button:not(:disabled), .title-bar .title, .formula-bar .highlight .layer > span:not(.probe), .formula-bar .gutter span, ${field} label, ${field} input, ${field} textarea')].map((e) => [__a11y.name(e) || e.className, __a11y.ratio(getComputedStyle(e).color, __a11y.bg(e))])`)
@@ -89,7 +89,7 @@ try {
 
   // The File menu and the unsaved-changes question, opened from the File button as a keyboard
   // user does (focus it, press Enter).
-  const fileButton = `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'File')`
+  const fileButton = `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Archivo')`
   const onFile = `document.activeElement === ${fileButton}`
   const openFile = () => evaluate(`(${fileButton}.focus(), ${fileButton}.click(), true)`).then(() => waitFor(`!!document.querySelector('.backstage')`, 3000))
   await openFile()
@@ -106,7 +106,7 @@ try {
   await sleep(300)
   check('A1 Esc closes the File menu and focus goes back to File', !(await evaluate(`!!document.querySelector('.backstage')`)) && (await evaluate(onFile)))
   await openFile()
-  await evaluate(`[...document.querySelectorAll('.backstage button')].find((b) => b.textContent.trim() === 'Close').focus(), true`)
+  await evaluate(`[...document.querySelectorAll('.backstage button')].find((b) => b.textContent.trim() === 'Cerrar').focus(), true`)
   await evaluate(`document.activeElement.click(), true`)
   const dialog = `document.querySelector('[role="dialog"][aria-label="Unsaved changes"]')`
   await waitFor(`!!${dialog}`, 5000)

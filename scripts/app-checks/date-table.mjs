@@ -18,7 +18,7 @@ const menuItem = (label) => `[...document.querySelectorAll('.menu [role="menuite
 const ribbonButton = (label) => `[...document.querySelectorAll('.ribbon .btn')].find((b) => b.querySelector('.label')?.textContent.trim() === ${js(label)})`
 const tab = (label) => `[...document.querySelectorAll('[role="tab"]')].find((t) => t.textContent.trim() === ${js(label)})`
 const message = `(document.querySelector('.status-bar .message')?.textContent ?? '')`
-const qatUndo = `(document.querySelector('.qat button[aria-label="Undo"]')?.title ?? '')`
+const qatUndo = `(document.querySelector('.qat button[aria-label="Deshacer"]')?.title ?? '')`
 const dialog = `document.querySelector('[role="dialog"][aria-label="Mark as date table"]')`
 const toggle = `${dialog}?.querySelector('input[role="switch"]')`
 const column = `${dialog}?.querySelector('#date-table-column')`
@@ -52,10 +52,10 @@ try {
   await waitFor(`!!${tableRow('Date')}`)
 
   // A PBIP without a data cache opens empty: refresh first so the dates can be validated.
-  const refresh = `document.querySelector('button[title^="Refresh all tables"]')`
-  await evaluate(`${tab('Home')}?.click(), true`)
+  const refresh = `document.querySelector('button[title^="Actualizar todas las tablas"]')`
+  await evaluate(`${tab('Inicio')}?.click(), true`)
   await waitFor(`${refresh} && !${refresh}.disabled && (${refresh}.click(), true)`, 10000)
-  const refreshed = await waitFor(`${message}.startsWith('Refreshed') && ${message}`, 120000)
+  const refreshed = await waitFor(`${message}.startsWith('Actualización:') && ${message}`, 120000)
   check('Home → Refresh loads the data', refreshed, (await evaluate(message)) || 'no message')
 
   let menu = await dateMenu('Date')
@@ -86,10 +86,10 @@ try {
 
   // Table tools → Calendars → Mark as date table.
   await evaluate(`${tableRow('Date')}.querySelector('.label').click(), true`)
-  check('selecting Date shows Table tools', await waitFor(`!!${tab('Table tools')}`, 5000))
-  await evaluate(`${tab('Table tools')}.click(), true`)
-  check('Table tools → Mark as date table is enabled', await waitFor(`${ribbonButton('Mark as date table')}?.disabled === false`, 5000))
-  await evaluate(`${ribbonButton('Mark as date table')}.click(), true`)
+  check('selecting Date shows Table tools', await waitFor(`!!${tab('Herramientas de tabla')}`, 5000))
+  await evaluate(`${tab('Herramientas de tabla')}.click(), true`)
+  check('Table tools → Mark as date table is enabled', await waitFor(`${ribbonButton('Marcar como tabla de fechas')}?.disabled === false`, 5000))
+  await evaluate(`${ribbonButton('Marcar como tabla de fechas')}.click(), true`)
   check('its dropdown has Date table settings, disabled', await waitFor(`${menuItem('Date table settings')}?.disabled === true`, 5000))
   await choose('Mark as date table')
   check('Mark as date table opens the dialog', await waitFor(`!!${dialog}`, 5000))

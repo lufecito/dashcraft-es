@@ -8,16 +8,17 @@
 
 <script lang="ts">
   import Icon from './Icon.svelte'
+  import { t } from '../lib/i18n'
 
   let { toasts, ondismiss }: { toasts: Toast[]; ondismiss: (id: number) => void } = $props()
 </script>
 
 <div class="toasts" aria-live="assertive">
-  {#each toasts as t (t.id)}
-    <div class="toast {t.kind}" role={t.kind === 'error' ? 'alert' : 'status'}>
-      <Icon name={t.kind} />
-      <span class="text">{t.message}</span>
-      <button onclick={() => ondismiss(t.id)} aria-label="Dismiss"><Icon name="close" size={12} /></button>
+  {#each toasts as toast (toast.id)}
+    <div class="toast {toast.kind}" role={toast.kind === 'error' ? 'alert' : 'status'}>
+      <Icon name={toast.kind} />
+      <span class="text">{toast.message}</span>
+      <button onclick={() => ondismiss(toast.id)} aria-label={t('shell.toast.dismiss')}><Icon name="close" size={12} /></button>
     </div>
   {/each}
 </div>

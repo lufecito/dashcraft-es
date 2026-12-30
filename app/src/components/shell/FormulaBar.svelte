@@ -3,6 +3,7 @@
   import DaxEditor from '../DaxEditor.svelte'
   import { expressionStart, formulaText } from '../../lib/editing'
   import type { DaxService } from '../../lib/daxEditor'
+  import { t } from '../../lib/i18n'
 
   // Desktop's formula bar, shown under the ribbon when a measure, calculated column or calculated
   // table is selected: `Name = expression`. With `oncommit` it is editable, with DAX IntelliSense
@@ -41,8 +42,24 @@
     mode?: { value: 'measure' | 'format'; onchange: (value: 'measure' | 'format') => void } | null
   } = $props()
 
+  function kindName(value: string): string {
+    switch (value) {
+      case 'Measure':
+        return t('shell.formula.kind.measure')
+      case 'Calculated column':
+        return t('shell.formula.kind.calculatedColumn')
+      case 'Calculated table':
+        return t('shell.formula.kind.calculatedTable')
+      case 'Calculation item':
+        return t('shell.formula.kind.calculationItem')
+      default:
+        return value
+    }
+  }
+
   const format = $derived(mode?.value === 'format')
-  const label = $derived(format ? 'Format string expression' : `${kind} formula`)
+  const kindLabel = $derived(kindName(kind))
+  const label = $derived(format ? t('shell.formula.formatLabel') : t('shell.formula.label', { kind: kindLabel }))
 
   let expanded = $state(false)
   let saving = $state(false)
@@ -112,22 +129,22 @@
   }
 </script>
 
-<div class="formula-bar" class:expanded class:editable={!!oncommit} title={oncommit ? undefined : `${kind} (read-only)`}>
+<div class="formula-bar" class:expanded class:editable={!!oncommit} title={oncommit ? undefined : t('shell.formula.readOnly', { kind: kindLabel })}>
   {#if mode}
     <select
       class="mode"
-      aria-label="Formula bar shows"
-      title="Measure: the measure's formula. Format: its dynamic format string expression (DAX returning the format string)"
+      aria-label={t('shell.formula.shows')}
+      title={t('shell.formula.showsTitle')}
       value={mode.value}
       disabled={saving}
       onchange={(event) => mode?.onchange(event.currentTarget.value === 'format' ? 'format' : 'measure')}
     >
-      <option value="measure">Measure</option>
-      <option value="format">Format</option>
+      <option value="measure">{t('shell.formula.option.measure')}</option>
+      <option value="format">{t('shell.formula.option.format')}</option>
     </select>
   {/if}
-  <button class="icon-btn" disabled={!oncommit || !active || saving} onclick={cancel} title={oncommit ? 'Cancel (Esc)' : `${kind} (read-only)`} aria-label="Cancel"><Icon name="close" size={16} /></button>
-  <button class="icon-btn" disabled={!oncommit || !active || saving} onclick={() => void commit()} title={oncommit ? 'Commit (Enter)' : `${kind} (read-only)`} aria-label="Commit"><Icon name="check" size={16} /></button>
+  <button class="icon-btn" disabled={!oncommit || !active || saving} onclick={cancel} title={oncommit ? t('shell.formula.cancelTitle') : t('shell.formula.readOnly', { kind: kindLabel })} aria-label={t('shell.formula.cancel')}><Icon name="close" size={16} /></button>
+  <button class="icon-btn" disabled={!oncommit || !active || saving} onclick={() => void commit()} title={oncommit ? t('shell.formula.commitTitle') : t('shell.formula.readOnly', { kind: kindLabel })} aria-label={t('shell.formula.commit')}><Icon name="check" size={16} /></button>
   {#if oncommit}
     <div class="editor-wrap">
       <DaxEditor
@@ -149,10 +166,10 @@
     <div class="formula" role="textbox" aria-readonly="true" aria-multiline="true" aria-label={label} tabindex="0">{#each expanded ? lines : lines.slice(0, 1) as line, i (i)}<span class="line"><span class="no">{i + 1}</span>{line}</span>{/each}</div>
   {/if}
   {#if explain}
-    <button class="icon-btn" disabled={!explain.enabled} onclick={explain.run} title={explain.title} aria-label="Explain with AI"><Icon name="ai" size={16} /></button>
+    <button class="icon-btn" disabled={!explain.enabled} onclick={explain.run} title={explain.title} aria-label={t('shell.formula.explainAi')}><Icon name="ai" size={16} /></button>
   {/if}
   {#if lines.length > 1 || oncommit}
-    <button class="icon-btn" onclick={() => (expanded = !expanded)} title={expanded ? 'Collapse the formula bar' : 'Expand the formula bar'} aria-label={expanded ? 'Collapse the formula bar' : 'Expand the formula bar'} aria-expanded={expanded}>
+    <button class="icon-btn" onclick={() => (expanded = !expanded)} title={expanded ? t('shell.formula.collapse') : t('shell.formula.expand')} aria-label={expanded ? t('shell.formula.collapse') : t('shell.formula.expand')} aria-expanded={expanded}>
       <Icon name={expanded ? 'chevronUp' : 'chevronDown'} size={14} />
     </button>
   {/if}

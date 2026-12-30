@@ -1,12 +1,14 @@
 <script lang="ts">
+  import { t } from '../lib/i18n'
+
   let { active }: { active: boolean } = $props()
 </script>
 
 {#if active}
   <div class="drop-overlay" aria-hidden="true">
     <div class="drop-card">
-      <strong>Drop to open</strong>
-      <span>PBIX, PBIT, PBIP, BIM, TMDL file or a PBIP / TMDL folder</span>
+      <strong>{t('shell.drop.title')}</strong>
+      <span>{t('shell.drop.detail')}</span>
     </div>
   </div>
 {/if}

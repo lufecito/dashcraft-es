@@ -15,7 +15,7 @@ const { check, finish } = reporter()
 const FIELD = `document.querySelector('#prop-synonyms-en-us')`
 const value = `(${FIELD}?.value ?? null)`
 const label = `(document.querySelector('label[for="prop-synonyms-en-us"]')?.textContent.trim() ?? '')`
-const qatUndo = `(document.querySelector('.qat button[aria-label="Undo"]')?.title ?? '')`
+const qatUndo = `(document.querySelector('.qat button[aria-label="Deshacer"]')?.title ?? '')`
 
 let session
 try {

@@ -132,8 +132,8 @@ try {
   await still('column fields', columnFields)
 
   // ---- Manage relationships, opened from the ribbon with Enter ----
-  await evaluate(`[...document.querySelectorAll('[role="tab"]')].find((t) => t.textContent.trim() === 'Modeling')?.click(), true`)
-  const ribbonButton = `button[title^="Manage relationships"]`
+  await evaluate(`[...document.querySelectorAll('[role="tab"]')].find((t) => t.textContent.trim() === 'Modelado')?.click(), true`)
+  const ribbonButton = `button[title^="Administrar relaciones"]`
   await waitFor(`!!document.querySelector(${js(ribbonButton)})`, 5000)
   await focus(ribbonButton)
   await enter()

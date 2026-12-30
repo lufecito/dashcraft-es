@@ -3,11 +3,20 @@
 // Add new surface records to both spreads below; English is the source and fallback text.
 
 import { openingEnglish, openingSpanish } from './opening.ts'
+import { shellEnglish, shellSpanish } from './shell.ts'
+import { ribbonEnglish, ribbonSpanish } from './ribbon.ts'
+import { statusEnglish, statusSpanish } from './status.ts'
 
 export const en = {
   ...openingEnglish,
+  ...shellEnglish,
+  ...ribbonEnglish,
+  ...statusEnglish,
 } as const
 
 export const es: Partial<Record<keyof typeof en, string>> = {
   ...openingSpanish,
+  ...shellSpanish,
+  ...ribbonSpanish,
+  ...statusSpanish,
 }

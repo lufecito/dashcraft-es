@@ -112,7 +112,7 @@
   /** A burst of edits (typing in the formula bar, undo after undo) lints once. */
   const LINT_DELAY_MS = 400
   let version = $state('')
-  let status = $state<{ message: string; isError: boolean }>({ message: 'Ready', isError: false })
+  let status = $state<{ message: string; isError: boolean }>({ message: t('app.status.ready'), isError: false })
   let toasts = $state<Toast[]>([])
 
   // Shell: ribbon, backstage (File), panes.
@@ -480,7 +480,7 @@
   const qat = $derived.by((): { save: QatAction; undo: QatAction; redo: QatAction } => {
     const titles = editing.historyTitles(history, isMac)
     return {
-      save: { enabled: canEdit && !saving, title: `Save (${isMac ? '⌘S' : 'Ctrl+S'})`, run: () => void saveDocument() },
+      save: { enabled: canEdit && !saving, title: t('app.qat.save', { shortcut: isMac ? '⌘S' : 'Ctrl+S' }), run: () => void saveDocument() },
       undo: { enabled: canEdit && !saving && (history?.canUndo ?? false), title: titles.undo, run: () => void stepHistory('undo') },
       redo: { enabled: canEdit && !saving && (history?.canRedo ?? false), title: titles.redo, run: () => void stepHistory('redo') },
     }
@@ -627,15 +627,15 @@
 
   const searchItems = $derived.by((): SearchItem[] => {
     const items: SearchItem[] = [
-      { kind: 'command', label: 'Open…', detail: 'File', icon: 'open', enabled: backend.hasBackend, run: () => void pickAndOpen('file') },
-      { kind: 'command', label: 'Open folder…', detail: 'File', icon: 'folder', enabled: backend.hasBackend, run: () => void pickAndOpen('folder') },
-      { kind: 'command', label: 'Save', detail: 'File', icon: 'save', enabled: canEdit && !saving, run: () => void saveDocument() },
-      { kind: 'command', label: 'Save as…', detail: 'File', icon: 'save', enabled: canEdit && !saving, run: () => void saveAsProject() },
-      { kind: 'command', label: 'Report view', detail: 'Views', icon: 'report', enabled: true, run: () => setView('report') },
-      { kind: 'command', label: 'Table view', detail: 'Views', icon: 'data', enabled: doc !== null, run: () => setView('table') },
-      { kind: 'command', label: 'Model view', detail: 'Views', icon: 'model', enabled: doc !== null, run: () => setView('model') },
-      { kind: 'command', label: 'DAX query view', detail: 'Views', icon: 'document', enabled: doc !== null, run: () => setView('dax') },
-      { kind: 'command', label: 'TMDL view', detail: 'Views', icon: 'document', enabled: doc !== null, run: () => setView('tmdl') },
+      { kind: 'command', label: t('app.search.open'), detail: t('app.search.detail.file'), icon: 'open', enabled: backend.hasBackend, run: () => void pickAndOpen('file') },
+      { kind: 'command', label: t('app.search.openFolder'), detail: t('app.search.detail.file'), icon: 'folder', enabled: backend.hasBackend, run: () => void pickAndOpen('folder') },
+      { kind: 'command', label: t('app.search.save'), detail: t('app.search.detail.file'), icon: 'save', enabled: canEdit && !saving, run: () => void saveDocument() },
+      { kind: 'command', label: t('app.search.saveAs'), detail: t('app.search.detail.file'), icon: 'save', enabled: canEdit && !saving, run: () => void saveAsProject() },
+      { kind: 'command', label: t('shell.view.report'), detail: t('app.search.detail.views'), icon: 'report', enabled: true, run: () => setView('report') },
+      { kind: 'command', label: t('shell.view.table'), detail: t('app.search.detail.views'), icon: 'data', enabled: doc !== null, run: () => setView('table') },
+      { kind: 'command', label: t('shell.view.model'), detail: t('app.search.detail.views'), icon: 'model', enabled: doc !== null, run: () => setView('model') },
+      { kind: 'command', label: t('shell.view.dax'), detail: t('app.search.detail.views'), icon: 'document', enabled: doc !== null, run: () => setView('dax') },
+      { kind: 'command', label: t('shell.view.tmdl'), detail: t('app.search.detail.views'), icon: 'document', enabled: doc !== null, run: () => setView('tmdl') },
     ]
     const seen = new Set<string>()
     for (const tab of ribbonTabs) {
@@ -645,11 +645,11 @@
         items.push({ kind: 'command', label: b.label, detail: tab.label, icon: b.icon, enabled: b.enabled && !!(b.onclick ?? b.menu), run: () => (b.onclick ? b.onclick() : (ribbonTab = tab.id)) })
       }
     }
-    for (const t of doc?.tree.tables ?? []) {
-      items.push({ kind: 'field', label: t.name, detail: 'Table', icon: 'table', enabled: true, run: () => void select(t.id) })
-      for (const m of t.measures) items.push({ kind: 'field', label: m.name, detail: `Measure · ${t.name}`, icon: 'measure', enabled: true, run: () => void select(m.id) })
-      for (const c of t.columns) {
-        if (c.kind !== 'rowNumber') items.push({ kind: 'field', label: c.name, detail: `Column · ${t.name}`, icon: c.kind === 'calculated' ? 'calcColumn' : 'column', enabled: true, run: () => void select(c.id) })
+    for (const table of doc?.tree.tables ?? []) {
+      items.push({ kind: 'field', label: table.name, detail: t('app.search.detail.table'), icon: 'table', enabled: true, run: () => void select(table.id) })
+      for (const m of table.measures) items.push({ kind: 'field', label: m.name, detail: t('app.search.detail.measure', { table: table.name }), icon: 'measure', enabled: true, run: () => void select(m.id) })
+      for (const c of table.columns) {
+        if (c.kind !== 'rowNumber') items.push({ kind: 'field', label: c.name, detail: t('app.search.detail.column', { table: table.name }), icon: c.kind === 'calculated' ? 'calcColumn' : 'column', enabled: true, run: () => void select(c.id) })
       }
     }
     return items
@@ -659,10 +659,10 @@
     if (!doc) return ''
     switch (activeView) {
       case 'report':
-        return report && page ? `Page ${pageIndex + 1} of ${report.pages.length}` : ''
+        return report && page ? t('app.status.pageOf', { current: pageIndex + 1, total: report.pages.length }) : ''
       case 'table': {
         if (!dataTable) return ''
-        if (!tableInfo) return `Table: ${dataTable.name}`
+        if (!tableInfo) return t('app.status.tableName', { name: dataTable.name })
         return tableview.tableStatusText({
           table: dataTable.name,
           rows: tableInfo.totalRows,
@@ -673,15 +673,17 @@
         })
       }
       case 'model':
-        return `${plural(doc.summary.counts.tables, 'table')}, ${plural(doc.summary.counts.relationships, 'relationship')}`
+        return `${plural(doc.summary.counts.tables, 'tabla')}, ${plural(doc.summary.counts.relationships, 'relación')}`
       case 'dax': {
-        const t = daxTabs.find((x) => x.id === daxActive)
-        if (!t) return ''
-        if (t.running) return `${t.name}: running…`
-        if (t.error) return `${t.name}: error`
-        if (t.cancelled) return `${t.name}: cancelled`
-        const r = t.result?.tables[t.resultIndex] ?? t.result?.tables[0]
-        return r && t.result ? `${t.name}: ${plural(r.totalRows, 'row')} in ${t.result.durationMs.toLocaleString()} ms` : t.name
+        const tab = daxTabs.find((x) => x.id === daxActive)
+        if (!tab) return ''
+        if (tab.running) return t('app.status.daxRunning', { name: tab.name })
+        if (tab.error) return t('app.status.daxError', { name: tab.name })
+        if (tab.cancelled) return t('app.status.daxCancelled', { name: tab.name })
+        const r = tab.result?.tables[tab.resultIndex] ?? tab.result?.tables[0]
+        return r && tab.result
+          ? t('app.status.daxRows', { name: tab.name, rows: plural(r.totalRows, 'fila'), ms: tab.result.durationMs.toLocaleString('es') })
+          : tab.name
       }
       case 'tmdl':
         return tmdlPath ?? ''
@@ -697,11 +699,11 @@
           zoomMode = 'custom'
         },
         onfit: () => (zoomMode = 'fitPage'),
-        fitTitle: 'Fit to page',
+        fitTitle: t('app.status.fitToPage'),
       }
     }
     if (activeView === 'model' && localModel) {
-      return { percent: modelZoom, onzoom: (p) => (modelZoom = p), onfit: () => (modelFitToken += 1), fitTitle: 'Fit to screen' }
+      return { percent: modelZoom, onzoom: (p) => (modelZoom = p), onfit: () => (modelFitToken += 1), fitTitle: t('app.status.fitToScreen') }
     }
     return null
   })
@@ -709,18 +711,38 @@
   const dataStatus = $derived.by((): DataStatus | null => {
     if (!doc || !localModel) return null
     if (run && refreshing) {
-      return { label: `Refreshing ${runCounts?.done ?? 0}/${runCounts?.total || '…'}`, title: 'Refresh in progress: show the details', tone: 'warn', onclick: () => (refreshPanelOpen = true) }
+      return {
+        label: t('app.data.refreshing', { done: runCounts?.done ?? 0, total: runCounts?.total || '…' }),
+        title: t('app.data.refreshingTitle'),
+        tone: 'warn',
+        onclick: () => (refreshPanelOpen = true),
+      }
     }
     if (run && (run.outcome === 'failed' || run.outcome === 'error')) {
       const failed = run.entries.filter((e) => e.state === 'error' || e.state === 'partial').length
-      return { label: `Refresh: ${plural(failed || 1, 'error')}`, title: 'The last refresh had errors: show them', tone: 'error', onclick: () => (refreshPanelOpen = true) }
+      return {
+        label: t('app.data.refreshErrors', { errors: plural(failed || 1, 'error') }),
+        title: t('app.data.refreshErrorsTitle'),
+        tone: 'error',
+        onclick: () => (refreshPanelOpen = true),
+      }
     }
-    if (cacheNote) return { label: 'Cached data', title: `Loaded from .pbi/cache.abf${cacheNote.asOf ? ` (as of ${cacheNote.asOf})` : ''}`, tone: 'warn' }
+    if (cacheNote) {
+      return {
+        label: t('app.data.cached'),
+        title: t('app.data.cachedTitle', { asOf: cacheNote.asOf ? t('app.data.asOf', { asOf: cacheNote.asOf }) : '' }),
+        tone: 'warn',
+      }
+    }
     if (dataLoaded) {
       const loaded = statuses.filter((s) => s.loaded)
-      return { label: 'Data loaded', title: loaded.map((s) => `${s.name}: ${s.rows.toLocaleString()} rows`).join('\n'), tone: 'ok' }
+      return {
+        label: t('app.data.loaded'),
+        title: loaded.map((s) => t('app.data.loadedRows', { name: s.name, rows: s.rows.toLocaleString('es') })).join('\n'),
+        tone: 'ok',
+      }
     }
-    return { label: 'No data loaded', title: 'Use Home → Refresh to load the data offline', tone: 'none' }
+    return { label: t('app.data.none'), title: t('app.data.noneTitle'), tone: 'none' }
   })
 
   // ---------------------------------------------------------------------------------------------
@@ -740,6 +762,27 @@
   function fail(message: string) {
     status = { message, isError: true }
     toast('error', message)
+  }
+
+  function notes(warnings: string[]): string {
+    return warnings.map((w) => t('app.status.note', { note: w })).join('')
+  }
+
+  function kindLabel(kind: string): string {
+    switch (kind) {
+      case 'table':
+        return t('app.kind.table')
+      case 'column':
+        return t('app.kind.column')
+      case 'measure':
+        return t('app.kind.measure')
+      case 'hierarchy':
+        return t('app.kind.hierarchy')
+      case 'relationship':
+        return t('app.kind.relationship')
+      default:
+        return kind
+    }
   }
 
   function defaultQuery(): string {
@@ -902,7 +945,7 @@
     csvTarget = null
     cacheNote = null
     templateNote = false
-    status = { message: 'Ready', isError: false }
+    status = { message: t('app.status.ready'), isError: false }
   }
 
   async function refreshRecent() {
@@ -938,7 +981,7 @@
   }
 
   async function setSynonyms(o: SynonymObject, field: SynonymField, text: string): Promise<string | null> {
-    if (!canEdit || !doc) return 'This document cannot be edited: it has no local model.'
+    if (!canEdit || !doc) return t('app.error.readOnly')
     const params = synonymsParams(doc.summary.docId, field, o, text)
     const result = await ops.modelSynonymsSet(params)
     if (!result.ok) return result.error
@@ -1068,7 +1111,7 @@
 
   /** Applies `edits` as one undo step; resolves an error message, or `null` once the views show it. */
   async function applyEdits(edits: Edit[], label: string): Promise<string | null> {
-    if (!canEdit) return 'This document cannot be edited: it has no local model.'
+    if (!canEdit) return t('app.error.readOnly')
     const result = await backend.applyEdits(edits, label)
     if (!result.ok) return result.error
     const warnings = [...(result.value.warnings ?? [])]
@@ -1076,7 +1119,7 @@
       warnings.push(...modeling.conversionWarnings(result.value.recalculated ?? []))
     }
     status = { message: label, isError: false }
-    if (warnings.length > 0) toast('warning', `${label}.${warnings.map((w) => ` Note: ${w}.`).join('')}`)
+    if (warnings.length > 0) toast('warning', `${label}.${notes(warnings)}`)
     await afterEdit()
     return null
   }
@@ -1086,13 +1129,14 @@
    * one undo step; DAX, M and report fields that use the object follow. Resolves an error or `null`.
    */
   async function renameObject(objectId: number, name: string, newName: string): Promise<string | null> {
-    if (!canEdit || !doc) return 'This document cannot be edited: it has no local model.'
+    if (!canEdit || !doc) return t('app.error.readOnly')
     const result = await ops.modelObjectRename({ docId: doc.summary.docId, objectId, newName })
     if (!result.ok) return result.error
     const out = result.value
     const rewritten = out.rewrites.length + (out.mRewrites?.length ?? 0)
-    status = { message: `Renamed '${name}' to '${out.newName}'${rewritten > 0 ? ` (${plural(rewritten, 'expression')} updated)` : ''}`, isError: false }
-    if (out.warnings.length > 0) toast('warning', `Renamed '${name}'.${out.warnings.map((w) => ` Note: ${w}.`).join('')}`)
+    const more = rewritten > 0 ? t('app.status.renamedMore', { count: plural(rewritten, 'expresión') }) : ''
+    status = { message: t('app.status.renamed', { name, newName: out.newName, more }), isError: false }
+    if (out.warnings.length > 0) toast('warning', t('app.status.renamedWarn', { name, notes: notes(out.warnings) }))
     await afterEdit()
     return null
   }
@@ -1107,7 +1151,7 @@
    */
   async function deleteObject(kind: DeleteKind, id: number) {
     if (!canEdit || !doc) {
-      fail('This document cannot be edited: it has no local model.')
+      fail(t('app.error.readOnly'))
       return
     }
     const docId = doc.summary.docId
@@ -1128,7 +1172,13 @@
       detailsError = null
       ++detailsSeq
     }
-    status = { message: check.kind === 'relationship' ? `Deleted the relationship ${check.name}` : `Deleted ${check.kind} '${check.name}'`, isError: false }
+    status = {
+      message:
+        check.kind === 'relationship'
+          ? t('app.status.deletedRelationship', { name: check.name })
+          : t('app.status.deletedObject', { kind: kindLabel(check.kind), name: check.name }),
+      isError: false,
+    }
     await afterEdit()
   }
 
@@ -1221,7 +1271,7 @@
 
   /** Manage relationships: `model.relationship.validate` of a change before it is applied. */
   async function validateRelationship(check: RelationshipEditParam): Promise<modeling.Validation | string> {
-    if (!canEdit || !doc) return 'This document cannot be edited: it has no local model.'
+    if (!canEdit || !doc) return t('app.error.readOnly')
     const result = await ops.modelRelationshipValidate({ docId: doc.summary.docId, edit: check })
     if (!result.ok) return result.error
     return {
@@ -1233,14 +1283,14 @@
 
   /** Manage relationships → Delete: what uses the relationship (`model.relationship.delete` dry run). */
   async function relationshipDependents(relationshipId: number): Promise<DependentOut[] | string> {
-    if (!canEdit || !doc) return 'This document cannot be edited: it has no local model.'
+    if (!canEdit || !doc) return t('app.error.readOnly')
     const result = await ops.modelRelationshipDelete({ docId: doc.summary.docId, relationshipId, dryRun: true })
     return result.ok ? (result.value.dependents ?? []) : result.error
   }
 
   /** Manage relationships → Autodetect: `model.relationship.detect` creates what it finds, one undo step. */
   async function detectRelationships(): Promise<string> {
-    if (!canEdit || !doc) return 'This document cannot be edited: it has no local model.'
+    if (!canEdit || !doc) return t('app.error.readOnly')
     const docId = doc.summary.docId
     const result = await ops.modelRelationshipDetect({ docId, apply: true })
     if (!result.ok) return result.error
@@ -1249,7 +1299,7 @@
     const unloaded = result.value.unloaded.length > 0 ? ` Not looked at (no data loaded; refresh first): ${result.value.unloaded.join(', ')}.` : ''
     if (docId !== doc?.summary.docId) return message
     if (result.value.applied) {
-      status = { message: `Autodetect: ${message}`, isError: false }
+      status = { message: t('app.status.autodetect', { message }), isError: false }
       await afterEdit()
     }
     return `${message}${unloaded}`
@@ -1307,7 +1357,7 @@
     const table = modeling.newMeasureTable(tables, preferred)
     const blocker = modeling.newMeasureBlocker(table, canEdit)
     if (blocker || !table) {
-      status = { message: blocker ?? 'The model has no table to hold a measure', isError: true }
+      status = { message: blocker ?? t('app.status.noTableForMeasure'), isError: true }
       return
     }
     if (activeView !== 'report' && activeView !== 'table') setView(report ? 'report' : 'table')
@@ -1330,7 +1380,7 @@
   async function commitNewObject(text: string): Promise<string | null> {
     const pending = newObject
     if (!pending || !doc) return 'Choose New column, New measure or New table again: the object to create is gone.'
-    if (!canEdit) return 'This document cannot be edited: it has no local model.'
+    if (!canEdit) return t('app.error.readOnly')
     const parsed = editing.parseFormula(text)
     if (!parsed.ok) return parsed.error
     const docId = doc.summary.docId
@@ -1351,7 +1401,7 @@
     }
     if (docId !== doc?.summary.docId) return null
     status = { message: created.label, isError: false }
-    if (created.warnings.length > 0) toast('warning', `${created.label}.${created.warnings.map((w) => ` Note: ${w}.`).join('')}`)
+    if (created.warnings.length > 0) toast('warning', `${created.label}.${notes(created.warnings)}`)
     // Selected away while it was being created: keep that selection.
     if (newObject?.key !== pending.key) {
       await afterEdit()
@@ -1411,7 +1461,7 @@
   /** Measure tools → KPI and the Properties pane: the KPI dialog with the measure's KPI. */
   async function openKpi(measure: MeasureDto) {
     if (!canEdit || !doc) {
-      fail('This document cannot be edited: it has no local model.')
+      fail(t('app.error.readOnly'))
       return
     }
     const docId = doc.summary.docId
@@ -1427,12 +1477,12 @@
 
   /** The KPI dialog's OK or Remove KPI: `model.measure.kpi.set` as one undo step. */
   async function applyKpi(measureId: number, name: string, params: Omit<KpiSetParams, 'docId' | 'measureId'>): Promise<string | null> {
-    if (!canEdit || !doc) return 'This document cannot be edited: it has no local model.'
+    if (!canEdit || !doc) return t('app.error.readOnly')
     const result = await ops.modelMeasureKpiSet({ ...params, docId: doc.summary.docId, measureId })
     if (!result.ok) return result.error
     const label = params.remove ? `Remove the KPI of measure '${name}'` : `Change the KPI of measure '${name}'`
     status = { message: label, isError: false }
-    if (result.value.warnings.length > 0) toast('warning', `${label}.${result.value.warnings.map((w) => ` Note: ${w}.`).join('')}`)
+    if (result.value.warnings.length > 0) toast('warning', `${label}.${notes(result.value.warnings)}`)
     await afterEdit()
     return null
   }
@@ -1454,7 +1504,7 @@
 
   /** The dialog's check of a date column: `model.table.markAsDate` with `dryRun`. */
   async function validateDateTable(tableId: number, dateColumn: string): Promise<DateTableValidationOut | string> {
-    if (!canEdit || !doc) return 'This document cannot be edited: it has no local model.'
+    if (!canEdit || !doc) return t('app.error.readOnly')
     const result = await ops.modelTableMarkAsDate({ docId: doc.summary.docId, tableId, dateColumn, dryRun: true })
     if (!result.ok) return result.error
     return result.value.validation ?? 'The date column could not be validated.'
@@ -1462,7 +1512,7 @@
 
   /** Marks (`dateColumn`) or unmarks (`null`) a date table as one undo step; resolves an error message, or `null`. */
   async function applyDateTable(tableId: number, dateColumn: string | null, label: string): Promise<string | null> {
-    if (!canEdit || !doc) return 'This document cannot be edited: it has no local model.'
+    if (!canEdit || !doc) return t('app.error.readOnly')
     const result = await ops.modelTableMarkAsDate({ docId: doc.summary.docId, tableId, dateColumn })
     if (!result.ok) return result.error
     if (!result.value.changed) return null
@@ -1504,12 +1554,12 @@
    * table's content (`model.enterData.update`) as one undo step, then selects the table.
    */
   async function loadEnterData(tableId: number | null, name: string, content: ReturnType<typeof enterData.enterDataParams>): Promise<string | null> {
-    if (!doc || !canEdit) return 'This document cannot be edited: it has no local model.'
+    if (!doc || !canEdit) return t('app.error.readOnly')
     const docId = doc.summary.docId
     const result = tableId === null ? await ops.modelEnterData({ docId, name, ...content }) : await ops.modelEnterDataUpdate({ docId, tableId, ...content })
     if (!result.ok) return result.error
     if (docId !== doc?.summary.docId) return null
-    status = { message: tableId === null ? `Create table '${result.value.name}'` : `Edit data of '${result.value.name}'`, isError: false }
+    status = { message: tableId === null ? t('app.status.createTable', { name: result.value.name }) : t('app.status.editData', { name: result.value.name }), isError: false }
     selected = result.value.tableId
     newObject = null
     await afterEdit()
@@ -1538,13 +1588,13 @@
 
   /** OK in the Groups dialog: creates the group column (`model.group.create`) or redefines it (`model.group.update`), then selects it. */
   async function applyGroup(info: GroupGetOut, params: groups.GroupDefinitionParams): Promise<string | null> {
-    if (!doc || !canEdit) return 'This document cannot be edited: it has no local model.'
+    if (!doc || !canEdit) return t('app.error.readOnly')
     const docId = doc.summary.docId
     const request = { docId, columnId: info.columnId, ...params }
     const result = info.isGroup ? await ops.modelGroupUpdate(request) : await ops.modelGroupCreate(request)
     if (!result.ok) return result.error
     if (docId !== doc?.summary.docId) return null
-    status = { message: info.isGroup ? `Edit group '${result.value.name}'` : `New group '${result.value.name}'`, isError: false }
+    status = { message: info.isGroup ? t('app.status.editGroup', { name: result.value.name }) : t('app.status.newGroup', { name: result.value.name }), isError: false }
     selected = result.value.columnId
     newObject = null
     await afterEdit()
@@ -1597,13 +1647,13 @@
 
   /** OK in the Parameters dialog: creates the field parameter or redefines it (one undo step), then selects its table. */
   async function applyFieldParameter(info: FieldParameterOut | null, name: string, fields: FieldParameterFieldParam[]): Promise<string | null> {
-    if (!doc || !canEdit) return 'This document cannot be edited: it has no local model.'
+    if (!doc || !canEdit) return t('app.error.readOnly')
     const docId = doc.summary.docId
     const result = info === null ? await ops.modelFieldParameterCreate({ docId, name, fields }) : await ops.modelFieldParameterUpdate({ docId, tableId: info.tableId, fields })
     if (!result.ok) return result.error
     if (docId !== doc?.summary.docId) return null
     const p = result.value.parameter
-    status = { message: info === null ? `New field parameter '${p.name}'` : `Edit field parameter '${p.name}'`, isError: false }
+    status = { message: info === null ? t('app.status.newFieldParameter', { name: p.name }) : t('app.status.editFieldParameter', { name: p.name }), isError: false }
     newObject = null
     await afterEdit()
     await select(p.tableId)
@@ -1623,7 +1673,7 @@
 
   /** Create in the numeric range dialog: the table, measure and slider in one undo step, then selects the table. */
   async function applyWhatIf(target: { report: string; page: string } | null, params: Omit<CreateWhatIfParams, 'docId'>): Promise<string | null> {
-    if (!doc || !canEdit) return 'This document cannot be edited: it has no local model.'
+    if (!doc || !canEdit) return t('app.error.readOnly')
     const docId = doc.summary.docId
     const addSlicer = params.addSlicer === true && target !== null
     const result = await ops.modelWhatIfCreate({ ...params, docId, addSlicer, report: addSlicer ? target?.report : null, page: addSlicer ? target?.page : null })
@@ -1631,7 +1681,10 @@
     if (docId !== doc?.summary.docId) return null
     const p = result.value.parameter
     const warning = result.value.warnings?.[0]
-    status = { message: warning ? `New what-if parameter '${p.name}': ${warning}` : `New what-if parameter '${p.name}'`, isError: false }
+    status = {
+      message: warning ? t('app.status.newWhatIfWarning', { name: p.name, warning }) : t('app.status.newWhatIf', { name: p.name }),
+      isError: false,
+    }
     newObject = null
     await afterEdit()
     await select(p.tableId)
@@ -1675,7 +1728,7 @@
    * warnings; `item` selects that item afterwards (`null` none, `undefined` keeps the selection).
    */
   async function calcEdit(label: string, run: (docId: string) => Promise<CalcEditResult>, item?: string | null): Promise<string | null> {
-    if (!canEdit || !doc) return 'This document cannot be edited: it has no local model.'
+    if (!canEdit || !doc) return t('app.error.readOnly')
     const docId = doc.summary.docId
     const result = await run(docId)
     if (!result.ok) return result.error
@@ -1685,7 +1738,7 @@
     if (item !== undefined) calcItem = item === null ? null : { tableId: group.tableId, name: item }
     status = { message: label, isError: false }
     const warnings = result.value.warnings ?? []
-    if (warnings.length > 0) toast('warning', `${label}.${warnings.map((w) => ` Note: ${w}.`).join('')}`)
+    if (warnings.length > 0) toast('warning', `${label}.${notes(warnings)}`)
     await afterEdit()
     return null
   }
@@ -1758,7 +1811,7 @@
     }
     if (docId !== doc?.summary.docId) return
     const g = result.value.group
-    status = { message: `New calculation group '${g.name}'`, isError: false }
+    status = { message: t('app.status.newCalcGroup', { name: g.name }), isError: false }
     calcGroup = g
     newObject = null
     await afterEdit()
@@ -1800,7 +1853,7 @@
       fail(r.error)
       return
     }
-    status = { message: 'Moved visual', isError: false }
+    status = { message: t('app.status.movedVisual'), isError: false }
     await afterEdit()
   }
 
@@ -1825,7 +1878,7 @@
       fail(rr.error)
       return
     }
-    status = { message: 'Resized visual', isError: false }
+    status = { message: t('app.status.resizedVisual'), isError: false }
     await afterEdit()
   }
 
@@ -1838,7 +1891,7 @@
       return
     }
     if (selectedVisualId === visualId) selectedVisualId = null
-    status = { message: 'Deleted visual', isError: false }
+    status = { message: t('app.status.deletedVisual'), isError: false }
     await afterEdit()
   }
 
@@ -1849,7 +1902,7 @@
       fail(r.error)
       return
     }
-    status = { message: `Added ${r.value.displayName}`, isError: false }
+    status = { message: t('app.status.added', { name: r.value.displayName }), isError: false }
     await afterEdit()
     const created = report?.pages.find((p) => p.name === r.value.page)
     if (created) selectPage(created.id)
@@ -1862,7 +1915,7 @@
       fail(r.error)
       return
     }
-    status = { message: `Renamed page to ${r.value.displayName}`, isError: false }
+    status = { message: t('app.status.renamedPage', { name: r.value.displayName }), isError: false }
     await afterEdit()
   }
 
@@ -1873,7 +1926,7 @@
       fail(r.error)
       return
     }
-    status = { message: 'Deleted page', isError: false }
+    status = { message: t('app.status.deletedPage'), isError: false }
     await afterEdit()
   }
 
@@ -1885,7 +1938,7 @@
     const label = (direction === 'undo' ? h?.undoLabel : h?.redoLabel) ?? 'the last edit'
     const result = direction === 'undo' ? await backend.undo() : await backend.redo()
     if (result.ok) {
-      status = { message: `${direction === 'undo' ? 'Undid' : 'Redid'} ${label}`, isError: false }
+      status = { message: t(direction === 'undo' ? 'app.status.undid' : 'app.status.redid', { label }), isError: false }
       await afterEdit()
     } else fail(result.error)
     stepping = false
@@ -1943,7 +1996,7 @@
     if (!editing.canSaveInPlace(doc.summary.format)) return saveAsProject(true)
     const fileName = doc.summary.fileName
     saving = true
-    status = { message: `Saving ${fileName}…`, isError: false }
+    status = { message: t('app.status.saving', { fileName }), isError: false }
     // Like Desktop, the file keeps the slicer and filter state it is saved with.
     const state = await backend.persistState()
     if (!state.ok) {
@@ -1963,7 +2016,7 @@
       )
       if (choice !== 'overwrite') {
         saving = false
-        status = { message: 'Save cancelled', isError: false }
+        status = { message: t('app.status.saveCancelled'), isError: false }
         return false
       }
       result = await backend.save(true)
@@ -1975,8 +2028,15 @@
       return false
     }
     const saved = result.value
-    const deleted = saved.deleted.length > 0 ? `, ${plural(saved.deleted.length, 'file')} deleted` : ''
-    status = { message: `Saved ${fileName}: ${plural(saved.written.length, 'file')} written${deleted}`, isError: false }
+    const deleted = saved.deleted.length > 0 ? t('app.status.deletedFiles', { files: plural(saved.deleted.length, 'archivo', 'archivos') }) : ''
+    status = {
+      message: t('app.status.saved', {
+        fileName,
+        written: plural(saved.written.length, 'archivo', 'archivos'),
+        deleted,
+      }),
+      isError: false,
+    }
     await documentSaved()
     return true
   }
@@ -2011,7 +2071,7 @@
     }
     if (!folder) return false
     saving = true
-    status = { message: `Saving as a project in ${folder}…`, isError: false }
+    status = { message: t('app.status.savingAs', { folder }), isError: false }
     const state = await backend.persistState()
     if (!state.ok) {
       saving = false
@@ -2030,7 +2090,7 @@
       )
       if (choice !== 'overwrite') {
         saving = false
-        status = { message: 'Save cancelled', isError: false }
+        status = { message: t('app.status.saveCancelled'), isError: false }
         return false
       }
       result = await backend.saveAs(folder, true)
@@ -2045,8 +2105,8 @@
     externalUntracked = null
     await afterEdit()
     void refreshRecent()
-    status = { message: `Saved as ${saved.pbipFile} in ${saved.projectDir}`, isError: false }
-    toast(saved.warnings.length > 0 ? 'warning' : 'info', `Saved as ${saved.pbipFile}.${saved.warnings.map((w) => ` Note: ${w}.`).join('')}`)
+    status = { message: t('app.status.savedAs', { file: saved.pbipFile, dir: saved.projectDir }), isError: false }
+    toast(saved.warnings.length > 0 ? 'warning' : 'info', t('app.status.savedAsToast', { file: saved.pbipFile, notes: notes(saved.warnings) }))
     return true
   }
 
@@ -2059,7 +2119,7 @@
     viewAsOpen = false
     if (security) security = { ...security, viewAs: result.viewAs }
     const view = result.viewAs
-    status = { message: view.active ? `Now viewing as ${viewAsLabel(view)}` : 'Stopped viewing as: all rows and objects are shown again', isError: false }
+    status = { message: view.active ? t('app.status.nowViewing', { label: viewAsLabel(view) }) : t('app.status.stoppedViewing'), isError: false }
     toast('info', status.message)
     void dataChanged()
   }
@@ -2120,7 +2180,13 @@
     // Loading saved data is quick and quiet: the panel opens only if something fails.
     refreshPanelOpen = !fromCache
     status = {
-      message: pbipCache ? 'Loading cached data…' : fromCache ? 'Loading data…' : tables ? `Refreshing ${tables.join(', ')}…` : 'Refreshing all tables…',
+      message: pbipCache
+        ? t('app.status.loadingCached')
+        : fromCache
+          ? t('app.status.loadingData')
+          : tables
+            ? t('app.status.refreshingTables', { tables: tables.join(', ') })
+            : t('app.status.refreshingAll'),
       isError: false,
     }
     const result = await backend.refresh(tables, source, (event) => {
@@ -2134,25 +2200,28 @@
       const seconds = (report.durationMs / 1000).toFixed(1)
       if (pbipCache) cacheNote = { asOf }
       else if (report.ok && tables === null) cacheNote = null
+      const tablesText = plural(report.tables.length, 'tabla')
+      const asOfText = asOf ? t('app.data.asOf', { asOf }) : ''
       const done = pbipCache
-        ? `Loaded cached data${asOf ? ` (as of ${asOf})` : ''}: ${plural(report.tables.length, 'table')} in ${seconds} s`
+        ? t('app.status.loadedCached', { asOf: asOfText, tables: tablesText, seconds })
         : fromCache
-          ? `Loaded ${plural(report.tables.length, 'table')} in ${seconds} s`
-          : `Refreshed ${plural(report.tables.length, 'table')} in ${seconds} s`
+          ? t('app.status.loaded', { tables: tablesText, seconds })
+          : t('app.status.refreshed', { tables: tablesText, seconds })
       if (report.ok) {
         status = { message: done, isError: false }
         refreshPanelOpen = false
         toast('info', status.message)
       } else {
+        const prefix = pbipCache ? t('app.status.cachedLoaded') : fromCache ? t('app.status.dataLoaded') : t('app.status.refreshFinished')
         status = {
-          message: `${pbipCache ? 'Cached data loaded' : fromCache ? 'Data loaded' : 'Refresh finished'} in ${seconds} s: ${plural(failed, 'table')} with errors`,
+          message: t('app.status.refreshSummaryErrors', { prefix, seconds, failed: plural(failed, 'tabla') }),
           isError: true,
         }
         refreshPanelOpen = true
       }
     } else if (result.kind === 'cancelled') {
       run = stopRun(run, 'cancelled')
-      status = { message: 'Refresh cancelled — the previous data is kept', isError: false }
+      status = { message: t('app.status.refreshCancelled'), isError: false }
     } else {
       run = stopRun(run, 'error', result.error)
       fail(result.error)
@@ -2177,9 +2246,9 @@
         return
       }
       blobMap = result.value
-      toast('info', `Blob map ${baseName(path)} will be used by the next refresh.`)
+      toast('info', t('app.status.blobMapSet', { file: baseName(path) }))
     } catch (e) {
-      fail(`Open dialog failed: ${String(e)}`)
+      fail(t('opening.dialogFailed', { error: String(e) }))
     }
   }
 
@@ -2187,7 +2256,7 @@
     const result = await backend.setBlobMap(null)
     if (result.ok) {
       blobMap = result.value
-      toast('info', 'Blob map cleared: blob sources are offline.')
+      toast('info', t('app.status.blobMapCleared'))
     } else fail(result.error)
   }
 
@@ -2195,9 +2264,9 @@
     csvTarget = null
     if (run) run = applyReport(run, result.report, false)
     const warnings = result.report.diagnostics.filter((d) => d.severity !== 'info')
-    const message = `Loaded ${plural(result.rows, 'row')} into ${table} from CSV`
+    const message = t('app.status.csvLoaded', { rows: plural(result.rows, 'fila'), table })
     status = { message, isError: false }
-    toast(warnings.length > 0 ? 'warning' : 'info', `${message}${warnings.length > 0 ? ` (${plural(warnings.length, 'warning')}: ${warnings[0].message})` : ''}.`)
+    toast(warnings.length > 0 ? 'warning' : 'info', `${message}${warnings.length > 0 ? ` (${plural(warnings.length, 'advertencia')}: ${warnings[0].message})` : ''}.`)
     void dataChanged()
   }
 
@@ -2323,7 +2392,7 @@
 
   function canvasRendered(dto: RenderedPage) {
     if (dto.report !== report?.name || dto.page !== page?.name) return
-    if (!canvasInfo && dto.warnings.length > 0) toast('warning', `Saved slicer selection not applied: ${dto.warnings[0]}`)
+    if (!canvasInfo && dto.warnings.length > 0) toast('warning', t('app.status.slicerNotApplied', { warning: dto.warnings[0] }))
     canvasInfo = dto
     // Only a changed filter context re-evaluates the Measures panel (not every scroll).
     if (JSON.stringify(dto.effectiveFilters) !== JSON.stringify(canvasFilters)) canvasFilters = dto.effectiveFilters
@@ -2334,7 +2403,7 @@
       case 'back': {
         const previous = navHistory.at(-1)
         if (previous == null || !reports.some((r) => r.id === previous.report && r.pages.some((p) => p.id === previous.page))) {
-          toast('info', 'There is no previous page to go back to.')
+          toast('info', t('app.status.noPreviousPage'))
           return
         }
         navHistory = navHistory.slice(0, -1)
@@ -2344,7 +2413,7 @@
       case 'navigate': {
         const target = report ? backend.pageIdOf(report.id, action.page) : null
         if (target != null) selectPage(target)
-        else toast('info', `The page ${action.displayName} is not in this report.`)
+        else toast('info', t('app.status.pageNotInReport', { page: action.displayName }))
         break
       }
       case 'webUrl':
@@ -2365,13 +2434,18 @@
         const toReport = action.report ? backend.reportIdOf(action.report) : (report?.id ?? null)
         const target = toReport != null ? backend.pageIdOf(toReport, action.page) : null
         if (toReport == null || target == null) {
-          toast('info', `The page ${action.displayName} is not in ${action.report ? `the report ${action.report}` : 'this report'}.`)
+          toast(
+            'info',
+            action.report
+              ? t('app.status.pageNotInNamedReport', { page: action.displayName, report: action.report })
+              : t('app.status.pageNotInReport', { page: action.displayName }),
+          )
           break
         }
         showPage(toReport, target)
         const skipped = action.notApplied ?? []
         status = {
-          message: `Drilled through to ${action.displayName}${skipped.length > 0 ? `; filters not kept: ${skipped.join(', ')}` : ''}`,
+          message: `${t('app.status.drilledThrough', { page: action.displayName })}${skipped.length > 0 ? t('app.status.filtersNotKept', { filters: skipped.join(', ') }) : ''}`,
           isError: false,
         }
         break
@@ -2383,7 +2457,7 @@
   }
 
   function bookmarkMessage(name: string, skipped: string[]): string {
-    return `Bookmark ${name} applied${skipped.length > 0 ? `; not applied yet: ${skipped.join(', ')}` : ''}`
+    return `${t('app.status.bookmarkApplied', { name })}${skipped.length > 0 ? t('app.status.bookmarkSkipped', { skipped: skipped.join(', ') }) : ''}`
   }
 
   // The Bookmarks pane lists the current report's bookmarks; they are read when it opens.
@@ -2449,7 +2523,7 @@
 
   function exitSlideshow() {
     slideshow = null
-    status = { message: 'Bookmark slideshow closed', isError: false }
+    status = { message: t('app.status.slideshowClosed'), isError: false }
     document.querySelector<HTMLButtonElement>('.bookmarks button.view')?.focus()
   }
 
@@ -2466,7 +2540,7 @@
     const result = await backend.resetPage(report.id, page.id)
     if (result.ok) {
       canvasIncoming = result.value
-      status = { message: 'Reset to default: the report’s saved slicer selections', isError: false }
+      status = { message: t('app.status.resetDefault'), isError: false }
     } else if (result.kind !== 'cancelled') fail(result.error)
   }
 
@@ -2485,9 +2559,9 @@
   async function copyLink(url: string) {
     try {
       await navigator.clipboard.writeText(url)
-      toast('info', 'Link copied.')
+      toast('info', t('app.status.linkCopied'))
     } catch {
-      toast('warning', 'The link could not be copied; select it and copy it manually.')
+      toast('warning', t('app.status.linkCopyFailed'))
     }
   }
 
@@ -2730,9 +2804,18 @@
       showDocument(views)
       const name = views.summary.fileName
       if (failed) {
-        toast('warning', `Restored ${replayed} of ${plural(edits, 'edit')} of ${name}: ${failed.command} failed (${failed.message}). Its recovery file is kept until you discard it.`)
+        toast(
+          'warning',
+          t('app.status.restoreFailed', {
+            replayed: replayed.toLocaleString('es'),
+            edits: plural(edits, 'edición'),
+            name,
+            command: failed.command,
+            message: failed.message,
+          }),
+        )
       } else {
-        done = `Restored ${plural(edits, 'unsaved edit')} of ${name}: save to keep them`
+        done = t('app.status.restored', { edits: plural(edits, 'cambio sin guardar', 'cambios sin guardar'), name })
       }
     } finally {
       recoveryPending = null
@@ -2796,8 +2879,11 @@
         // The bar's own status role is not announced when it appears with its text: the status
         // bar's live region says it, once the bar is in place (NVDA may drop a live-region change
         // made in the same frame as the bar's insertion).
-        const what = changes.length === 1 ? `${changes[0].path} was` : `${changes.length} project files were`
-        const message = `Files changed on disk: ${what} changed by another program. Reload, Keep mine or Compare in the bar below the ribbon.`
+        const detail =
+          changes.length === 1
+            ? t('app.external.oneStatus', { path: changes[0].path })
+            : t('app.external.otherStatus', { count: changes.length })
+        const message = t('app.external.status', { detail })
         void (async () => {
           await new Promise((resolve) => setTimeout(resolve, ANNOUNCE_DELAY_MS))
           if (external?.key === key) status = { message, isError: false }
@@ -2832,7 +2918,7 @@
     reloading = true
     externalEpoch += 1
     busy = true
-    busyLabel = `Reloading ${fileName}…`
+    busyLabel = t('app.status.reloading', { fileName })
     status = { message: busyLabel, isError: false }
     try {
       const result = await backend.reloadDocument(dirty)
@@ -2843,7 +2929,7 @@
       }
       showDocument(result.value)
       await focusAfterBar()
-      if (seq === openSeq) void announce(`Reloaded ${fileName} from disk`)
+      if (seq === openSeq) void announce(t('app.status.reloaded', { fileName }))
     } finally {
       reloading = false
       if (seq === openSeq) busy = false
@@ -2854,7 +2940,7 @@
   function keepMine() {
     compare = null
     externalKept = external?.key ?? null
-    status = { message: 'Kept your version: Save asks before overwriting the files changed on disk', isError: false }
+    status = { message: t('app.status.keptMine'), isError: false }
     void focusAfterBar()
   }
 
@@ -2897,7 +2983,7 @@
     try {
       path = await backend.pickPath(kind, kind === 'folder' ? 'Compare with a PBIP or TMDL folder' : 'Compare with a Power BI file')
     } catch (e) {
-      fail(`Open dialog failed: ${String(e)}`)
+      fail(t('opening.dialogFailed', { error: String(e) }))
       return
     }
     if (!path || docId !== doc?.summary.docId) return
@@ -2943,18 +3029,18 @@
         const folder = await backend.pickFolder('Export as a Power BI project: choose an empty folder')
         if (!folder) return
         const result = await backend.exportPbip(folder)
-        if (result.ok) toast('info', `Exported ${plural(result.value.files.length, 'file')} to ${folder}.`)
+        if (result.ok) toast('info', t('app.status.exportedFiles', { files: plural(result.value.files.length, 'archivo', 'archivos'), folder }))
         else fail(result.error)
       } else {
         const path = await backend.pickSavePath('Export as a Power BI template', `${stem}.pbit`, [{ name: 'Power BI template', extensions: ['pbit'] }])
         if (!path) return
         const result = await backend.exportPbit(path, report?.id ?? null)
-        if (result.ok) toast('info', `Exported the template of ${result.value.report} to ${baseName(path)}.`)
+        if (result.ok) toast('info', t('app.status.exportedTemplate', { report: result.value.report, file: baseName(path) }))
         else fail(result.error)
       }
       backstage = null
     } catch (e) {
-      fail(`Export failed: ${String(e)}`)
+      fail(t('app.error.exportFailed', { error: String(e) }))
     }
   }
 
@@ -3039,7 +3125,7 @@
         if (disposed) stopClose()
         else unlistenClose = stopClose
         blobMap = await backend.blobMap()
-        if (blobMap?.error) toast('warning', `Blob map not used: ${blobMap.error}`)
+        if (blobMap?.error) toast('warning', t('app.status.blobMapNotUsed', { error: blobMap.error }))
         if (!backend.hasBackend) {
           status = { message: t('opening.browserPreview'), isError: false }
         }
@@ -3084,7 +3170,7 @@
 
 {#snippet propertiesPane(closable: boolean)}
   <Pane
-    title="Properties"
+    title={t('app.pane.properties')}
     icon="settings"
     collapsed={collapsed.properties}
     ontogglecollapse={() => (collapsed = { ...collapsed, properties: !collapsed.properties })}
@@ -3098,7 +3184,7 @@
 {#snippet explainPane()}
   {#if explainTarget}
     <Pane
-      title="Explain with AI"
+      title={t('app.pane.explainWithAi')}
       icon="ai"
       collapsed={collapsed.explain}
       ontogglecollapse={() => (collapsed = { ...collapsed, explain: !collapsed.explain })}
@@ -3114,15 +3200,15 @@
 {/snippet}
 
 {#snippet dataPaneTabs()}
-  <div class="pane-tabs" role="tablist" aria-label="Data pane">
-    <button role="tab" aria-selected={dataPaneTab === 'tables'} class:active={dataPaneTab === 'tables'} onclick={() => (dataPaneTab = 'tables')}>Tables</button>
-    <button role="tab" aria-selected={dataPaneTab === 'model'} class:active={dataPaneTab === 'model'} onclick={() => (dataPaneTab = 'model')}>Model</button>
+  <div class="pane-tabs" role="tablist" aria-label={t('app.pane.dataPane')}>
+    <button role="tab" aria-selected={dataPaneTab === 'tables'} class:active={dataPaneTab === 'tables'} onclick={() => (dataPaneTab = 'tables')}>{t('app.pane.tables')}</button>
+    <button role="tab" aria-selected={dataPaneTab === 'model'} class:active={dataPaneTab === 'model'} onclick={() => (dataPaneTab = 'model')}>{t('app.pane.model')}</button>
   </div>
 {/snippet}
 
 {#snippet dataPane(initialShowHidden: boolean)}
   <Pane
-    title="Data"
+    title={t('app.pane.data')}
     icon="getData"
     collapsed={collapsed.data}
     ontogglecollapse={() => (collapsed = { ...collapsed, data: !collapsed.data })}
@@ -3160,18 +3246,26 @@
   <Ribbon tabs={ribbonTabs} active={ribbonTab} collapsed={ribbonCollapsed} onselect={(id) => (ribbonTab = id)} onfile={() => openBackstage()} ontogglecollapse={() => (ribbonCollapsed = !ribbonCollapsed)} />
 
   {#if externalBar && doc}
-    <div class="bar external" role="status" aria-label="Files changed on disk">
+    <div class="bar external" role="status" aria-label={t('app.external.barLabel')}>
       <Icon name="warning" />
       <span>
-        <strong>Files changed on disk.</strong>
-        {externalBar.changes.length === 1 ? `${externalBar.changes[0].path} was` : `${externalBar.changes.length} project files were`} changed by another program since {history?.dirty ? 'the last save; you also have unsaved edits' : 'you opened or saved the project'}.
+        <strong>{t('app.external.barTitle')}</strong>
+        {externalBar.changes.length === 1
+          ? t('app.external.oneBar', {
+              path: externalBar.changes[0].path,
+              since: history?.dirty ? t('app.external.sinceDirty') : t('app.external.sinceClean'),
+            })
+          : t('app.external.otherBar', {
+              count: externalBar.changes.length,
+              since: history?.dirty ? t('app.external.sinceDirty') : t('app.external.sinceClean'),
+            })}
       </span>
-      <button class="bar-action" onclick={() => void reloadFromDisk()} disabled={reloading || saving} title={history?.dirty ? 'Reread the project from disk (asks first: your unsaved edits are discarded)' : 'Reread the project from disk'}>
+      <button class="bar-action" onclick={() => void reloadFromDisk()} disabled={reloading || saving} title={history?.dirty ? t('app.external.reloadTitleDirty') : t('app.external.reloadTitle')}>
         <Icon name="refresh" size={14} />
-        Reload
+        {t('app.external.reload')}
       </button>
-      <button class="bar-action plain" onclick={keepMine} disabled={reloading} title="Keep this version; Save asks before overwriting the files changed on disk">Keep mine</button>
-      <button class="bar-action plain" onclick={() => void compareWithDisk()} disabled={reloading} title="Compare this document with the files on disk, object by object">Compare</button>
+      <button class="bar-action plain" onclick={keepMine} disabled={reloading} title={t('app.external.keepMineTitle')}>{t('app.external.keepMine')}</button>
+      <button class="bar-action plain" onclick={() => void compareWithDisk()} disabled={reloading} title={t('app.external.compareTitle')}>{t('app.external.compare')}</button>
     </div>
   {/if}
   {#if viewing && doc}
@@ -3179,24 +3273,34 @@
       class="bar view-as"
       role="status"
       title={viewing.roles.length > 0 || viewing.userName
-        ? 'Every visual, table, measure and DAX query shows only the rows these roles allow (row-level security). Nothing is saved.'
+        ? t('app.viewAs.titleRls')
         : viewing.perspective
-          ? "The Data pane lists only the perspective's objects. Queries still see the whole model: a perspective is not security. Nothing is saved."
-          : "The Data pane and the visuals show the culture's translated captions. Every row is shown. Nothing is saved."}
+          ? t('app.viewAs.titlePerspective')
+          : t('app.viewAs.titleCulture')}
     >
       <Icon name="viewAs" />
       <span>
-        <strong>Now viewing as: {viewing.roles.length > 0 ? viewing.roles.join(', ') : (viewing.userName ?? (viewing.perspective ? `perspective '${viewing.perspective}'` : viewing.culture ? `culture '${viewing.culture}'` : 'no role'))}</strong>
-        {#if viewing.perspective && (viewing.roles.length > 0 || viewing.userName)}<span class="view-as-user">Perspective: {viewing.perspective}</span>{/if}
-        {#if viewing.culture && (viewing.roles.length > 0 || viewing.userName || viewing.perspective)}<span class="view-as-user">Culture: {viewing.culture}</span>{/if}
-        {#if viewing.userName && viewing.roles.length > 0}<span class="view-as-user">Other user: <code>{viewing.userName}</code></span>{/if}
-        {#if viewing.error}<span class="view-as-error">The role filters could not be applied, so every table is shown empty: {viewing.error}</span>{/if}
+        <strong>{t('app.viewAs.nowViewing', {
+            who:
+              viewing.roles.length > 0
+                ? viewing.roles.join(', ')
+                : (viewing.userName ??
+                  (viewing.perspective
+                    ? t('app.viewAs.perspectiveName', { name: viewing.perspective })
+                    : viewing.culture
+                      ? t('app.viewAs.cultureName', { name: viewing.culture })
+                      : t('app.viewAs.noRole'))),
+          })}</strong>
+        {#if viewing.perspective && (viewing.roles.length > 0 || viewing.userName)}<span class="view-as-user">{t('app.viewAs.perspective', { name: viewing.perspective })}</span>{/if}
+        {#if viewing.culture && (viewing.roles.length > 0 || viewing.userName || viewing.perspective)}<span class="view-as-user">{t('app.viewAs.culture', { name: viewing.culture })}</span>{/if}
+        {#if viewing.userName && viewing.roles.length > 0}<span class="view-as-user">{t('app.viewAs.otherUser', { user: viewing.userName })}</span>{/if}
+        {#if viewing.error}<span class="view-as-error">{t('app.viewAs.filterError', { error: viewing.error })}</span>{/if}
       </span>
-      <button class="bar-action" onclick={() => (viewAsOpen = true)} disabled={stoppingViewAs} title="Change the roles, the user, the perspective or the culture">
+      <button class="bar-action" onclick={() => (viewAsOpen = true)} disabled={stoppingViewAs} title={t('app.viewAs.viewAsTitle')}>
         <Icon name="viewAs" size={14} />
-        View as…
+        {t('app.viewAs.viewAs')}
       </button>
-      <button class="bar-action plain" onclick={() => void stopViewAs()} disabled={stoppingViewAs} title="Show all rows again">Stop viewing</button>
+      <button class="bar-action plain" onclick={() => void stopViewAs()} disabled={stoppingViewAs} title={t('app.viewAs.stopTitle')}>{t('app.viewAs.stop')}</button>
     </div>
   {/if}
 
@@ -3204,28 +3308,28 @@
     <div class="bar" role="note" title={modelStatus.description ?? ''}>
       <Icon name="remote" />
       <span>
-        <strong>Remote model — not available offline.</strong>
-        The report is bound to a semantic model in the Power BI service (<code>byConnection</code>). Pages, visuals and fields are shown; data and the model need a local model.
+        <strong>{t('app.bar.remoteTitle')}</strong>
+        {t('app.bar.remoteBefore')} <code>byConnection</code>{t('app.bar.remoteAfter')}
       </span>
     </div>
   {:else if modelStatus?.availability === 'missing' && (doc?.summary.counts.reports ?? 0) > 0}
     <div class="bar" role="note">
       <Icon name="info" />
-      <span>No semantic model was found next to this report; only the report layout is available.</span>
+      <span>{t('app.bar.missingModel')}</span>
     </div>
   {/if}
   {#if cacheNote && doc}
     <div class="bar" role="note" title={doc.summary.cache?.entry ?? ''}>
       <Icon name="info" />
       <span>
-        <strong>Loaded cached data{cacheNote.asOf ? ` (as of ${cacheNote.asOf})` : ''}.</strong>
-        These are the values of Power BI Desktop's last refresh, stored in <code>.pbi/cache.abf</code>; no queries were run.
+        <strong>{t('app.bar.cacheTitle', { asOf: cacheNote.asOf ? t('app.data.asOf', { asOf: cacheNote.asOf }) : '' })}</strong>
+        {t('app.bar.cacheBodyBefore')} <code>.pbi/cache.abf</code>{t('app.bar.cacheBodyAfter')}
       </span>
-      <button class="bar-action" onclick={() => startRefresh(null, 'query')} disabled={!canRefresh || refreshing} title="Run the M queries offline (through the blob map) and recompute the calculated columns and tables">
+      <button class="bar-action" onclick={() => startRefresh(null, 'query')} disabled={!canRefresh || refreshing} title={t('app.bar.refreshFromSourceTitle')}>
         <Icon name="refresh" size={14} />
-        Refresh from source
+        {t('app.bar.refreshFromSource')}
       </button>
-      <button class="bar-close" onclick={() => (cacheNote = null)} title="Hide this note" aria-label="Hide this note">
+      <button class="bar-close" onclick={() => (cacheNote = null)} title={t('app.bar.hideNote')} aria-label={t('app.bar.hideNote')}>
         <Icon name="close" size={12} />
       </button>
     </div>
@@ -3235,13 +3339,13 @@
     <div class="bar" role="note">
       <Icon name="info" />
       <span>
-        <strong>Loaded with the template's saved parameter values.</strong>
-        Power BI Desktop asks for them when it opens a template; DashCraft does not edit parameters yet.
+        <strong>{t('app.bar.templateTitle')}</strong>
+        {t('app.bar.templateBody')}
       </span>
-      <button class="bar-action" onclick={() => (powerQuery = { initial: doc?.tree.expressions.find((e) => e.isParameter)?.id ?? null })} title="Show the parameters and their values">
-        View parameters
+      <button class="bar-action" onclick={() => (powerQuery = { initial: doc?.tree.expressions.find((e) => e.isParameter)?.id ?? null })} title={t('app.bar.viewParametersTitle')}>
+        {t('app.bar.viewParameters')}
       </button>
-      <button class="bar-close" onclick={() => (templateNote = false)} title="Hide this note" aria-label="Hide this note">
+      <button class="bar-close" onclick={() => (templateNote = false)} title={t('app.bar.hideNote')} aria-label={t('app.bar.hideNote')}>
         <Icon name="close" size={12} />
       </button>
     </div>
@@ -3408,17 +3512,17 @@
       {#if activeView === 'report'}
         {#if panes.properties}{@render propertiesPane(true)}{/if}
         {#if panes.bookmarks}
-          <Pane title="Bookmarks" icon="bookmarks" collapsed={collapsed.bookmarks} ontogglecollapse={() => (collapsed = { ...collapsed, bookmarks: !collapsed.bookmarks })} onclose={() => (panes = { ...panes, bookmarks: false })}>
+          <Pane title={t('app.pane.bookmarks')} icon="bookmarks" collapsed={collapsed.bookmarks} ontogglecollapse={() => (collapsed = { ...collapsed, bookmarks: !collapsed.bookmarks })} onclose={() => (panes = { ...panes, bookmarks: false })}>
             <BookmarksPane {bookmarks} error={bookmarksError} active={activeBookmark} onapply={(name) => void applyBookmark(name)} onview={() => void startSlideshow()} />
           </Pane>
         {/if}
         {#if panes.selection}
-          <Pane title="Selection" icon="selection" collapsed={collapsed.selection} ontogglecollapse={() => (collapsed = { ...collapsed, selection: !collapsed.selection })} onclose={() => (panes = { ...panes, selection: false })}>
+          <Pane title={t('app.pane.selection')} icon="selection" collapsed={collapsed.selection} ontogglecollapse={() => (collapsed = { ...collapsed, selection: !collapsed.selection })} onclose={() => (panes = { ...panes, selection: false })}>
             <SelectionPane {page} selectedId={selectedVisualId} onselect={(id) => selectVisual(id)} />
           </Pane>
         {/if}
         {#if panes.filters}
-          <Pane title="Filters" icon="filter" collapsed={collapsed.filters} ontogglecollapse={() => (collapsed = { ...collapsed, filters: !collapsed.filters })} width={232}>
+          <Pane title={t('app.pane.filters')} icon="filter" collapsed={collapsed.filters} ontogglecollapse={() => (collapsed = { ...collapsed, filters: !collapsed.filters })} width={232}>
             <FiltersPane
               {report}
               {page}
@@ -3431,7 +3535,7 @@
             />
           </Pane>
         {/if}
-        <Pane title="Visualizations" icon="report" collapsed={collapsed.viz} ontogglecollapse={() => (collapsed = { ...collapsed, viz: !collapsed.viz })} width={248}>
+        <Pane title={t('app.pane.visualizations')} icon="report" collapsed={collapsed.viz} ontogglecollapse={() => (collapsed = { ...collapsed, viz: !collapsed.viz })} width={248}>
           <VisualizationsPane
             visual={selectedVisual}
             {page}

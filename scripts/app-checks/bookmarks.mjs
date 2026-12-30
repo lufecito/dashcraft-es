@@ -41,9 +41,9 @@ try {
   }
   const opened = await waitFor(`${title}.includes('AcmeOutfitters') && ${title}`, 60000)
   check('the document opens', opened, opened ?? 'no title')
-  const refresh = `document.querySelector('button[title^="Refresh all tables"]')`
+  const refresh = `document.querySelector('button[title^="Actualizar todas las tablas"]')`
   await waitFor(`${refresh} && !${refresh}.disabled && (${refresh}.click(), true)`, 10000)
-  const refreshed = await waitFor(`${message}.startsWith('Refreshed') && ${message}`, 120000)
+  const refreshed = await waitFor(`${message}.startsWith('Actualización:') && ${message}`, 120000)
   check('Home → Refresh loads the data (blob map)', refreshed, (await evaluate(message)) || 'no message')
 
   const picked = await waitFor(`(() => { const s = document.querySelector('.report-pick select'); const o = s && [...s.options].find((o) => o.textContent.includes('Stores')); if (!o) return false; s.value = o.value; s.dispatchEvent(new Event('change', { bubbles: true })); return o.textContent })()`)
@@ -55,13 +55,13 @@ try {
 
   // A bookmark button on the canvas.
   await evaluate(`${button}.dispatchEvent(new MouseEvent('click', { bubbles: true })), true`)
-  const said = await waitFor(`${message}.startsWith('Bookmark West region applied') && ${message}`, 10000)
+  const said = await waitFor(`${message}.startsWith('Marcador West region aplicado') && ${message}`, 10000)
   check('A1 the bookmark button says the bookmark is applied', said, (await evaluate(message)) || 'no message')
   await shows('the cards show the West region values', 'West region')
 
   // The Bookmarks pane.
-  await evaluate(`[...document.querySelectorAll('[role="tab"]')].find((t) => t.textContent.trim() === 'View')?.click(), true`)
-  const toggle = `document.querySelector('button[title="Show or hide the Bookmarks pane"]')`
+  await evaluate(`[...document.querySelectorAll('[role="tab"]')].find((t) => t.textContent.trim() === 'Vista')?.click(), true`)
+  const toggle = `document.querySelector('button[title="Mostrar u ocultar el panel Marcadores"]')`
   check('View → Bookmarks is available', await waitFor(`${toggle} && !${toggle}.disabled`, 5000))
   await evaluate(`${toggle}.click(), true`)
   const rows = await waitFor(`(() => { const r = [...(${pane}?.querySelectorAll('ul .row') ?? [])].map((b) => b.textContent.trim()); return r.length > 0 && r.join(', ') })()`, 10000)
@@ -69,7 +69,7 @@ try {
   const current = await evaluate(`${pane}.querySelector('[aria-current="true"]')?.textContent.trim() ?? ''`)
   check('A1 the bookmark applied last is marked current', current === 'West region', current || 'none')
   await evaluate(`[...${pane}.querySelectorAll('.row')].find((b) => b.textContent.trim() === 'All regions').click(), true`)
-  check('a click in the pane applies the bookmark', await waitFor(`${message}.startsWith('Bookmark All regions applied')`, 10000), await evaluate(message))
+  check('a click in the pane applies the bookmark', await waitFor(`${message}.startsWith('Marcador All regions aplicado')`, 10000), await evaluate(message))
   await shows('the cards show the All regions values', 'All regions')
 
   // The slideshow, by keyboard.
@@ -114,8 +114,8 @@ try {
   check('Esc closes the slideshow', await waitFor(`!${bar}`, 5000))
   await sleep(100)
   const back = await evaluate(`document.activeElement?.closest('.bookmarks') ? ${focusedName} : ${focusedName} + ' (outside the pane)'`)
-  check('A2 the focus goes back to View in the pane', back === 'View', back)
-  check('A1 the status bar says the slideshow closed', (await evaluate(message)) === 'Bookmark slideshow closed', await evaluate(message))
+  check('A2 the focus goes back to View in the pane', back === 'Vista', back)
+  check('A1 the status bar says the slideshow closed', (await evaluate(message)) === 'Presentación de marcadores cerrada', await evaluate(message))
 } catch (e) {
   check('no exception', false, e?.stack ?? String(e))
 } finally {

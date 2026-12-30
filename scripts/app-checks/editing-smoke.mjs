@@ -21,7 +21,7 @@ try {
 
   const opened = await waitFor(`${title}.includes('AcmeOutfitters') && ${title}`, 60000)
   check('the document opens with a clean title', opened && !opened.includes('*'), opened)
-  check('QAT: Save enabled, Undo and Redo disabled', await evaluate(`(() => { const [s, u, r] = [${qat('Save')}, ${qat('Undo')}, ${qat('Redo')}]; return !!s && !s.disabled && !!u && u.disabled && !!r && r.disabled })()`))
+  check('QAT: Save enabled, Undo and Redo disabled', await evaluate(`(() => { const [s, u, r] = [${qat('Guardar')}, ${qat('Deshacer')}, ${qat('Rehacer')}]; return !!s && !s.disabled && !!u && u.disabled && !!r && r.disabled })()`))
 
   const formula = await selectTotalSales(session)
   check('the formula bar edits a measure', formula, formula ?? 'no editor')
@@ -30,7 +30,7 @@ try {
   await key('Enter', 'Enter', 13)
   const dirty = await waitFor(`${title}.includes('*') && ${title}`)
   check('Enter commits and marks the title', dirty, dirty ?? (await evaluate(title)))
-  const undo = await evaluate(qat('Undo'))
+  const undo = await evaluate(qat('Deshacer'))
   check('QAT Undo names the edit', undo && !undo.disabled && undo.title.includes("Edit measure 'Total Sales'"), undo?.title)
 
   await evaluate(`document.activeElement?.blur(), true`)
@@ -40,7 +40,7 @@ try {
   check('the formula bar shows the original', await waitFor(`document.querySelector('.formula-bar textarea')?.value === ${JSON.stringify(formula)}`))
   await key('y', 'KeyY', 89, CTRL)
   check('Ctrl+Y redoes', await waitFor(`${title}.includes('*')`))
-  check('QAT Redo disabled after the redo', (await evaluate(qat('Redo')))?.disabled === true)
+  check('QAT Redo disabled after the redo', (await evaluate(qat('Rehacer')))?.disabled === true)
 
   await evaluate(`(() => { const t = document.querySelector('.formula-bar textarea'); t.focus(); t.select(); return true })()`)
   await type('Total Sales = SUM(Orders[Line Amount]')
@@ -62,13 +62,13 @@ try {
   await type('Smoke test description')
   await key('Enter', 'Enter', 13, CTRL)
   check('Ctrl+Enter commits the description', await waitFor(`${title}.includes('*')`))
-  check('QAT Undo names the description edit', ((await evaluate(qat('Undo')))?.title ?? '').includes("Change the description of measure 'Total Sales'"))
+  check('QAT Undo names the description edit', ((await evaluate(qat('Deshacer')))?.title ?? '').includes("Change the description of measure 'Total Sales'"))
 
-  const closeDoc = `[...document.querySelectorAll('.backstage button')].find((b) => b.textContent.trim() === 'Close').click(), true`
+  const closeDoc = `[...document.querySelectorAll('.backstage button')].find((b) => b.textContent.trim() === 'Cerrar').click(), true`
   const unsaved = `document.querySelector('[role="dialog"][aria-label="Unsaved changes"]')`
   const choose = (label) => `[...${unsaved}.querySelectorAll('button')].find((b) => b.textContent.trim() === ${js(label)}).click(), true`
   check('File opens', await openFileMenu(session))
-  check('File → Save is enabled', await evaluate(`[...document.querySelectorAll('.backstage button')].some((b) => b.textContent.trim() === 'Save' && !b.disabled)`))
+  check('File → Save is enabled', await evaluate(`[...document.querySelectorAll('.backstage button')].some((b) => b.textContent.trim() === 'Guardar' && !b.disabled)`))
   await evaluate(closeDoc)
   const question = await waitFor(`${unsaved}?.textContent`, 5000)
   check('File → Close asks to save', question?.includes("Don't save"), question?.slice(0, 80))

@@ -12,7 +12,7 @@ import { join } from 'node:path'
 import { CTRL, js, launch, reporter, sleep, title } from './cdp.mjs'
 
 const { check, finish } = reporter()
-const qatUndo = `(document.querySelector('.qat button[aria-label="Undo"]')?.title ?? '')`
+const qatUndo = `(document.querySelector('.qat button[aria-label="Deshacer"]')?.title ?? '')`
 const tableRow = (name) => `[...document.querySelectorAll('.table-row')].find((r) => r.querySelector('.label .name')?.textContent === ${js(name)})`
 const tableItem = (name) => `${tableRow(name)}?.parentElement`
 const menuItem = (label) => `[...document.querySelectorAll('.menu [role="menuitem"]')].find((b) => b.querySelector('.text')?.textContent === ${js(label)})`
@@ -40,7 +40,7 @@ try {
     return waitFor(`!!${menuItem(label)}`, 5000)
   }
   const clickMenu = (label) => evaluate(`${menuItem(label)}.click(), true`)
-  const undo = () => evaluate(`document.querySelector('.qat button[aria-label="Undo"]').click(), true`)
+  const undo = () => evaluate(`document.querySelector('.qat button[aria-label="Deshacer"]').click(), true`)
   /** Types `value` into a Properties pane text field and commits it with Enter. */
   const setText = async (id, value) => {
     await evaluate(`(() => { const f = ${prop(id)}; f.focus(); f.select(); return true })()`)
@@ -50,9 +50,9 @@ try {
   }
   const openPropertiesPane = async (ready) => {
     if (!(await evaluate(`!!document.querySelector('section.properties')`))) {
-      await evaluate(`[...document.querySelectorAll('[role="tab"]')].find((t) => t.textContent.trim() === 'View')?.click(), true`)
-      await waitFor(`!!document.querySelector('button[title^="DashCraft: show the Properties pane"]')`, 5000)
-      await evaluate(`document.querySelector('button[title^="DashCraft: show the Properties pane"]')?.click(), true`)
+      await evaluate(`[...document.querySelectorAll('[role="tab"]')].find((t) => t.textContent.trim() === 'Vista')?.click(), true`)
+      await waitFor(`!!document.querySelector('button[title^="DashCraft: mostrar el panel Propiedades"]')`, 5000)
+      await evaluate(`document.querySelector('button[title^="DashCraft: mostrar el panel Propiedades"]')?.click(), true`)
     }
     return waitFor(`!!(${ready})`, 15000)
   }
@@ -147,7 +147,7 @@ try {
   await undo()
   check('one Undo moves both back', await waitFor(`!${both} && ${fieldRow('Orders', 'Units Sold')} && ${fieldRow('Orders', 'Active Customers')} && true`, 10000))
   await sleep(200)
-  await evaluate(`[...document.querySelectorAll('.qat button')].find((b) => b.getAttribute('aria-label') === 'Redo')?.click(), true`)
+  await evaluate(`[...document.querySelectorAll('.qat button')].find((b) => b.getAttribute('aria-label') === 'Rehacer')?.click(), true`)
   check('Redo moves both again', await waitFor(both, 10000))
 
   // Multi-select across tables: Hidden.

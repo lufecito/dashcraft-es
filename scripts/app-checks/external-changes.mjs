@@ -56,8 +56,8 @@ try {
   const role = await evaluate(`${bar}?.getAttribute('role')`)
   check('the bar is a status region (announced politely)', role === 'status', role ?? 'none')
   // A status region inserted with its text is not announced: the status bar's live region says it.
-  const said = (await waitFor(`(() => { const m = document.querySelector('.status-bar .message')?.textContent ?? ''; return m.includes('Files changed on disk') ? m : '' })()`, 3000)) || 
-  check('the status bar announces the change and the bar', said.includes('Files changed on disk') && said.includes('Orders.tmdl'), said || 'no message')
+  const said = (await waitFor(`(() => { const m = document.querySelector('.status-bar .message')?.textContent ?? ''; return m.includes('Archivos cambiados en el disco') ? m : '' })()`, 3000)) ||
+  check('the status bar announces the change and the bar', said.includes('Archivos cambiados en el disco') && said.includes('Orders.tmdl'), said || 'no message')
 
   // Accessibility (ADR-0015, A1 to A5) of the bar and Compare, with the IBM checker when installed.
   const focusedName = `(document.activeElement?.textContent ?? '').trim()`
@@ -67,7 +67,7 @@ try {
     await key('Tab', 'Tab', 9)
     order.push(await evaluate(focusedName))
   }
-  check('A1 Tab goes Reload, Keep mine, Compare', order.join(', ') === 'Reload, Keep mine, Compare', order.join(', '))
+  check('A1 Tab goes Reload, Keep mine, Compare', order.join(', ') === 'Recargar, Conservar la mía, Comparar', order.join(', '))
   await evaluate(`(() => {
     window.compareStatus = null
     const observer = new MutationObserver(() => {
@@ -114,9 +114,9 @@ try {
   check('A5 no animation or transition', moving.length === 0, moving.join(', '))
   await key('Escape', 'Escape', 27)
   await sleep(300)
-  check('A1 Esc closes Compare and focus goes back to Compare', !(await evaluate(`!!${compare}`)) && (await evaluate(focusedName)) === 'Compare')
+  check('A1 Esc closes Compare and focus goes back to Compare', !(await evaluate(`!!${compare}`)) && (await evaluate(focusedName)) === 'Comparar')
 
-  check('Compare', await evaluate(click('.bar.external button', 'Compare')))
+  check('Compare', await evaluate(click('.bar.external button', 'Comparar')))
   const listed = await waitFor(`${compare}?.querySelector('.objects') && ${compare}.textContent`, 15000)
   check('Compare lists the changed measure as different', listed?.includes('Orders[Total Sales]') && listed.includes('Different'), listed?.slice(0, 200) ?? 'no list')
   check('Compare shows both expressions', listed?.includes('SUM(Orders[Line Amount]) * 1') && listed.includes('expression'), listed?.slice(0, 200) ?? '')
@@ -146,14 +146,14 @@ try {
 
   edit(copy, 'Customers', "measure 'Customer Count' = COUNTROWS(Customers)", "measure 'Customer Count' = COUNTROWS(Customers) + 0")
   const again = await waitFor(`${bar}?.textContent`, 5000)
-  check('another external change brings the bar back', again?.includes('2 project files') && again.includes('unsaved edits'), again ?? 'no bar')
-  check('Reload', await evaluate(click('.bar.external button', 'Reload')))
+  check('another external change brings the bar back', again?.includes('2 archivos del proyecto') && again.includes('cambios sin guardar'), again ?? 'no bar')
+  check('Reload', await evaluate(click('.bar.external button', 'Recargar')))
   const ask = await waitFor(`document.querySelector('[role="dialog"][aria-label="Reload from disk"]')?.textContent`, 5000)
   check('Reload asks before discarding the unsaved edit', ask?.includes('discards your unsaved edits'), ask ?? 'no question')
   await evaluate(click('[aria-label="Reload from disk"] button', 'Reload and discard edits'))
   check('the reloaded document is saved (no *)', await waitFor(`!document.querySelector('[aria-label="Reload from disk"]') && ${title}.includes('AcmeOutfitters') && !${title}.includes('*')`, 30000))
   check('the bar is gone', await waitFor(`!${bar}`, 5000))
-  const reloadedSaid = await waitFor(`(() => { const m = document.querySelector('.status-bar .message')?.textContent ?? ''; return m.startsWith('Reloaded') && m })()`, 5000)
+  const reloadedSaid = await waitFor(`(() => { const m = document.querySelector('.status-bar .message')?.textContent ?? ''; return m.startsWith('Se recargó') && m })()`, 5000)
   check('A1 the status bar says Reloaded (after the focus moved)', !!reloadedSaid, reloadedSaid || 'no message')
   const reloadFocus = await evaluate(`document.activeElement?.getAttribute('role') === 'tab' ? 'ribbon tab' : (document.activeElement?.tagName ?? 'none')`)
   check('A2 after Reload the focus is on the ribbon tab, not the page', reloadFocus === 'ribbon tab', reloadFocus)
@@ -169,14 +169,14 @@ try {
   rmSync(other, { recursive: true, force: true })
   cpSync(copy, other, { recursive: true })
   edit(other, 'Orders', "measure 'Total Sales' = SUM(Orders[Line Amount]) * 1", "measure 'Total Sales' = SUM(Orders[Line Amount]) * 2")
-  const compareSection = async () => (await openFileMenu(session)) && evaluate(click('.backstage .nav-item', 'Compare')) && waitFor(`!!document.querySelector('.backstage .page h1')?.textContent.includes('Compare')`, 3000)
+  const compareSection = async () => (await openFileMenu(session)) && evaluate(click('.backstage .nav-item', 'Comparar')) && waitFor(`!!document.querySelector('.backstage .page h1')?.textContent.includes('Comparar')`, 3000)
   check('File > Compare', await compareSection())
   if (existsSync(aceJs)) {
     const issues = await evaluate(`__a11y.check('.backstage')`)
     const violations = issues.filter((i) => i.level === 'VIOLATION/FAIL')
     check('A3 checker (WCAG 2.2 A and AA), File > Compare: no violation', violations.length === 0, violations.map((i) => `${i.rule} on ${i.where}: ${i.msg}`).join('; '))
   }
-  check('With the files on disk', await evaluate(action('With the files on disk')))
+  check('With the files on disk', await evaluate(action('Con los archivos del disco')))
   const same = await waitFor(`!document.querySelector('.backstage') && ${compare}?.querySelector('[role="status"]')?.textContent.includes('same') && ${compare}.textContent`, 15000)
   check('the saved document is the same as on disk', same?.includes('The model and reports are the same on disk and here.'), same?.slice(0, 200) ?? 'no dialog')
   const buttons = await evaluate(`[...${compare}.querySelectorAll('button')].map((b) => b.textContent.trim()).filter((t) => t)`)
@@ -186,7 +186,7 @@ try {
   check('Esc closes it', await waitFor(`!${compare}`, 3000))
 
   check('File > Compare again', await compareSection())
-  check('With another folder', await evaluate(action('With another folder')))
+  check('With another folder', await evaluate(action('Con otra carpeta')))
   const pick = spawnSync('pwsh', ['-NoProfile', '-File', join(root, 'scripts', 'app-checks', 'pick.ps1'), String(session.app.pid), 'Compare with a PBIP or TMDL folder', other], { encoding: 'utf8' })
   const picked = `${pick.stdout}${pick.stderr}`.trim()
   check('the folder is picked in the native dialog', picked === 'PICKED', picked || `status ${pick.status}, ${pick.error ?? 'no error'}`)

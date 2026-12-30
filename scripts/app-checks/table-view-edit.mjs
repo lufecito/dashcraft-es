@@ -13,7 +13,7 @@ import { CTRL, js, launch, reporter, sleep, title } from './cdp.mjs'
 const { check, finish } = reporter()
 const message = `(document.querySelector('.status-bar .message')?.textContent ?? '')`
 const statusText = `(document.querySelector('.status-bar .text')?.textContent ?? '')`
-const qatUndo = `document.querySelector('.qat button[aria-label="Undo"]')`
+const qatUndo = `document.querySelector('.qat button[aria-label="Deshacer"]')`
 const tableRow = (name) => `[...document.querySelectorAll('.table-row')].find((r) => r.querySelector('.label .name')?.textContent === ${js(name)})`
 const header = (column) => `document.querySelector('.table-view .th[data-column=' + ${js(JSON.stringify(column))} + ']')`
 const action = (name) => `document.querySelector('.column-menu [data-action="${name}"]')`
@@ -46,20 +46,20 @@ try {
     await waitFor(`${cells(column)}?.[0] != null`, 15000)
     const hs = await evaluate(`[...document.querySelectorAll('.table-view .th')].findIndex((h) => h.dataset.column === ${js(column)})`)
     await evaluate(`document.querySelector('.table-view .window .row').querySelectorAll('.td')[${hs}].click(), true`)
-    await evaluate(`${tab('Column tools')}?.click(), true`)
-    return waitFor(`!!${ribbonSelect('Data type')} && document.querySelector('.ribbon input[aria-label="Name"]')?.value === ${js(column)}`, 10000)
+    await evaluate(`${tab('Herramientas de columna')}?.click(), true`)
+    return waitFor(`!!${ribbonSelect('Tipo de datos')} && document.querySelector('.ribbon input[aria-label="Nombre"]')?.value === ${js(column)}`, 10000)
   }
 
   check('the document opens', await waitFor(`${title}.includes('AcmeOutfitters')`, 60000))
 
   // A PBIP without a data cache opens empty (as in Desktop): load the data first.
-  const refresh = `document.querySelector('button[title^="Refresh all tables"]')`
-  await evaluate(`${tab('Home')}?.click(), true`)
+  const refresh = `document.querySelector('button[title^="Actualizar todas las tablas"]')`
+  await evaluate(`${tab('Inicio')}?.click(), true`)
   await waitFor(`${refresh} && !${refresh}.disabled && (${refresh}.click(), true)`, 10000)
-  const refreshed = await waitFor(`${message}.startsWith('Refreshed') && ${message}`, 120000)
+  const refreshed = await waitFor(`${message}.startsWith('Actualización:') && ${message}`, 120000)
   check('Home → Refresh loads the data', refreshed, (await evaluate(message)) || 'no message')
 
-  await evaluate(`document.querySelector('.rail button[aria-label="Table view"]').click(), true`)
+  await evaluate(`document.querySelector('.rail button[aria-label="Vista de tabla"]').click(), true`)
   await waitFor(`!!${tableRow('Stores')}`)
   await evaluate(`${tableRow('Stores')}.querySelector('.label').click(), true`)
   check('Table view shows Stores', await waitFor(`!!${header('Region')} && ${cells('Region')}?.[0] != null`, 15000))
@@ -119,14 +119,14 @@ try {
 
   // Column tools: sort by column.
   check('Column tools shows Store Name', await selectColumn('Store Name'))
-  check('Column tools → Sort by column is enabled', await waitFor(`${ribbonButton('Sort by column')}?.disabled === false`, 5000))
-  await evaluate(`${ribbonButton('Sort by column')}.click(), true`)
+  check('Column tools → Sort by column is enabled', await waitFor(`${ribbonButton('Ordenar por columna')}?.disabled === false`, 5000))
+  await evaluate(`${ribbonButton('Ordenar por columna')}.click(), true`)
   check('it lists the other columns', await waitFor(`!!${menuItem('Store ID')}`, 5000))
   await evaluate(`${menuItem('Store ID')}.click(), true`)
-  const sorted = await waitFor(`${ribbonButton('Sort by column')}?.title.startsWith('Sorted by Store ID') && ${ribbonButton('Sort by column')}.title`, 10000)
-  check('Store Name is sorted by Store ID', sorted, await evaluate(`${ribbonButton('Sort by column')}?.title`))
+  const sorted = await waitFor(`${ribbonButton('Ordenar por columna')}?.title.startsWith('Ordenado por Store ID') && ${ribbonButton('Ordenar por columna')}.title`, 10000)
+  check('Store Name is sorted by Store ID', sorted, await evaluate(`${ribbonButton('Ordenar por columna')}?.title`))
   await undo('sort by column')
-  check('Undo removes the sort-by column', await waitFor(`!${ribbonButton('Sort by column')}?.title.startsWith('Sorted by')`, 10000))
+  check('Undo removes the sort-by column', await waitFor(`!${ribbonButton('Ordenar por columna')}?.title.startsWith('Ordenado por')`, 10000))
 
   // Statistics of the filtered rows.
   await evaluate(`(() => { const i = document.querySelector('.table-view .filter-bar input'); i.focus(); i.value = ${js(`"Region" = 'West'`)}; i.dispatchEvent(new Event('input', { bubbles: true })); return true })()`)
@@ -144,17 +144,17 @@ try {
   check('Clear filter shows every row again', await waitFor(`${statusText}.startsWith(${js(plain.split('   ')[0])})`, 10000), await evaluate(statusText))
 
   // Data type conversion of a data column (M10.3).
-  check('Column tools still shows Region', (await evaluate(`document.querySelector('.ribbon input[aria-label="Name"]')?.value`)) === 'Region')
-  await evaluate(`(() => { const s = ${ribbonSelect('Data type')}; s.value = 'int64'; s.dispatchEvent(new Event('change', { bubbles: true })); return true })()`)
+  check('Column tools still shows Region', (await evaluate(`document.querySelector('.ribbon input[aria-label="Nombre"]')?.value`)) === 'Region')
+  await evaluate(`(() => { const s = ${ribbonSelect('Tipo de datos')}; s.value = 'int64'; s.dispatchEvent(new Event('change', { bubbles: true })); return true })()`)
   const cannot = await waitFor(`${message}.includes('Cannot convert value') && ${message}`, 15000)
   check('text that is not a number refuses the change', cannot?.includes('of type Text to type'), cannot || (await evaluate(message)))
-  check('Region stays Text', await waitFor(`${ribbonSelect('Data type')}?.value === 'string'`, 5000), await evaluate(`${ribbonSelect('Data type')}?.value`))
+  check('Region stays Text', await waitFor(`${ribbonSelect('Tipo de datos')}?.value === 'string'`, 5000), await evaluate(`${ribbonSelect('Tipo de datos')}?.value`))
 
   check('Column tools shows Square Feet', await selectColumn('Square Feet'))
   const before = await evaluate(cells('Square Feet'))
   check('Square Feet is numeric', await evaluate(`${header('Square Feet')}.classList.contains('num')`))
-  await evaluate(`(() => { const s = ${ribbonSelect('Data type')}; s.value = 'string'; s.dispatchEvent(new Event('change', { bubbles: true })); return true })()`)
-  check('the type change converts the column to text', await waitFor(`${ribbonSelect('Data type')}?.value === 'string' && !${header('Square Feet')}.classList.contains('num')`, 15000), await evaluate(message))
+  await evaluate(`(() => { const s = ${ribbonSelect('Tipo de datos')}; s.value = 'string'; s.dispatchEvent(new Event('change', { bubbles: true })); return true })()`)
+  check('the type change converts the column to text', await waitFor(`${ribbonSelect('Tipo de datos')}?.value === 'string' && !${header('Square Feet')}.classList.contains('num')`, 15000), await evaluate(message))
   const after = await evaluate(cells('Square Feet'))
   check('its values are converted to text', Array.isArray(after) && after.length === before?.length && after.every((v, i) => v === before[i].replaceAll(',', '')), `${JSON.stringify(before?.slice(0, 3))} → ${JSON.stringify(after?.slice(0, 3))}`)
 
@@ -169,7 +169,7 @@ try {
   check('Stores.tmdl has the new data type', body.includes('\t\tdataType: string'), body.join(' | '))
 
   await undo("data type of column 'Square Feet'")
-  check('Undo restores the number column', await waitFor(`${header('Square Feet')}?.classList.contains('num') && ${ribbonSelect('Data type')}?.value === 'int64'`, 15000), await evaluate(message))
+  check('Undo restores the number column', await waitFor(`${header('Square Feet')}?.classList.contains('num') && ${ribbonSelect('Tipo de datos')}?.value === 'int64'`, 15000), await evaluate(message))
   const restored = await evaluate(cells('Square Feet'))
   check('and its values', JSON.stringify(restored) === JSON.stringify(before), `${JSON.stringify(before?.slice(0, 3))} / ${JSON.stringify(restored?.slice(0, 3))}`)
 } catch (e) {

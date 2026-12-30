@@ -7,6 +7,13 @@ the [CHANGELOG](../CHANGELOG.md) and the docs. New entries name their commit by 
 
 ## 2026-12-29
 
+### Spanish interface, T2: shell and navigation
+
+- **What**: neutral Spanish catalog for the shell slice: title bar and Quick Access Toolbar/search, ribbon tabs/groups/buttons/tooltips/menus (`lib/ribbon.ts`), view rail, page tabs, pane chrome, formula bar labels and kind names, status bar and data state, remaining Backstage sections (New/Get data/Import/Publish/Save/Export/Compare/Options/About/Close and their pages), DropOverlay, toasts, global status messages and shell bars in `App.svelte`; `NOT_AVAILABLE` and Spanish pluralization (`lib/format.ts`, `es` dates) wired through the catalog. New catalogs: `app/src/lib/i18n/{shell,ribbon,status}.ts` (147 + 247 + 161 keys; 601 total with opening). Updated app-check selectors/messages for the changed accessible names, status text and ribbon labels; docs and changelog updated.
+- **Why**: ODD spec S1, T2 shell/navigation slice under `odd/tasks/dashcraft-es.md`.
+- **Numbers**: 601 catalog keys total (555 new); `node --test tests/i18n.test.ts` RED → GREEN 9/9; `npm test` 251/251; `bun test` 251/251; `npm run check` (svelte-check/tsc) 0 errors; `npm run build` 0; `bun lint` passed with the pre-existing generated-file warning; `git diff --check` clean. Static review only: no rendered/desktop run and no Tauri/cargo clippy in this slice.
+- **Open**: T3–T6 surfaces (report viewer/panes content, tables, model/query views, dialogs, editors, AI, diagnostics); some helper-generated labels still come from English domain helpers (`tableview.tableStatusText`, `editing.historyTitles`, `problemsSummary` outside the status bar, `viewAsLabel`) pending those slices; scripts/app-checks are Windows-only and were updated statically.
+
 ### Spanish interface, T1: opening experience
 
 - **What**: dependency-free typed Spanish catalog (`app/src/lib/i18n.ts`, `app/src/lib/i18n/catalog.ts`, `app/src/lib/i18n/opening.ts`) with static Spanish default and English source fallback; `index.html` `lang="es"`; opening surfaces wired through `t`/`tCount`: App welcome empty state, opening/recovery busy feedback, opened summary and read warning, startup/open dialog failures and browser-preview note; Backstage dialog label/back, Home/Open nav, welcome/home/open pages, recent list (empty, missing, remove labels, `es` dates) and accessible names; report empty states (no report pages, no pages, no visuals). DashCraft name, notices, licenses, model culture, report content and command ids unchanged.

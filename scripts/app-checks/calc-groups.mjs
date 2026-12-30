@@ -16,7 +16,7 @@ const { check, finish } = reporter()
 const bar = `document.querySelector('.formula-bar textarea')`
 const barValue = `(${bar}?.value ?? null)`
 const barError = `(document.querySelector('.formula-bar .error')?.textContent ?? '')`
-const qatUndo = `(document.querySelector('.qat button[aria-label="Undo"]')?.title ?? '')`
+const qatUndo = `(document.querySelector('.qat button[aria-label="Deshacer"]')?.title ?? '')`
 const message = `(document.querySelector('.status-bar .message')?.textContent ?? '')`
 const tab = (label) => `[...document.querySelectorAll('[role="tab"]')].find((t) => t.textContent.trim() === ${js(label)})`
 const ribbonButton = (label) => `[...document.querySelectorAll('.ribbon .btn')].find((b) => b.querySelector('.label')?.textContent.trim() === ${js(label)})`
@@ -61,11 +61,11 @@ try {
   check('the document opens', await waitFor(`${title}.includes('AcmeOutfitters')`, 60000))
 
   // Modeling → Calculation group.
-  await evaluate(`${tab('Modeling')}?.click(), true`)
-  check('Modeling → Calculation group is enabled and clicked', await ribbonCommand('calculations', 'Calculation group'))
+  await evaluate(`${tab('Modelado')}?.click(), true`)
+  check('Modeling → Calculation group is enabled and clicked', await ribbonCommand('calculations', 'Grupo de cálculo'))
   check('the formula bar shows the first item', await waitFor(`${barValue} === 'Calculation item = SELECTEDMEASURE()'`, 30000), js(await evaluate(barValue)))
   check('the Model view is shown', await waitFor(`!!document.querySelector('.model-view')`, 5000))
-  check('the status bar names it', (await evaluate(message)).includes("New calculation group 'Calculation group'"), await evaluate(message))
+  check('the status bar names it', (await evaluate(message)).includes("Nuevo grupo de cálculo 'Calculation group'"), await evaluate(message))
   check('QAT Undo names it', (await evaluate(qatUndo)).includes('New calculation group'), await evaluate(qatUndo))
   check('the title is marked', await waitFor(`${title}.includes('*')`, 5000))
 

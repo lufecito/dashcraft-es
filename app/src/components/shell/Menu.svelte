@@ -2,6 +2,7 @@
   import { onMount } from 'svelte'
   import Icon from '../Icon.svelte'
   import type { MenuItem } from '../../lib/shell'
+  import { t } from '../../lib/i18n'
 
   // Popup menu (ribbon dropdowns, context menus): fixed at (x, y), kept inside the window,
   // closed by Esc, a click outside or choosing an item.
@@ -10,7 +11,7 @@
     x,
     y,
     onclose,
-    label = 'Menu',
+    label = t('shell.menu.label'),
   }: { items: MenuItem[]; x: number; y: number; onclose: () => void; label?: string } = $props()
 
   let menu = $state<HTMLDivElement | null>(null)

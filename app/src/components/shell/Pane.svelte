@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
   import Icon, { type IconName } from '../Icon.svelte'
+  import { t } from '../../lib/i18n'
 
   // A Desktop right-side pane: title + collapse chevron (»), or collapsed to a narrow strip
   // with « and the vertical title. Panes that can be hidden (Selection) also get ✕.
@@ -27,11 +28,11 @@
 </script>
 
 {#if collapsed}
-  <section class="strip" aria-label={`${title} (collapsed)`}>
-    <button class="expand" onclick={ontogglecollapse} title={`Expand the ${title} pane`} aria-label={`Expand the ${title} pane`}>
+  <section class="strip" aria-label={t('shell.pane.collapsed', { title })}>
+    <button class="expand" onclick={ontogglecollapse} title={t('shell.pane.expand', { title })} aria-label={t('shell.pane.expand', { title })}>
       <Icon name="chevronDoubleLeft" size={16} />
     </button>
-    <button class="vertical" onclick={ontogglecollapse} title={`Expand the ${title} pane`}>
+    <button class="vertical" onclick={ontogglecollapse} title={t('shell.pane.expand', { title })}>
       {#if icon}<span class="strip-icon"><Icon name={icon} size={16} /></span>{/if}
       <span class="vertical-text">{title}</span>
     </button>
@@ -42,9 +43,9 @@
       <h2>{title}</h2>
       <span class="actions">
         {#if onclose}
-          <button onclick={onclose} title={`Close the ${title} pane`} aria-label={`Close the ${title} pane`}><Icon name="close" size={14} /></button>
+          <button onclick={onclose} title={t('shell.pane.close', { title })} aria-label={t('shell.pane.close', { title })}><Icon name="close" size={14} /></button>
         {/if}
-        <button onclick={ontogglecollapse} title={`Collapse the ${title} pane`} aria-label={`Collapse the ${title} pane`}>
+        <button onclick={ontogglecollapse} title={t('shell.pane.collapse', { title })} aria-label={t('shell.pane.collapse', { title })}>
           <Icon name="chevronDoubleRight" size={16} />
         </button>
       </span>

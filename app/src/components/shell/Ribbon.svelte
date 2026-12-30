@@ -3,6 +3,7 @@
   import Menu from './Menu.svelte'
   import { tick } from 'svelte'
   import type { MenuItem, RibbonButton, RibbonGroup, RibbonTab } from '../../lib/shell'
+  import { t } from '../../lib/i18n'
 
   // Desktop-style ribbon: File (opens the backstage) + view-dependent tabs (contextual tabs in
   // the accent color), groups of large / small buttons with their label underneath, and the
@@ -92,8 +93,8 @@
       else if (c.kind === 'field' && c.options && c.onchange) {
         const change = c.onchange
         items.push({ header: true, label: c.label }, ...c.options.map((o): MenuItem => ({ label: o.label, checked: o.value === c.value, onclick: () => change(o.value) })))
-      } else if (c.kind === 'field') items.push({ label: `${c.label}: ${c.value}`, icon: c.icon, enabled: false, title: c.oncommit ? 'Widen the window to edit it' : 'Read-only' })
-      else items.push({ label: `Theme: ${c.theme?.customTheme ?? c.theme?.name ?? c.theme?.baseTheme ?? 'Default'}`, icon: 'themeGallery', enabled: false })
+      } else if (c.kind === 'field') items.push({ label: `${c.label}: ${c.value}`, icon: c.icon, enabled: false, title: c.oncommit ? t('shell.ribbonChrome.widen') : t('shell.ribbonChrome.readOnly') })
+      else items.push({ label: t('shell.ribbonChrome.themeItem', { name: c.theme?.customTheme ?? c.theme?.name ?? c.theme?.baseTheme ?? t('shell.ribbonChrome.defaultTheme') }), icon: 'themeGallery', enabled: false })
     }
     return items
   }
@@ -163,7 +164,7 @@
       <button
         class="btn split-bottom"
         disabled={!menuEnabled}
-        title={`${b.label} options`}
+        title={t('shell.ribbonChrome.buttonOptions', { label: b.label })}
         aria-haspopup="menu"
         onclick={(e) => openMenu(b, (e.currentTarget as HTMLElement).closest('.btn-wrap') as HTMLElement)}
       >
@@ -191,9 +192,9 @@
         <button
           class="arrow {b.size}"
           disabled={!menuEnabled}
-          title={`${b.label} options`}
+          title={t('shell.ribbonChrome.buttonOptions', { label: b.label })}
           aria-haspopup="menu"
-          aria-label={`${b.label} options`}
+          aria-label={t('shell.ribbonChrome.buttonOptions', { label: b.label })}
           onclick={(e) => openMenu(b, (e.currentTarget as HTMLElement).closest('.btn-wrap') as HTMLElement)}
         >
           <Icon name="chevronDown" size={10} />
@@ -204,8 +205,8 @@
 {/snippet}
 
 <div class="ribbon" class:collapsed bind:this={root}>
-  <div class="tabs" role="tablist" aria-label="Ribbon" tabindex="-1" onkeydown={tabKeydown}>
-    <button class="tab file" onclick={onfile} title="File: open, recent files, options and about (backstage)">File</button>
+  <div class="tabs" role="tablist" aria-label={t('shell.ribbonChrome.ribbon')} tabindex="-1" onkeydown={tabKeydown}>
+    <button class="tab file" onclick={onfile} title={t('shell.ribbonChrome.fileTitle')}>{t('shell.ribbon.file')}</button>
     {#each tabs as t (t.id)}
       <button
         role="tab"
@@ -229,7 +230,7 @@
           <div class="group" role="group" aria-label={g.label} data-group={g.id} data-compact="true">
             <div class="controls">
               <span class="btn-wrap large">
-                <button class="btn large" onclick={(e) => openGroupMenu(g, e)} title={`${g.label} (more commands)`} aria-haspopup="menu">
+                <button class="btn large" onclick={(e) => openGroupMenu(g, e)} title={t('shell.ribbonChrome.moreCommands', { label: g.label })} aria-haspopup="menu">
                   <Icon name={firstIcon(g)} size={32} />
                   <span class="label">{g.label}<span class="caret"><Icon name="chevronDown" size={10} /></span></span>
                 </button>
@@ -300,14 +301,14 @@
                   />
                 </label>
               {:else if c.kind === 'field'}
-                <label class="field" title={c.title ?? `${c.label}: ${c.value} (read-only)`}>
+                <label class="field" title={c.title ?? t('shell.ribbonChrome.fieldReadOnly', { label: c.label, value: c.value })}>
                   {#if c.icon}<Icon name={c.icon} size={16} />{/if}
                   <span class="field-label">{c.label}</span>
                   <input value={c.value} readonly style:width={`${c.width ?? 150}px`} aria-label={c.label} />
                 </label>
               {:else if c.kind === 'themes'}
                 {@const colors = c.theme?.dataColors ?? []}
-                <div class="themes" title={c.theme ? `Current theme: ${c.theme.name ?? c.theme.customTheme ?? c.theme.baseTheme ?? 'default'} (read-only)` : 'No report'}>
+                <div class="themes" title={c.theme ? t('shell.ribbonChrome.currentTheme', { name: c.theme.name ?? c.theme.customTheme ?? c.theme.baseTheme ?? t('shell.ribbonChrome.defaultTheme') }) : t('shell.ribbonChrome.noReport')}>
                   <div class="theme-tile selected" style:background={c.theme?.background ?? '#ffffff'} style:color={c.theme?.foreground ?? '#252423'}>
                     <span class="aa">Aa</span>
                     <span class="bars">
@@ -316,7 +317,7 @@
                       {/each}
                     </span>
                   </div>
-                  <span class="theme-name">{c.theme?.customTheme ?? c.theme?.name ?? c.theme?.baseTheme ?? 'Default'}{c.theme?.customTheme ? ' (custom)' : ''}</span>
+                  <span class="theme-name">{c.theme?.customTheme ?? c.theme?.name ?? c.theme?.baseTheme ?? t('shell.ribbonChrome.defaultTheme')}{c.theme?.customTheme ? ` ${t('shell.ribbonChrome.custom')}` : ''}</span>
                 </div>
               {/if}
             {/each}
@@ -325,7 +326,7 @@
         </div>
         {/if}
       {/each}
-      <button class="collapse" onclick={ontogglecollapse} title={collapsed ? 'Pin the ribbon (Ctrl+F1)' : 'Collapse the ribbon (Ctrl+F1)'} aria-label={collapsed ? 'Pin the ribbon' : 'Collapse the ribbon'}>
+      <button class="collapse" onclick={ontogglecollapse} title={collapsed ? t('shell.ribbonChrome.pinTitle') : t('shell.ribbonChrome.collapseTitle')} aria-label={collapsed ? t('shell.ribbonChrome.pin') : t('shell.ribbonChrome.collapse')}>
         <Icon name={collapsed ? 'chevronDown' : 'chevronUp'} size={14} />
       </button>
     </div>

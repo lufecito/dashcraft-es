@@ -91,7 +91,7 @@ try {
   }
   /** Opens a Modeling command with Enter on its ribbon button (or its group's menu when compact). */
   const openFromRibbon = async (group, label, opened) => {
-    await evaluate(`${tabEl('Modeling')}?.click(), true`)
+    await evaluate(`${tabEl('Modelado')}?.click(), true`)
     await waitFor(`!!document.querySelector('.ribbon [data-group=${js(group)}]')`, 5000)
     if (await waitFor(`!!${ribbonButton(label)} && !${ribbonButton(label)}.disabled`, 15000)) {
       await focusExpr(ribbonButton(label))
@@ -137,7 +137,7 @@ try {
   // ---- Manage roles ----
   const ROLES = dialog('Manage roles')
   const roleNames = `[...(${ROLES}?.querySelectorAll('input[name="role"]') ?? [])].map((r) => r.value)`
-  check('A1 Enter on Modeling → Manage roles opens the dialog', await openFromRibbon('security', 'Manage roles', `!!${ROLES}`))
+  check('A1 Enter on Modeling → Manage roles opens the dialog', await openFromRibbon('security', 'Administrar roles', `!!${ROLES}`))
   await waitFor(`${roleNames}.length === 3`, 5000)
   await takesFocus('Manage roles')
   await focus(`${dialogSel('Manage roles')} input[name="role"]`)
@@ -179,11 +179,11 @@ try {
   check('A2 focus goes to New after the delete', await waitFor(`document.activeElement?.textContent?.trim() === 'New'`, 3000), (await focused())?.name)
   await auditDialog('Manage roles', 'the ribbon')
   await undo()
-  check('A1 Ctrl+Z after closing brings the role back', await waitFor(`document.querySelector('.qat button[aria-label="Undo"]')?.title?.includes('object security') ?? false`, 10000), await evaluate(`document.querySelector('.qat button[aria-label="Undo"]')?.title`))
+  check('A1 Ctrl+Z after closing brings the role back', await waitFor(`document.querySelector('.qat button[aria-label="Deshacer"]')?.title?.includes('object security') ?? false`, 10000), await evaluate(`document.querySelector('.qat button[aria-label="Deshacer"]')?.title`))
 
   // ---- Perspectives ----
   const PERSP = dialog('Perspectives')
-  check('A1 Enter on Modeling → Perspectives opens the dialog', await openFromRibbon('security', 'Perspectives', `!!${PERSP}`))
+  check('A1 Enter on Modeling → Perspectives opens the dialog', await openFromRibbon('security', 'Perspectivas', `!!${PERSP}`))
   await takesFocus('Perspectives')
   await focusExpr(`[...${PERSP}.querySelectorAll('button')].find((b) => b.textContent.trim() === 'New')`)
   await enter()
@@ -204,7 +204,7 @@ try {
   // ---- Translations ----
   const TRANS = dialog('Translations')
   const GERMAN = `${TRANS}?.querySelector(${js(`input[aria-label="Caption of measure 'Orders'[Total Sales] in de-DE"]`)})`
-  check('A1 Enter on Modeling → Translations opens the dialog', await openFromRibbon('security', 'Translations', `!!${TRANS}`))
+  check('A1 Enter on Modeling → Translations opens the dialog', await openFromRibbon('security', 'Traducciones', `!!${TRANS}`))
   await takesFocus('Translations')
   check('the de-DE grid shows', await waitFor(`!!${GERMAN}`, 10000))
   await focusExpr(GERMAN)
@@ -227,14 +227,14 @@ try {
   await auditDialog('Translations', 'the ribbon')
 
   // ---- Calculation group (Properties pane) ----
-  check('A1 Enter on Modeling → Calculation group creates one', await openFromRibbon('calculations', 'Calculation group', `document.querySelector('.formula-bar textarea')?.value === 'Calculation item = SELECTEDMEASURE()'`))
+  check('A1 Enter on Modeling → Calculation group creates one', await openFromRibbon('calculations', 'Grupo de cálculo', `document.querySelector('.formula-bar textarea')?.value === 'Calculation item = SELECTEDMEASURE()'`))
   check('the Properties pane opens', await openProperties(session))
   check('it shows the calculation group fields', await waitFor(`!!document.querySelector('#prop-precedence') && !!document.querySelector('.properties .new-item')`, 10000))
   const levels = '.properties fieldset.levels'
   await selectAll('#prop-precedence')
   await typeText('25')
   await enter()
-  check('A1 Enter in Precedence sets it', await waitFor(`document.querySelector('.qat button[aria-label="Undo"]')?.title?.includes('Edit calculation group') ?? false`, 10000), await evaluate(`document.querySelector('.qat button[aria-label="Undo"]')?.title`))
+  check('A1 Enter in Precedence sets it', await waitFor(`document.querySelector('.qat button[aria-label="Deshacer"]')?.title?.includes('Edit calculation group') ?? false`, 10000), await evaluate(`document.querySelector('.qat button[aria-label="Deshacer"]')?.title`))
   await focus('.properties .new-item')
   await enter()
   check('A1 Enter on New calculation item adds one', await waitFor(`document.querySelectorAll(${js(`${levels} .item-row`)}).length === 2`, 10000))
@@ -268,7 +268,7 @@ try {
 
   // ---- Synonyms (Properties pane) ----
   // The calculation group switched to the Model view; the Data pane's table rows are in the Report view.
-  await evaluate(`document.querySelector('.rail button[aria-label="Report view"]')?.click(), true`)
+  await evaluate(`document.querySelector('.rail button[aria-label="Vista de informe"]')?.click(), true`)
   check('Total Sales is selected', await selectTotalSales(session))
   check('the Properties pane shows it', await openProperties(session))
   check('the Synonyms fields show', await waitFor(`!!document.querySelector('#prop-synonyms-en-us') && !!document.querySelector('#prop-synonyms-de-de')`, 10000))
@@ -279,7 +279,7 @@ try {
   await focus('#prop-synonyms-en-us')
   await typeText('revenue, turnover')
   await enter()
-  check('A1 Enter sets the synonyms', await waitFor(`document.querySelector('#prop-synonyms-en-us').value === 'revenue, turnover' && (document.querySelector('.qat button[aria-label="Undo"]')?.title ?? '').includes('Edit synonyms')`, 10000))
+  check('A1 Enter sets the synonyms', await waitFor(`document.querySelector('#prop-synonyms-en-us').value === 'revenue, turnover' && (document.querySelector('.qat button[aria-label="Deshacer"]')?.title ?? '').includes('Edit synonyms')`, 10000))
   check('A2 focus stays on the field', await waitFor(`document.activeElement?.id === 'prop-synonyms-en-us'`, 3000), (await focused())?.name)
   await focus('#prop-synonyms-en-us')
   const synOrder = []

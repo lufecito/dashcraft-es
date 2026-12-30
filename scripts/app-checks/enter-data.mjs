@@ -14,7 +14,7 @@ import { CTRL, js, launch, reporter, sleep, title } from './cdp.mjs'
 
 const { check, finish } = reporter()
 const PORT = 9347
-const qatUndo = `(document.querySelector('.qat button[aria-label="Undo"]')?.title ?? '')`
+const qatUndo = `(document.querySelector('.qat button[aria-label="Deshacer"]')?.title ?? '')`
 const qat = (label) => `document.querySelector('.qat button[aria-label="${label}"]')`
 const tableRow = (name) => `[...document.querySelectorAll('.table-row')].find((r) => r.querySelector('.label .name')?.textContent === ${js(name)})`
 const menuItem = (label) => `[...document.querySelectorAll('.menu [role="menuitem"]')].find((b) => b.querySelector('.text')?.textContent === ${js(label)})`
@@ -66,8 +66,8 @@ try {
   await waitFor(`!!${tableRow('Orders')}`)
 
   // Home → Enter data: the Create Table dialog with one empty cell of Column1.
-  await evaluate(`${tab('Home')}?.click(), true`)
-  check('Home → Enter data is enabled', await ribbonCommand('data', 'Enter data'))
+  await evaluate(`${tab('Inicio')}?.click(), true`)
+  check('Home → Enter data is enabled', await ribbonCommand('data', 'Escribir datos'))
   check('the Create Table dialog opens', await waitFor(`!!${dialog('Create Table')}`, 5000))
   const initial = await evaluate(`({ name: document.querySelector('#enter-data-name')?.value, headers: [...document.querySelectorAll('th.column button.header')].map((b) => b.textContent), cells: document.querySelectorAll('input[data-row]').length })`)
   check('it starts with a free name and one empty Column1 cell', initial.name === 'Table' && initial.headers.join() === 'Column1' && initial.cells === 1, JSON.stringify(initial))
@@ -135,9 +135,9 @@ try {
   check('Load replaces the content', await waitFor(`!${anyDialog} && ${qatUndo}.includes("Goals") && !${qatUndo}.includes('Create table')`, 30000), `${await evaluate(dialogError)} / ${await evaluate(qatUndo)}`)
   check('the Table view shows 4 rows', await waitFor(`${rowCount} === '4 rows' && ${gridText}.includes('East')`, 30000), await evaluate(rowCount))
 
-  await evaluate(`${qat('Undo')}.click(), true`)
+  await evaluate(`${qat('Deshacer')}.click(), true`)
   check('Undo goes back to 3 rows', await waitFor(`${rowCount} === '3 rows'`, 30000), await evaluate(rowCount))
-  await evaluate(`${qat('Redo')}.click(), true`)
+  await evaluate(`${qat('Rehacer')}.click(), true`)
   check('Redo has the 4 rows again', await waitFor(`${rowCount} === '4 rows'`, 30000), await evaluate(rowCount))
 
   await evaluate(`document.activeElement?.blur(), true`)
@@ -156,10 +156,10 @@ try {
   const again = session
   check('the saved project opens again', await again.waitFor(`${title}.includes('AcmeOutfitters')`, 60000))
   await again.waitFor(`!!${tableRow('Goals')}`, 30000)
-  const refresh = `document.querySelector('button[title^="Refresh all tables"]')`
-  await again.evaluate(`${tab('Home')}?.click(), true`)
+  const refresh = `document.querySelector('button[title^="Actualizar todas las tablas"]')`
+  await again.evaluate(`${tab('Inicio')}?.click(), true`)
   await again.waitFor(`${refresh} && !${refresh}.disabled && (${refresh}.click(), true)`, 10000)
-  const refreshed = await again.waitFor(`${message}.startsWith('Refreshed') && ${message}`, 120000)
+  const refreshed = await again.waitFor(`${message}.startsWith('Actualización:') && ${message}`, 120000)
   check('Refresh runs the queries', refreshed, (await again.evaluate(message)) || 'no message')
   await again.evaluate(`(() => { const r = ${tableRow('Goals')}; const b = r.getBoundingClientRect(); r.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: b.left + 20, clientY: b.top + 5 })); return true })()`)
   await again.waitFor(`!!${menuItem('View data')}`, 5000)

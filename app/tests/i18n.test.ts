@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { en, es } from '../src/lib/i18n/catalog.ts'
 import { formatMessage, t, tCount, translateMessage } from '../src/lib/i18n.ts'
+import { plural } from '../src/lib/format.ts'
 
 const placeholders = (text: string): string[] => [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort()
 
@@ -59,6 +60,75 @@ test('the document declares Spanish as its language', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
   assert.match(html, /<html\s+lang="es">/)
   assert.doesNotMatch(html, /lang="en"/)
+})
+
+test('the shell and navigation surfaces have Spanish messages', () => {
+  assert.equal(t('shell.ribbon.file'), 'Archivo')
+  assert.equal(t('shell.titleBar.qat'), 'Barra de herramientas de acceso rápido')
+  assert.equal(t('shell.view.report'), 'Vista de informe')
+  assert.equal(t('shell.pages.new'), 'Nueva página')
+  assert.equal(t('shell.formula.commit'), 'Confirmar')
+  assert.equal(t('shell.drop.title'), 'Suelta para abrir')
+  assert.equal(t('shell.toast.dismiss'), 'Descartar')
+  assert.equal(t('shell.statusBar.zoomIn'), 'Acercar')
+  assert.equal(t('backstage.nav.export'), 'Exportar')
+  assert.equal(t('backstage.export.title'), 'Exportar')
+  assert.equal(t('ribbon.group.clipboard'), 'Portapapeles')
+  assert.equal(t('ribbon.label.paste'), 'Pegar')
+  assert.equal(t('app.status.ready'), 'Listo')
+  assert.equal(t('app.status.refreshCancelled'), 'Actualización cancelada; se conservan los datos anteriores')
+})
+
+test('plural applies Spanish plural rules and formats the count for Spanish', () => {
+  assert.equal(plural(1, 'tabla'), '1 tabla')
+  assert.equal(plural(2, 'tabla'), '2 tablas')
+  assert.equal(plural(2, 'relación'), '2 relaciones')
+  assert.equal(plural(2, 'luz'), '2 luces')
+  assert.equal(plural(2, 'archivo'), '2 archivos')
+  assert.equal(plural(0, 'fila'), '0 filas')
+  assert.equal(plural(12000, 'fila'), `${(12000).toLocaleString('es')} filas`)
+  assert.equal(plural(2, 'cambio sin guardar', 'cambios sin guardar'), '2 cambios sin guardar')
+})
+
+test('the shell surfaces use the catalog instead of inline English copy', () => {
+  const files = [
+    'App.svelte',
+    'components/DropOverlay.svelte',
+    'components/Toasts.svelte',
+    'components/shell/Backstage.svelte',
+    'components/shell/FormulaBar.svelte',
+    'components/shell/Menu.svelte',
+    'components/shell/PageTabs.svelte',
+    'components/shell/Pane.svelte',
+    'components/shell/Ribbon.svelte',
+    'components/shell/StatusBar.svelte',
+    'components/shell/TitleBar.svelte',
+    'components/shell/ViewRail.svelte',
+    'lib/ribbon.ts',
+    'lib/shell.ts',
+  ]
+  const strip = (text: string) =>
+    text.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '')
+  const source = files.map((file) => strip(readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8'))).join('\n')
+  for (const english of [
+    'Quick access toolbar',
+    'Search commands and fields (Alt+Q)',
+    'Report view',
+    'Desktop layout',
+    'Formula bar shows',
+    'Running in a plain browser',
+    'Drop to open',
+    'Dismiss',
+    'File → Options and settings',
+    'Not available in DashCraft (yet)',
+    'aria-label="Ribbon"',
+    "'Clipboard'",
+  ]) {
+    assert.ok(!source.includes(english), `inline English copy remains: ${english}`)
+  }
+  assert.match(source, /from '\.\/lib\/i18n'/)
+  assert.match(source, /from '\.\/i18n'/)
+  assert.match(source, /from '\.\.\/\.\.\/lib\/i18n'/)
 })
 
 test('the opening surfaces use the catalog instead of inline English copy', () => {

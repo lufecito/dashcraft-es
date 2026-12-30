@@ -15,7 +15,7 @@ const { check, finish } = reporter()
 const bar = `document.querySelector('.formula-bar textarea')`
 const barValue = `(${bar}?.value ?? null)`
 const barError = `(document.querySelector('.formula-bar .error')?.textContent ?? '')`
-const qatUndo = `(document.querySelector('.qat button[aria-label="Undo"]')?.title ?? '')`
+const qatUndo = `(document.querySelector('.qat button[aria-label="Deshacer"]')?.title ?? '')`
 const qat = (label) => `document.querySelector('.qat button[aria-label="${label}"]')`
 const tableRow = (name) => `[...document.querySelectorAll('.table-row')].find((r) => r.querySelector('.label .name')?.textContent === ${js(name)})`
 const leaf = (name) => `[...document.querySelectorAll('.leaf')].find((b) => b.querySelector('.name')?.textContent === ${js(name)})`
@@ -26,7 +26,7 @@ const selectedLeaf = `(document.querySelector('.leaf.selected .name')?.textConte
 const selectedTable = `(document.querySelector('.table-row.selected .name')?.textContent ?? '')`
 const message = `(document.querySelector('.status-bar .message')?.textContent ?? '')`
 const homeTable = `document.querySelector('#prop-home-table')`
-const ribbonHomeTable = `document.querySelector('.ribbon select[aria-label="Home table"]')`
+const ribbonHomeTable = `document.querySelector('.ribbon select[aria-label="Tabla principal"]')`
 const parent = `(document.querySelector('.properties .parent')?.textContent ?? '')`
 
 let session
@@ -91,8 +91,8 @@ try {
   check('Esc drops the new measure', await waitFor(`${barValue} !== 'Measure 2 = '`, 5000))
 
   // Ribbon: Home → New measure (the selected table).
-  await evaluate(`${tab('Home')}?.click(), true`)
-  check('Home → New measure is enabled', await ribbonCommand('calculations', 'New measure'))
+  await evaluate(`${tab('Inicio')}?.click(), true`)
+  check('Home → New measure is enabled', await ribbonCommand('calculations', 'Nueva medida'))
   check('Home → New measure opens "Measure 2 = "', await waitFor(`${barValue} === 'Measure 2 = '`, 5000), js(await evaluate(barValue)))
   await waitFor(`document.activeElement === ${bar}`, 5000)
   await key('Escape', 'Escape', 27)
@@ -104,14 +104,14 @@ try {
   await key('Escape', 'Escape', 27)
 
   // New table needs data for its columns: refresh first (a PBIP without a cache opens empty).
-  const refresh = `document.querySelector('button[title^="Refresh all tables"]')`
-  await evaluate(`${tab('Home')}?.click(), true`)
+  const refresh = `document.querySelector('button[title^="Actualizar todas las tablas"]')`
+  await evaluate(`${tab('Inicio')}?.click(), true`)
   await waitFor(`${refresh} && !${refresh}.disabled && (${refresh}.click(), true)`, 10000)
-  const refreshed = await waitFor(`${message}.startsWith('Refreshed') && ${message}`, 120000)
+  const refreshed = await waitFor(`${message}.startsWith('Actualización:') && ${message}`, 120000)
   check('Home → Refresh loads the data', refreshed, (await evaluate(message)) || 'no message')
 
-  await evaluate(`${tab('Modeling')}?.click(), true`)
-  check('Modeling → New table is enabled', await ribbonCommand('calculations', 'New table'))
+  await evaluate(`${tab('Modelado')}?.click(), true`)
+  check('Modeling → New table is enabled', await ribbonCommand('calculations', 'Nueva tabla'))
   check('the formula bar opens on "Table = "', await waitFor(`${barValue} === 'Table = '`, 5000), js(await evaluate(barValue)))
   await waitFor(`document.activeElement === ${bar}`, 5000)
   await replaceFormula('Table = DISTINCT(Stores[Region])')
@@ -130,16 +130,16 @@ try {
   await choose(homeTable, 'Targets')
   check('the measure moves to Targets', await homeIs('Targets'), await evaluate(parent))
   check('QAT Undo names the move', await waitFor(`${qatUndo}.includes("Change the home table of measure 'Measure'")`, 5000), await evaluate(qatUndo))
-  await evaluate(`${tab('Measure tools')}?.click(), true`)
+  await evaluate(`${tab('Herramientas de medida')}?.click(), true`)
   check('Measure tools → Home table shows Targets', await waitFor(`${ribbonHomeTable}?.value === 'Targets'`, 5000), await evaluate(`${ribbonHomeTable}?.value ?? 'missing'`))
-  await evaluate(`${qat('Undo')}.click(), true`)
+  await evaluate(`${qat('Deshacer')}.click(), true`)
   check('Undo moves it back to Orders', await homeIs('Orders'), await evaluate(parent))
   check('the ribbon list follows', await waitFor(`${ribbonHomeTable}?.value === 'Orders'`, 5000), await evaluate(`${ribbonHomeTable}?.value ?? 'missing'`))
   await choose(ribbonHomeTable, 'Targets')
   check('Measure tools → Home table moves it to Targets', await homeIs('Targets'), await evaluate(parent))
-  await evaluate(`${qat('Undo')}.click(), true`)
+  await evaluate(`${qat('Deshacer')}.click(), true`)
   await homeIs('Orders')
-  await evaluate(`${qat('Redo')}.click(), true`)
+  await evaluate(`${qat('Rehacer')}.click(), true`)
   check('Redo moves it to Targets again', await homeIs('Targets'), await evaluate(parent))
   await evaluate(`document.activeElement?.blur(), true`)
   await key('s', 'KeyS', 83, CTRL)

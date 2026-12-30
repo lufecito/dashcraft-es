@@ -16,7 +16,7 @@ const { check, finish } = reporter()
 const tab = (label) => `[...document.querySelectorAll('[role="tab"]')].find((t) => t.textContent.trim() === ${js(label)})`
 const tableRow = (name) => `[...document.querySelectorAll('.table-row')].find((r) => r.querySelector('.label .name')?.textContent === ${js(name)})`
 const message = `(document.querySelector('.status-bar .message')?.textContent ?? '')`
-const qatUndo = `(document.querySelector('.qat button[aria-label="Undo"]')?.title ?? '')`
+const qatUndo = `(document.querySelector('.qat button[aria-label="Deshacer"]')?.title ?? '')`
 const qat = (label) => `document.querySelector('.qat button[aria-label="${label}"]')`
 const options = `document.querySelector('[role="dialog"][aria-label="Options"]')`
 const checkbox = `document.querySelector('.data-load-page input[type="checkbox"]')`
@@ -43,9 +43,9 @@ try {
   }
   const openDataLoad = async () => {
     await openFileMenu(session)
-    await evaluate(`[...document.querySelectorAll('.backstage .nav-item')].find((b) => b.textContent.trim() === 'Options and settings')?.click(), true`)
-    await waitFor(`[...document.querySelectorAll('.backstage .action')].some((b) => b.querySelector('strong')?.textContent === 'Options')`, 5000)
-    await evaluate(`[...document.querySelectorAll('.backstage .action')].find((b) => b.querySelector('strong')?.textContent === 'Options').click(), true`)
+    await evaluate(`[...document.querySelectorAll('.backstage .nav-item')].find((b) => b.textContent.trim() === 'Opciones y configuración')?.click(), true`)
+    await waitFor(`[...document.querySelectorAll('.backstage .action')].some((b) => b.querySelector('strong')?.textContent === 'Opciones')`, 5000)
+    await evaluate(`[...document.querySelectorAll('.backstage .action')].find((b) => b.querySelector('strong')?.textContent === 'Opciones').click(), true`)
     if (!(await waitFor(`!!${options}`, 10000))) return false
     await evaluate(`[...${options}.querySelectorAll('.page-item:not([disabled])')].find((b) => b.textContent.trim() === 'Data Load')?.click(), true`)
     return waitFor(`${checkbox} && !${checkbox}.disabled`, 15000)
@@ -66,10 +66,10 @@ try {
   }
 
   check('the document opens', await waitFor(`${title}.includes('AcmeOutfitters')`, 60000))
-  const refresh = `document.querySelector('button[title^="Refresh all tables"]')`
-  await evaluate(`${tab('Home')}?.click(), true`)
+  const refresh = `document.querySelector('button[title^="Actualizar todas las tablas"]')`
+  await evaluate(`${tab('Inicio')}?.click(), true`)
   await waitFor(`${refresh} && !${refresh}.disabled && (${refresh}.click(), true)`, 10000)
-  const refreshed = await waitFor(`${message}.startsWith('Refreshed') && ${message}`, 120000)
+  const refreshed = await waitFor(`${message}.startsWith('Actualización:') && ${message}`, 120000)
   check('Home → Refresh loads the data', refreshed, (await evaluate(message)) || 'no message')
   await expand('Customers')
   await expand('Orders')
@@ -99,10 +99,10 @@ try {
   await sleep(500)
   check('selecting a level shows no error', !(await evaluate(`${message}.toLowerCase().includes('error')`)), await evaluate(message))
 
-  await evaluate(`${qat('Undo')}.click(), true`)
+  await evaluate(`${qat('Deshacer')}.click(), true`)
   check('Undo removes the date hierarchies', await waitFor(`!${hierarchyTwisty('Join Date')}`, 15000))
   check('Undo leaves the document clean', await waitFor(`!${title}.includes('*')`, 5000))
-  await evaluate(`${qat('Redo')}.click(), true`)
+  await evaluate(`${qat('Rehacer')}.click(), true`)
   check('Redo brings them back', await waitFor(`!!${hierarchyTwisty('Join Date')}`, 15000))
 
   // Save: Desktop's files.

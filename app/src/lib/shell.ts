@@ -2,6 +2,7 @@
 
 import type { IconName } from './icons'
 import type { ReportThemeDto } from './bindings'
+import { t } from './i18n'
 
 /** The five Desktop views of the left rail, in Desktop order. */
 export type ViewId = 'report' | 'table' | 'model' | 'dax' | 'tmdl'
@@ -10,7 +11,7 @@ export type ViewId = 'report' | 'table' | 'model' | 'dax' | 'tmdl'
 export type ZoomMode = 'fitPage' | 'fitWidth' | 'actual' | 'custom'
 
 /** Tooltip of every command DashCraft does not implement. */
-export const NOT_AVAILABLE = 'Not available in DashCraft (yet)'
+export const NOT_AVAILABLE = t('common.notAvailable')
 
 export interface MenuItem {
   label: string

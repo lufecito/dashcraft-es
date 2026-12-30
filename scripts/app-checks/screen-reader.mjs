@@ -222,13 +222,13 @@ async function journey() {
   await step('S1', 'A1 the window title names the document and DashCraft', 'title', title, TITLE)
 
   // M6: find the measure, edit its formula, hear the edit, undo and redo it.
-  await step('S2', 'A2 Alt+Q focuses the search and says its name', SEARCH, () => press(SEARCH), /Search commands and fields/)
+  await step('S2', 'A2 Alt+Q focuses the search and says its name', SEARCH, () => press(SEARCH), /Buscar comandos y campos/)
   await step('S3', 'A2 typing in the search', 'Total Sales', async () => {
     await type('Total Sales')
     await settle(1500)
   }, /Total Sales/, { required: false })
   await step('S4', 'A2 Enter selects the measure', 'Enter', () => press('Enter'), null)
-  await step('S5', 'A2 Tab reaches the measure formula by its name', 'Tab ×n', async () => `${await tabUntil(/Measure formula/, 40)} Tab presses`, /Measure formula/)
+  await step('S5', 'A2 Tab reaches the measure formula by its name', 'Tab ×n', async () => `${await tabUntil(/Fórmula: Medida/, 40)} Tab presses`, /Fórmula: Medida/)
   await step('S6', 'M7 the formula field describes its keys', 'focus report', focus, /Tab indents/)
   await step('S7', 'A1 committing the formula announces the edit', `${LINE_END}, " * 1", Enter`, async () => {
     await press(LINE_END)
@@ -239,16 +239,16 @@ async function journey() {
   await step('S8', 'A1 the title marks unsaved changes', 'title', title, DIRTY, { required: false })
   await step('S9', 'A2 the quick access Undo button is reachable and named', `${SEARCH}, Shift+Tab ×n`, async () => {
     await press(SEARCH)
-    return `${await tabUntil(/Undo/, 5, true)} Shift+Tab presses`
-  }, /Undo/)
+    return `${await tabUntil(/Deshacer/, 5, true)} Shift+Tab presses`
+  }, /Deshacer/)
   await step('S10', 'A1 undo announces what it undid', `${MOD}+z`, async () => {
     await press(`${MOD}+z`)
     await settle(1000)
-  }, /Undid/)
+  }, /Se deshizo/)
   await step('S11', 'A1 redo announces what it redid', REDO, async () => {
     await press(REDO)
     await settle(1000)
-  }, /Redid/)
+  }, /Se rehízo/)
 
   // M7: IntelliSense, diagnostics, Ctrl+K Ctrl+I, line keys and the Tab-focus toggle.
   await step('S12', 'M7 back to the formula', `${SEARCH}, "Total Sales", Enter, Tab ×n`, async () => {
@@ -256,8 +256,8 @@ async function journey() {
     await type('Total Sales')
     await settle(1500)
     await press('Enter')
-    return `${await tabUntil(/Measure formula/, 40)} Tab presses`
-  }, /Measure formula/)
+    return `${await tabUntil(/Fórmula: Medida/, 40)} Tab presses`
+  }, /Fórmula: Medida/)
   await step('S13', 'M7 typing a name announces the suggestions', `${LINE_END}, " + COUNT"`, async () => {
     await press(LINE_END)
     await type(' + COUNT')
@@ -293,8 +293,8 @@ async function journey() {
     await settle(1000)
   }, /Tab now moves focus/)
   // Shift+Enter expanded the bar, so its button now says Collapse.
-  await step('S20', 'M7 Tab then leaves the formula', 'Tab', () => press('Tab'), /(Expand|Collapse) the formula bar/)
-  await step('S21', 'M7 Shift+Tab comes back to the formula', 'Shift+Tab', () => press('Shift+Tab'), /Measure formula/)
+  await step('S20', 'M7 Tab then leaves the formula', 'Tab', () => press('Tab'), /(Expandir|Contraer) la barra de fórmulas/)
+  await step('S21', 'M7 Shift+Tab comes back to the formula', 'Shift+Tab', () => press('Shift+Tab'), /Fórmula: Medida/)
   // A pop-up still open (a description, the list) takes the first Esc.
   await step('S22', 'M7 Esc cancels the formula edit', 'Escape, focus report', async () => {
     await escape()
@@ -307,12 +307,12 @@ async function journey() {
     await sr.clearSpokenPhraseLog()
     await focus()
     return 'two Escapes'
-  }, (heard) => /Measure formula/.test(heard) && !INVALID.test(heard))
+  }, (heard) => /Fórmula: Medida/.test(heard) && !INVALID.test(heard))
 
   // M6: the Properties pane, the File menu and its question, saving.
-  await step('S23', 'A2 the search opens the Properties pane', `${SEARCH}, "Properties", Enter`, async () => {
+  await step('S23', 'A2 the search opens the Properties pane', `${SEARCH}, "Propiedades", Enter`, async () => {
     await press(SEARCH)
-    await type('Properties')
+    await type('Propiedades')
     await settle(1500)
     await press('Enter')
   }, null, { required: false })
@@ -325,12 +325,12 @@ async function journey() {
   await step('S26', 'A2 the File button is reachable and named', `${SEARCH}, Tab`, async () => {
     await press(SEARCH)
     await press('Tab')
-  }, /File/)
+  }, /Archivo/)
   await step('S27', 'A2 the File menu takes focus and says its name', 'Enter', async () => {
     await press('Enter')
     await settle(1000)
-  }, /File/)
-  await step('S28', 'A2 Tab reaches Close in the File menu', 'Tab ×n', async () => `${await tabUntil(/Close/, 20)} Tab presses`, /Close/)
+  }, /Archivo/)
+  await step('S28', 'A2 Tab reaches Close in the File menu', 'Tab ×n', async () => `${await tabUntil(/Cerrar/, 20)} Tab presses`, /Cerrar/)
   await step('S29', 'A1 closing with unsaved edits asks the question', 'Enter', async () => {
     await press('Enter')
     await settle(1500)
@@ -338,24 +338,24 @@ async function journey() {
   await step('S30', 'A2 Esc cancels the question and focus goes back to File', 'Escape', async () => {
     await escape()
     await settle(1000)
-  }, /File/)
+  }, /Archivo/)
   await step('S31', 'A1 saving announces the files written', `${MOD}+s`, async () => {
     await press(`${MOD}+s`)
     await settle(3000)
-  }, /Saved/)
+  }, /Se guardó/)
   await step('S32', 'A1 the title drops the unsaved mark', 'title', title, (heard) => DOCUMENT.test(heard) && !DIRTY.test(heard), { required: false })
 
   // M8: another program changes the saved project; the bar, Compare and Reload.
   await step('S33', 'A1 a change on disk is announced', 'another program edits Customers.tmdl', async () => {
     editOnDisk('Customers', "measure 'Customer Count' = COUNTROWS(Customers)", "measure 'Customer Count' = COUNTROWS(Customers) + 0")
     await settle(5000)
-  }, /Files changed on disk/)
+  }, /Archivos cambiados en el disco/)
   // The status bar's message names Compare too ("… or Compare in the bar …").
   await step('S34', 'A2 Tab reaches Compare in the bar', `${SEARCH}, Tab ×n`, async () => {
     await press(SEARCH)
-    return `${await tabUntil(/Compare(?! in the bar)/, 80)} Tab presses`
-  }, /Compare(?! in the bar)/)
-  if (win) await step('S34a', 'A3 the external-change buttons are exposed to Narrator', 'UI Automation', () => uia({ Reload: 'Button', 'Keep mine': 'Button', Compare: 'Button' }), null)
+    return `${await tabUntil(/Comparar(?! en la barra)/, 80)} Tab presses`
+  }, /Comparar(?! en la barra)/)
+  if (win) await step('S34a', 'A3 the external-change buttons are exposed to Narrator', 'UI Automation', () => uia({ Recargar: 'Button', 'Conservar la mía': 'Button', Comparar: 'Button' }), null)
   await step('S35', 'A1 Enter opens Compare and says its name', 'Enter', async () => {
     await press('Enter')
     await settle(3000)
@@ -380,13 +380,13 @@ async function journey() {
     await sr.clearSpokenPhraseLog()
     await focus()
     return 'two Escapes'
-  }, (heard) => /\bCompare\b(?! ?Acme| in the bar)/.test(heard) && !/dialog/i.test(heard))
+  }, (heard) => /\bComparar\b(?! ?Acme| en la barra)/.test(heard) && !/dialog/i.test(heard))
   await step('S39', 'A1 Reload in the bar rereads the project and says so', 'Shift+Tab ×n, Enter', async () => {
-    const presses = await tabUntil(/Reload/, 3, true)
+    const presses = await tabUntil(/Recargar/, 3, true)
     await press('Enter')
     await settle(5000)
     return `${presses} Shift+Tab presses`
-  }, /Reloaded/)
+  }, /Se recargó/)
 
   // M8: an unsaved edit survives a crash; Document recovery on the next start.
   await step('S40', 'A1 an unsaved edit before the app stops', `${SEARCH}, "Total Sales", Enter, Tab ×n, " + 0", Enter`, async () => {
@@ -394,7 +394,7 @@ async function journey() {
     await type('Total Sales')
     await settle(1500)
     await press('Enter')
-    const presses = await tabUntil(/Measure formula/, 40)
+    const presses = await tabUntil(/Fórmula: Medida/, 40)
     await press(LINE_END)
     await type(' + 0')
     await press('Enter')
@@ -417,7 +417,7 @@ async function journey() {
   await step('S43', 'A1 Restore announces the restored edit', 'Enter', async () => {
     await press('Enter')
     await settle(6000)
-  }, /Restored 1 unsaved edit/)
+  }, /Se restauraron 1 cambio sin guardar/)
   await step('S44', 'A1 the title marks the restored edit unsaved', 'title', title, DIRTY, { required: false })
 
   // M19: the Format pane of a chart, from the keyboard. Informational (required: false) until a
@@ -454,7 +454,7 @@ async function journey() {
   await step('S51', 'A1 undo announces what it undid', `${MOD}+z`, async () => {
     await press(`${MOD}+z`)
     await settle(1000)
-  }, /Undid/, m19)
+  }, /Se deshizo/, m19)
   if (win) await step('S51a', 'A3 the Format pane is exposed to Narrator', 'UI Automation', () => uia({
     'Search format settings': 'Edit',
     General: 'TabItem',

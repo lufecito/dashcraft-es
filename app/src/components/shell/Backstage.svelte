@@ -71,21 +71,30 @@
 
   const nav = $derived<Array<Nav | null>>([
     { id: 'home', label: t('backstage.nav.home'), icon: 'home', section: 'home', enabled: true },
-    { id: 'new', label: 'New', icon: 'document', enabled: false },
+    { id: 'new', label: t('backstage.nav.new'), icon: 'document', enabled: false },
     { id: 'open', label: t('backstage.nav.open'), icon: 'open', section: 'open', enabled: true },
-    { id: 'save', label: 'Save', icon: 'save', enabled: !!onsave, onclick: () => onsave?.(), title: 'Save the edits into the project (Ctrl+S)' },
-    { id: 'saveas', label: 'Save as', icon: 'save', enabled: !!onsaveas, onclick: () => onsaveas?.(), title: 'Save as a new Power BI project (PBIP) folder (Ctrl+Shift+S)' },
+    { id: 'save', label: t('backstage.nav.save'), icon: 'save', enabled: !!onsave, onclick: () => onsave?.(), title: t('backstage.saveTitle') },
+    { id: 'saveas', label: t('backstage.nav.saveAs'), icon: 'save', enabled: !!onsaveas, onclick: () => onsaveas?.(), title: t('backstage.saveAsTitle') },
     null,
-    { id: 'getdata', label: 'Get data', icon: 'getData', enabled: false },
-    { id: 'import', label: 'Import', icon: 'importTheme', enabled: false },
-    { id: 'export', label: 'Export', icon: 'export', section: 'export', enabled: true },
-    { id: 'compare', label: 'Compare', icon: 'arrowBoth', section: 'compare', enabled: true },
-    { id: 'publish', label: 'Publish', icon: 'publish', enabled: false },
+    { id: 'getdata', label: t('backstage.nav.getData'), icon: 'getData', enabled: false },
+    { id: 'import', label: t('backstage.nav.import'), icon: 'importTheme', enabled: false },
+    { id: 'export', label: t('backstage.nav.export'), icon: 'export', section: 'export', enabled: true },
+    { id: 'compare', label: t('backstage.nav.compare'), icon: 'arrowBoth', section: 'compare', enabled: true },
+    { id: 'publish', label: t('backstage.nav.publish'), icon: 'publish', enabled: false },
     null,
-    { id: 'options', label: 'Options and settings', icon: 'settings', section: 'options', enabled: true },
-    { id: 'about', label: 'Get help', icon: 'help', section: 'about', enabled: true },
-    { id: 'close', label: 'Close', icon: 'exit', enabled: hasDoc, onclick: onclosedoc },
+    { id: 'options', label: t('backstage.nav.options'), icon: 'settings', section: 'options', enabled: true },
+    { id: 'about', label: t('backstage.nav.help'), icon: 'help', section: 'about', enabled: true },
+    { id: 'close', label: t('backstage.nav.close'), icon: 'exit', enabled: hasDoc, onclick: onclosedoc },
   ])
+
+  const blobText = $derived(
+    blobMap?.path
+      ? t('backstage.options.blobActive', {
+          file: baseName(blobMap.path),
+          env: blobMap.fromEnvironment ? ` (${blobMap.environmentVariable ?? 'DASHCRAFT_BLOB_MAP'})` : '',
+        })
+      : t('backstage.options.blobChoose'),
+  )
 
   function when(ms: number): string {
     if (!ms) return ''
@@ -189,78 +198,74 @@
       </h2>
       {@render recentList(20)}
     {:else if section === 'export'}
-      <h1>Export</h1>
-      <p class="muted">Writes new files; the opened file is never changed. The <code>dashcraft</code> command-line tool runs the same commands (<code>convert.pbip</code>, <code>convert.pbit</code>) and also exports data.</p>
+      <h1>{t('backstage.export.title')}</h1>
+      <p class="muted">{t('backstage.export.leadBefore')} <code>dashcraft</code> {t('backstage.export.leadCommands')} (<code>convert.pbip</code>, <code>convert.pbit</code>) {t('backstage.export.leadAfter')}</p>
       <div class="open-actions">
-        <button class="action" disabled={!hasBackend || !canExport} onclick={() => onexport?.('pbip')} title={canExport ? 'Choose an empty folder for the project' : 'Open a document with a local model first'}>
+        <button class="action" disabled={!hasBackend || !canExport} onclick={() => onexport?.('pbip')} title={canExport ? t('backstage.export.chooseFolder') : t('backstage.export.openFirst')}>
           <Icon name="folder" size={24} />
-          <span><strong>Power BI project (PBIP)</strong><span class="muted">TMDL model and PBIR reports, into an empty folder</span></span>
+          <span><strong>{t('backstage.export.pbipTitle')}</strong><span class="muted">{t('backstage.export.pbipDetail')}</span></span>
         </button>
-        <button class="action" disabled={!hasBackend || !canExport} onclick={() => onexport?.('pbit')} title={canExport ? 'Save a template of the current report' : 'Open a document with a local model first'}>
+        <button class="action" disabled={!hasBackend || !canExport} onclick={() => onexport?.('pbit')} title={canExport ? t('backstage.export.templateTitle') : t('backstage.export.openFirst')}>
           <Icon name="document" size={24} />
-          <span><strong>Power BI template (PBIT)</strong><span class="muted">The model schema and the current report, without data</span></span>
+          <span><strong>{t('backstage.export.pbitTitle')}</strong><span class="muted">{t('backstage.export.pbitDetail')}</span></span>
         </button>
         <button class="action" disabled title={NOT_AVAILABLE}>
           <Icon name="document" size={24} />
-          <span><strong>Export to PDF</strong><span class="muted">{NOT_AVAILABLE}</span></span>
+          <span><strong>{t('backstage.export.pdf')}</strong><span class="muted">{NOT_AVAILABLE}</span></span>
         </button>
       </div>
     {:else if section === 'compare'}
-      <h1>Compare</h1>
-      <p class="muted">Lists what differs between this document, unsaved edits included, and another version of it, object by object: tables, columns, measures, relationships, roles, pages and visuals, with the TMDL or JSON of each change. Nothing is changed. The <code>dashcraft</code> command-line tool runs the same command (<code>doc.diff</code>).</p>
+      <h1>{t('backstage.nav.compare')}</h1>
+      <p class="muted">{t('backstage.compare.leadBefore')} <code>dashcraft</code> {t('backstage.compare.leadCommands')} (<code>doc.diff</code>).</p>
       <div class="open-actions">
-        <button class="action" disabled={!hasBackend || !oncompare} onclick={() => oncompare?.('disk')} title={oncompare ? 'Compare with the saved files' : 'Open a document first'}>
+        <button class="action" disabled={!hasBackend || !oncompare} onclick={() => oncompare?.('disk')} title={oncompare ? t('backstage.compare.diskTitle') : t('backstage.compare.openFirst')}>
           <Icon name="document" size={24} />
-          <span><strong>With the files on disk</strong><span class="muted">Your unsaved edits and any change another program made</span></span>
+          <span><strong>{t('backstage.compare.disk')}</strong><span class="muted">{t('backstage.compare.diskDetail')}</span></span>
         </button>
-        <button class="action" disabled={!hasBackend || !oncompare} onclick={() => oncompare?.('file')} title={oncompare ? 'Choose a Power BI file to compare with' : 'Open a document first'}>
+        <button class="action" disabled={!hasBackend || !oncompare} onclick={() => oncompare?.('file')} title={oncompare ? t('backstage.compare.fileTitle') : t('backstage.compare.openFirst')}>
           <Icon name="open" size={24} />
-          <span><strong>With another file</strong><span class="muted">PBIX, PBIT, PBIP, BIM, TMDL…</span></span>
+          <span><strong>{t('backstage.compare.file')}</strong><span class="muted">PBIX, PBIT, PBIP, BIM, TMDL…</span></span>
         </button>
-        <button class="action" disabled={!hasBackend || !oncompare} onclick={() => oncompare?.('folder')} title={oncompare ? 'Choose a PBIP or TMDL folder to compare with' : 'Open a document first'}>
+        <button class="action" disabled={!hasBackend || !oncompare} onclick={() => oncompare?.('folder')} title={oncompare ? t('backstage.compare.folderTitle') : t('backstage.compare.openFirst')}>
           <Icon name="folder" size={24} />
-          <span><strong>With another folder</strong><span class="muted">A PBIP project or TMDL folder, for example another copy or branch</span></span>
+          <span><strong>{t('backstage.compare.folder')}</strong><span class="muted">{t('backstage.compare.folderDetail')}</span></span>
         </button>
       </div>
     {:else if section === 'options'}
-      <h1>Options and settings</h1>
+      <h1>{t('backstage.nav.options')}</h1>
       <div class="open-actions">
         <button class="action" onclick={onoptions} disabled={!hasBackend || !onoptions}>
           <Icon name="settings" size={24} />
           <span>
-            <strong>Options</strong>
-            <span class="muted">AI features (opt-in, {aiEnabled ? 'on' : 'off'}): providers, API keys in the OS keychain, consents; the current file's Auto date/time. Other Desktop options are not available.</span>
+            <strong>{t('backstage.options.options')}</strong>
+            <span class="muted">{t('backstage.options.aiDetail', { state: aiEnabled ? t('backstage.options.on') : t('backstage.options.off') })}</span>
           </span>
         </button>
         <button class="action" onclick={onchooseblobmap} disabled={!hasBackend}>
           <Icon name="blob" size={24} />
           <span>
-            <strong>Data source settings — Blob map…</strong>
-            <span class="muted">
-              {blobMap?.path
-                ? `Azure blob URLs resolve to local files through ${baseName(blobMap.path)}${blobMap.fromEnvironment ? ` (${blobMap.environmentVariable ?? 'DASHCRAFT_BLOB_MAP'})` : ''}.`
-                : 'Choose a blob-map.json: AzureStorage.Blobs URLs → local CSV files (no network).'}
-            </span>
+            <strong>{t('backstage.options.blobTitle')}</strong>
+            <span class="muted">{blobText}</span>
           </span>
         </button>
         {#if blobMap?.path}
           <button class="action" onclick={onclearblobmap}>
             <Icon name="close" size={24} />
-            <span><strong>Stop using the blob map</strong><span class="muted">Blob sources fail offline and offer “Load CSV manually…”.</span></span>
+            <span><strong>{t('backstage.options.stopBlob')}</strong><span class="muted">{t('backstage.options.stopBlobDetail')}</span></span>
           </button>
         {/if}
       </div>
     {:else}
-      <h1>About DashCraft</h1>
-      <p><strong>DashCraft {version}</strong> — opens Power BI files offline. Files change only when you save; no telemetry, no network.</p>
-      <h2>Notice</h2>
-      <p class="muted small">DashCraft is an independent project. It is not affiliated with, endorsed or sponsored by Microsoft. “Power BI” and “Microsoft” are trademarks of Microsoft Corporation, used only to describe which files DashCraft opens. DashCraft is not affiliated with storytold/ArtCraft or with other products named “DashCraft”. The full notice is the <code>NOTICE</code> file installed with the app (<code>licenses/NOTICE</code>). DashCraft is open source under the MIT License (<code>licenses/LICENSE-MIT</code>) or the Apache License, Version 2.0 (<code>licenses/LICENSE-APACHE</code>), at your option.</p>
-      <h2>Third-party assets</h2>
+      <h1>{t('backstage.about.title')}</h1>
+      <p><strong>DashCraft {version}</strong> — {t('backstage.about.lead')}</p>
+      <h2>{t('backstage.about.noticeHeading')}</h2>
+      <p class="muted small">{t('backstage.about.noticeBeforeFile')} <code>NOTICE</code> {t('backstage.about.noticeBeforePath')} <code>licenses/NOTICE</code>{t('backstage.about.noticeBeforeMit')} <code>licenses/LICENSE-MIT</code>{t('backstage.about.noticeBeforeApache')} <code>licenses/LICENSE-APACHE</code>{t('backstage.about.noticeEnd')}</p>
+      <h2>{t('backstage.about.thirdPartyHeading')}</h2>
       <ul class="notices">
-        <li><strong>Fluent UI System Icons</strong> — MIT License, © Microsoft Corporation (<code>src/assets/icons/LICENSE</code>).</li>
-        <li><strong>Selawik</strong> font — SIL Open Font License 1.1, © Microsoft Corporation (<code>src/assets/fonts/OFL.txt</code>).</li>
+        <li><strong>Fluent UI System Icons</strong> — {t('backstage.about.iconsLicense')} (<code>src/assets/icons/LICENSE</code>).</li>
+        <li><strong>Selawik</strong> {t('backstage.about.selawikLicense')} (<code>src/assets/fonts/OFL.txt</code>).</li>
       </ul>
-      <p class="muted small">Every bundled component and its license: <code>licenses/THIRD_PARTY_NOTICES.md</code>.</p>
+      <p class="muted small">{t('backstage.about.everyBundled')} <code>licenses/THIRD_PARTY_NOTICES.md</code>.</p>
     {/if}
   </section>
 </div>

@@ -48,6 +48,7 @@ import {
   type FormatState,
 } from './formatString'
 import { button, field, group, row, small, stack, type MenuItem, type RibbonControl, type RibbonGroup, type RibbonTab, type ViewId, type ZoomMode } from './shell'
+import { t } from './i18n'
 
 /** The model object selected in the Data pane, for the contextual tabs. */
 export type RibbonSelection =
@@ -173,52 +174,52 @@ const offSmall = (id: string, label: string, icon: Parameters<typeof button>[2])
 function clipboard(): RibbonGroup {
   return group(
     'clipboard',
-    'Clipboard',
-    button('paste', 'Paste', 'paste'),
-    stack('clip-stack', offSmall('cut', 'Cut', 'cut'), offSmall('copy', 'Copy', 'copy'), offSmall('format-painter', 'Format painter', 'formatPainter')),
+    t('ribbon.group.clipboard'),
+    button('paste', t('ribbon.label.paste'), 'paste'),
+    stack('clip-stack', offSmall('cut', t('ribbon.label.cut'), 'cut'), offSmall('copy', t('ribbon.label.copy'), 'copy'), offSmall('format-painter', t('ribbon.label.formatPainter'), 'formatPainter')),
   )
 }
 
 function data(ctx: RibbonContext): RibbonGroup {
   return group(
     'data',
-    'Data',
-    off('get-data', 'Get data', 'getData'),
-    off('excel', 'Excel workbook', 'excel'),
-    off('onelake', 'OneLake catalog', 'onelake'),
+    t('ribbon.group.data'),
+    off('get-data', t('ribbon.label.getData'), 'getData'),
+    off('excel', t('ribbon.label.excel'), 'excel'),
+    off('onelake', t('ribbon.label.onelake'), 'onelake'),
     off('sql-server', 'SQL Server', 'sqlServer'),
     enterData(ctx),
     off('dataverse', 'Dataverse', 'dataverse'),
-    off('recent-sources', 'Recent sources', 'recentSources'),
+    off('recent-sources', t('ribbon.label.recentSources'), 'recentSources'),
   )
 }
 
 function queries(ctx: RibbonContext): RibbonGroup {
   const { act } = ctx
   const menu: MenuItem[] = [
-    { label: 'Transform data', icon: 'transformData', enabled: ctx.localModel, title: 'Power Query Editor (read-only): M queries, parameters, DAX', onclick: act.transformData },
-    { label: 'Data source settings', icon: 'blob', enabled: ctx.hasBackend && !ctx.refreshing, title: 'Blob map…: AzureStorage.Blobs URLs → local files (no network)', onclick: act.chooseBlobMap },
-    ...(ctx.blobMap?.path ? [{ label: 'Stop using the blob map', icon: 'close' as const, enabled: !ctx.refreshing, onclick: act.clearBlobMap }] : []),
-    { label: 'Edit parameters', icon: 'parameter', enabled: ctx.hasParameters, title: 'Show the parameters (read-only)', onclick: act.editParameters },
+    { label: t('ribbon.label.transformData'), icon: 'transformData', enabled: ctx.localModel, title: t('ribbon.tip.transformDataMenu'), onclick: act.transformData },
+    { label: t('ribbon.label.dataSourceSettings'), icon: 'blob', enabled: ctx.hasBackend && !ctx.refreshing, title: t('ribbon.tip.dataSourceSettings'), onclick: act.chooseBlobMap },
+    ...(ctx.blobMap?.path ? [{ label: t('ribbon.label.stopBlobMap'), icon: 'close' as const, enabled: !ctx.refreshing, onclick: act.clearBlobMap }] : []),
+    { label: t('ribbon.label.editParameters'), icon: 'parameter', enabled: ctx.hasParameters, title: t('ribbon.tip.editParameters'), onclick: act.editParameters },
     { separator: true, label: '' },
-    { header: true, label: 'Load CSV manually…' },
+    { header: true, label: t('ribbon.label.loadCsv') },
     ...(ctx.csvTables.length > 0
       ? ctx.csvTables.map((t): MenuItem => ({ label: t, icon: 'csv', enabled: ctx.hasBackend && !ctx.refreshing, onclick: () => act.loadCsv(t) }))
-      : [{ label: 'No table can load a CSV', enabled: false }]),
+      : [{ label: t('ribbon.label.noCsvTable'), enabled: false }]),
   ]
   return group(
     'queries',
-    'Queries',
-    button('transform-data', 'Transform data', 'transformData', {
+    t('ribbon.group.queries'),
+    button('transform-data', t('ribbon.label.transformData'), 'transformData', {
       enabled: ctx.localModel,
       split: true,
       menu,
-      title: 'Transform data: the Power Query Editor (read-only). The arrow has Data source settings (blob map), Edit parameters and Load CSV manually…',
+      title: t('ribbon.tip.transformData'),
       onclick: act.transformData,
     }),
-    button('refresh', 'Refresh', 'refresh', {
+    button('refresh', t('ribbon.label.refresh'), 'refresh', {
       enabled: ctx.canRefresh && !ctx.refreshing,
-      title: ctx.refreshing ? 'A refresh is running' : 'Refresh all tables offline: M queries (through the blob map), then calculated columns and tables',
+      title: ctx.refreshing ? t('ribbon.tip.refreshing') : t('ribbon.tip.refresh'),
       onclick: act.refresh,
     }),
   )
@@ -226,8 +227,8 @@ function queries(ctx: RibbonContext): RibbonGroup {
 
 /** Home → Calculations: New measure and Quick measure (not available). */
 function calculations(ctx: RibbonContext): RibbonGroup {
-  const quick = off('quick-measure', 'Quick measure', 'quickMeasure')
-  return ctx.view === 'model' ? group('calculations', 'Calculations', newMeasure(ctx), quick, calcGroup(ctx)) : group('calculations', 'Calculations', newMeasure(ctx), quick)
+  const quick = off('quick-measure', t('ribbon.label.quickMeasure'), 'quickMeasure')
+  return ctx.view === 'model' ? group('calculations', t('ribbon.group.calculations'), newMeasure(ctx), quick, calcGroup(ctx)) : group('calculations', t('ribbon.group.calculations'), newMeasure(ctx), quick)
 }
 
 /**
@@ -240,27 +241,27 @@ function aiGroup(ctx: RibbonContext, measure: { measure: MeasureDto; table: Tabl
   const suggestTitle = !ctx.ai.ready
     ? offTitle
     : ctx.localModel
-      ? 'Suggest a measure (AI): describe it in plain language and get DAX, checked locally. Never written to the model.'
-      : 'Needs a document with a local model'
+      ? t('ribbon.tip.suggestMeasure')
+      : t('ribbon.tip.needsLocalModel')
   const explainTitle = !ctx.ai.ready
     ? offTitle
     : !ctx.localModel
-      ? 'Needs a document with a local model'
+      ? t('ribbon.tip.needsLocalModel')
       : measure
-        ? `Explain ${measure.measure.name} with AI: what it computes, filter context, dependencies, caveats`
-        : 'Select a measure in the Data pane first'
+        ? t('ribbon.tip.explainMeasure', { name: measure.measure.name })
+        : t('ribbon.tip.selectMeasureFirst')
   return group(
     'ai',
-    'AI',
-    button('ai-suggest-measure', 'Suggest a measure', 'ai', { enabled: ctx.ai.ready && ctx.localModel, title: suggestTitle, onclick: act.suggestMeasure }),
+    t('ribbon.label.ai'),
+    button('ai-suggest-measure', t('ribbon.label.suggestMeasure'), 'ai', { enabled: ctx.ai.ready && ctx.localModel, title: suggestTitle, onclick: act.suggestMeasure }),
     stack(
       'ai-stack',
-      small('ai-explain-measure', 'Explain measure', 'ai', {
+      small('ai-explain-measure', t('ribbon.label.explainMeasure'), 'ai', {
         enabled: ctx.ai.ready && ctx.localModel && measure !== null,
         title: explainTitle,
         onclick: () => measure && act.explainMeasure(measure.measure, measure.table),
       }),
-      small('ai-options', 'AI options', 'settings', { enabled: ctx.hasBackend, title: 'File → Options and settings → Options → AI: turn AI on, providers, keys, consents', onclick: act.aiOptions }),
+      small('ai-options', t('ribbon.label.aiOptions'), 'settings', { enabled: ctx.hasBackend, title: t('ribbon.tip.aiOptions'), onclick: act.aiOptions }),
     ),
   )
 }
@@ -270,9 +271,9 @@ function selectedMeasure(ctx: RibbonContext): { measure: MeasureDto; table: Tabl
 }
 
 function manageRelationships(ctx: RibbonContext) {
-  return button('manage-relationships', 'Manage relationships', 'manageRelationships', {
+  return button('manage-relationships', t('ribbon.label.manageRelationships'), 'manageRelationships', {
     enabled: ctx.localModel,
-    title: 'Manage relationships: create, edit and delete relationships',
+    title: t('ribbon.tip.manageRelationships'),
     onclick: ctx.act.manageRelationships,
   })
 }
@@ -280,9 +281,9 @@ function manageRelationships(ctx: RibbonContext) {
 /** New column: a calculated column of `table` (Table view: the table shown; else the Data pane selection's). */
 function newColumn(ctx: RibbonContext, table: TableDto | null = ctx.view === 'table' ? ctx.table : (ctx.selection?.table ?? null)) {
   const blocker = newColumnBlocker(table, ctx.hasBackend && ctx.localModel)
-  return button('new-column', 'New column', 'newColumn', {
+  return button('new-column', t('ribbon.label.newColumn'), 'newColumn', {
     enabled: blocker === null,
-    title: blocker ?? `Add a calculated column to '${table?.name}': write its DAX formula in the formula bar`,
+    title: blocker ?? t('ribbon.tip.newColumn', { table: table?.name ?? '' }),
     onclick: () => {
       if (table) ctx.act.newColumn(table)
     },
@@ -296,9 +297,9 @@ function newColumn(ctx: RibbonContext, table: TableDto | null = ctx.view === 'ta
 function newMeasure(ctx: RibbonContext, preferred: TableDto | null = ctx.view === 'table' ? ctx.table : (ctx.selection?.table ?? null)) {
   const table = newMeasureTable(ctx.tables, preferred)
   const blocker = newMeasureBlocker(table, ctx.hasBackend && ctx.localModel)
-  return button('new-measure', 'New measure', 'newMeasure', {
+  return button('new-measure', t('ribbon.label.newMeasure'), 'newMeasure', {
     enabled: blocker === null,
-    title: blocker ?? `Add a measure to '${table?.name}': write its DAX formula in the formula bar`,
+    title: blocker ?? t('ribbon.tip.newMeasure', { table: table?.name ?? '' }),
     onclick: () => {
       if (table) ctx.act.newMeasure(table)
     },
@@ -308,9 +309,9 @@ function newMeasure(ctx: RibbonContext, preferred: TableDto | null = ctx.view ==
 /** New table: a calculated table written in the formula bar. */
 function newTable(ctx: RibbonContext) {
   const blocker = newTableBlocker(ctx.hasBackend && ctx.localModel)
-  return button('new-table', 'New table', 'newTable', {
+  return button('new-table', t('ribbon.label.newTable'), 'newTable', {
     enabled: blocker === null,
-    title: blocker ?? 'Add a calculated table: write its DAX table expression in the formula bar',
+    title: blocker ?? t('ribbon.tip.newTable'),
     onclick: ctx.act.newTable,
   })
 }
@@ -318,9 +319,9 @@ function newTable(ctx: RibbonContext) {
 /** Calculation group (Modeling, Model view Home): a new calculation group with one item (M11.1). */
 function calcGroup(ctx: RibbonContext) {
   const blocker = calcGroupBlocker(ctx.hasBackend && ctx.localModel)
-  return button('calculation-group', 'Calculation group', 'calcGroup', {
+  return button('calculation-group', t('ribbon.label.calculationGroup'), 'calcGroup', {
     enabled: blocker === null,
-    title: blocker ?? 'Add a calculation group: items that change how measures calculate (time intelligence, currency); turns on Discourage implicit measures',
+    title: blocker ?? t('ribbon.tip.calcGroup'),
     onclick: ctx.act.newCalcGroup,
   })
 }
@@ -329,29 +330,29 @@ function calcGroup(ctx: RibbonContext) {
 function newParameter(ctx: RibbonContext) {
   const blocker = fieldParameterBlocker(ctx.hasBackend && ctx.localModel)
   const fp = ctx.fieldParameter
-  return button('new-parameter', 'New parameter', 'newParameter', {
+  return button('new-parameter', t('ribbon.label.newParameter'), 'newParameter', {
     enabled: blocker === null,
-    title: blocker ?? 'New parameter: a numeric range or fields report readers can switch',
+    title: blocker ?? t('ribbon.tip.newParameter'),
     menu: [
       {
-        label: 'Numeric range',
+        label: t('ribbon.label.numericRange'),
         icon: 'newParameter',
         enabled: blocker === null,
-        title: blocker ?? 'Add a what-if parameter: a range of numbers, a measure returning the selected one and a slider',
+        title: blocker ?? t('ribbon.tip.numericRange'),
         onclick: ctx.act.newWhatIf,
       },
       {
-        label: 'Fields',
+        label: t('ribbon.label.fields'),
         icon: 'newParameter',
         enabled: blocker === null,
-        title: blocker ?? 'Add a field parameter: pick measures or columns, their order and display names',
+        title: blocker ?? t('ribbon.tip.addFieldParameter'),
         onclick: ctx.act.newFieldParameter,
       },
       {
-        label: fp ? `Edit fields of '${fp.name}'` : 'Edit fields',
+        label: fp ? t('ribbon.tip.editFieldsOf', { name: fp.name }) : t('ribbon.label.editFields'),
         icon: 'settings',
         enabled: blocker === null && fp !== null,
-        title: blocker ?? (fp ? `Change the fields, order and display names of '${fp.name}'` : 'Select a field parameter in the Data pane first'),
+        title: blocker ?? (fp ? t('ribbon.tip.changeFields', { name: fp.name }) : t('ribbon.tip.selectFieldParameter')),
         onclick: () => {
           if (fp) ctx.act.editFieldParameter(fp.tableId)
         },
@@ -361,40 +362,40 @@ function newParameter(ctx: RibbonContext) {
 }
 
 /** Table tools → Calendars → Mark as date table: a dropdown with Mark as date table and Date table settings. */
-function markDateTable(ctx: RibbonContext, t: TableDto) {
+function markDateTable(ctx: RibbonContext, tbl: TableDto) {
   const editable = ctx.hasBackend && ctx.localModel
-  const blocker = dateTableBlocker(t, editable)
-  return button('mark-date-table', 'Mark as date table', 'markDateTable', {
+  const blocker = dateTableBlocker(tbl, editable)
+  return button('mark-date-table', t('ribbon.label.markDateTable'), 'markDateTable', {
     enabled: blocker === null,
-    title: blocker ?? (isDateTable(t) ? `'${t.name}' is marked as a date table: change its date column or unmark it` : `Mark '${t.name}' as a date table: choose its date column`),
-    menu: dateTableMenu(t, editable, ctx.act.markDateTable),
+    title: blocker ?? (isDateTable(tbl) ? t('ribbon.tip.dateMarked', { name: tbl.name }) : t('ribbon.tip.markDate', { name: tbl.name })),
+    menu: dateTableMenu(tbl, editable, ctx.act.markDateTable),
   })
 }
 
 /** Column tools → Groups → Data groups: New data group, or Edit data groups of a group column. */
 function dataGroups(ctx: RibbonContext, target: { table: TableDto; column: ColumnDto } | null) {
-  const blocker = target ? groupBlocker(target.table, target.column, ctx.hasBackend && ctx.localModel) : 'Select a column of the model first'
+  const blocker = target ? groupBlocker(target.table, target.column, ctx.hasBackend && ctx.localModel) : t('ribbon.tip.selectColumnFirst')
   const isGroup = target?.column.isGroup ?? false
   const name = target?.column.name ?? ''
   const open = () => {
     if (target) ctx.act.dataGroups(target.table, target.column)
   }
-  return button('data-groups', 'Data groups', 'dataGroups', {
+  return button('data-groups', t('ribbon.label.dataGroups'), 'dataGroups', {
     enabled: blocker === null,
-    title: blocker ?? (isGroup ? `Edit the groups of '${name}'` : `Group the values of '${name}' into a new column (lists or bins)`),
+    title: blocker ?? (isGroup ? t('ribbon.tip.groupsOf', { name }) : t('ribbon.tip.groupValues', { name })),
     menu: [
       {
-        label: 'New data group',
+        label: t('ribbon.label.newDataGroup'),
         icon: 'dataGroups',
         enabled: blocker === null && !isGroup,
-        title: blocker ?? (isGroup ? `'${name}' is a group column: edit its groups` : `Group the values of '${name}' into a new column`),
+        title: blocker ?? (isGroup ? t('ribbon.tip.groupColumn', { name }) : t('ribbon.tip.groupValuesShort', { name })),
         onclick: open,
       },
       {
-        label: 'Edit data groups',
+        label: t('ribbon.label.editDataGroups'),
         icon: 'settings',
         enabled: blocker === null && isGroup,
-        title: blocker ?? (isGroup ? `Edit the groups of '${name}'` : `'${name}' is not a group column`),
+        title: blocker ?? (isGroup ? t('ribbon.tip.groupsOf', { name }) : t('ribbon.tip.notGroupColumn', { name })),
         onclick: open,
       },
     ],
@@ -404,9 +405,9 @@ function dataGroups(ctx: RibbonContext, target: { table: TableDto; column: Colum
 /** Enter data: a static table typed or pasted into the Create Table dialog. */
 function enterData(ctx: RibbonContext) {
   const blocker = enterDataBlocker(ctx.hasBackend && ctx.localModel)
-  return button('enter-data', 'Enter data', 'enterData', {
+  return button('enter-data', t('ribbon.label.enterData'), 'enterData', {
     enabled: blocker === null,
-    title: blocker ?? 'Enter data: type or paste a small table and load it into the model',
+    title: blocker ?? t('ribbon.tip.enterData'),
     onclick: ctx.act.enterData,
   })
 }
@@ -420,51 +421,51 @@ function enterData(ctx: RibbonContext) {
 function security(ctx: RibbonContext): RibbonGroup {
   const { roles, perspectives, active, label } = ctx.security
   const cultures = ctx.security.cultures ?? null
-  const manage = ctx.hasBackend ? rolesBlocker(ctx.localModel) : 'Manage roles needs the desktop app'
+  const manage = ctx.hasBackend ? rolesBlocker(ctx.localModel) : t('ribbon.tip.manageRolesNeedsDesktop')
   const enabled = ctx.hasBackend && ctx.localModel && ((roles ?? 0) > 0 || (perspectives ?? 0) > 0 || (cultures ?? 0) > 0)
   const title = !ctx.hasBackend
     ? undefined
     : !ctx.localModel
-      ? 'View as: needs a document with a local model'
+      ? t('ribbon.tip.viewAsNeedsModel')
       : roles == null
-        ? 'View as: reading the roles…'
+        ? t('ribbon.tip.viewAsReadingRoles')
         : roles === 0 && (perspectives ?? 0) === 0 && (cultures ?? 0) === 0
-          ? 'View as: this model has no roles (row-level security), perspectives or cultures'
+          ? t('ribbon.tip.viewAsNoRoles')
           : active
-            ? `View as roles: now viewing as ${label}. Change the roles or the user, or stop viewing`
-            : 'View as roles: see the report and the data as members of security roles and / or another user (row-level security; nothing is saved)'
+            ? t('ribbon.tip.viewAsActive', { label })
+            : t('ribbon.tip.viewAs')
   return group(
     'security',
-    'Security',
-    button('manage-roles', 'Manage roles', 'manageRoles', {
+    t('ribbon.group.security'),
+    button('manage-roles', t('ribbon.label.manageRoles'), 'manageRoles', {
       enabled: manage === null && roles != null,
-      title: manage ?? (roles == null ? 'Manage roles: reading the roles…' : 'Manage roles: create, rename and delete security roles and set their table filters (row-level security)'),
+      title: manage ?? (roles == null ? t('ribbon.tip.manageRolesReading') : t('ribbon.tip.manageRoles')),
       onclick: ctx.act.manageRoles,
     }),
-    button('view-as', 'View as', 'viewAs', { enabled, pressed: active, title, onclick: ctx.act.viewAs }),
-    button('perspectives', 'Perspectives', 'perspectives', {
+    button('view-as', t('ribbon.label.viewAs'), 'viewAs', { enabled, pressed: active, title, onclick: ctx.act.viewAs }),
+    button('perspectives', t('ribbon.label.perspectives'), 'perspectives', {
       enabled: manage === null && perspectives != null,
       title: manage
-        ? manage.replace('Manage roles', 'Perspectives')
+        ? manage.replace(t('ribbon.label.manageRoles'), t('ribbon.label.perspectives'))
         : perspectives == null
-          ? 'Perspectives: reading the perspectives…'
-          : 'Perspectives: named subsets of the tables, columns, measures and hierarchies (View as one to see only its objects in the Data pane; not security)',
+          ? t('ribbon.tip.perspectivesReading')
+          : t('ribbon.tip.perspectives'),
       onclick: ctx.act.perspectives,
     }),
-    button('translations', 'Translations', 'language', {
+    button('translations', t('ribbon.label.translations'), 'language', {
       enabled: manage === null && cultures != null,
       title: manage
-        ? manage.replace('Manage roles', 'Translations')
+        ? manage.replace(t('ribbon.label.manageRoles'), t('ribbon.label.translations'))
         : cultures == null
-          ? 'Translations: reading the cultures…'
-          : 'Translations: cultures with translated captions, descriptions and display folders (View as a culture to see its captions)',
+          ? t('ribbon.tip.translationsReading')
+          : t('ribbon.tip.translations'),
       onclick: ctx.act.translations,
     }),
   )
 }
 
 function share(): RibbonGroup[] {
-  return [group('sensitivity', 'Sensitivity', off('sensitivity', 'Sensitivity', 'sensitivity')), group('share', 'Share', off('publish', 'Publish', 'publish'))]
+  return [group('sensitivity', t('ribbon.label.sensitivity'), off('sensitivity', t('ribbon.label.sensitivity'), 'sensitivity')), group('share', t('ribbon.group.share'), off('publish', t('ribbon.label.publish'), 'publish'))]
 }
 
 function homeTab(ctx: RibbonContext): RibbonTab {
@@ -474,7 +475,7 @@ function homeTab(ctx: RibbonContext): RibbonTab {
       groups.push(
         data(ctx),
         queries(ctx),
-        group('insert', 'Insert', off('new-visual', 'New visual', 'newVisual'), off('text-box', 'Text box', 'textBox'), off('more-visuals', 'More visuals', 'moreVisuals')),
+        group('insert', t('ribbon.tab.insert'), off('new-visual', t('ribbon.label.newVisual'), 'newVisual'), off('text-box', t('ribbon.label.textBox'), 'textBox'), off('more-visuals', t('ribbon.label.moreVisuals'), 'moreVisuals')),
         calculations(ctx),
         aiGroup(ctx, selectedMeasure(ctx)),
         ...share(),
@@ -487,7 +488,7 @@ function homeTab(ctx: RibbonContext): RibbonTab {
       groups.push(
         data(ctx),
         queries(ctx),
-        group('relationships', 'Relationships', manageRelationships(ctx)),
+        group('relationships', t('ribbon.label.relationships'), manageRelationships(ctx)),
         calculations(ctx),
         aiGroup(ctx, selectedMeasure(ctx)),
         security(ctx),
@@ -500,39 +501,39 @@ function homeTab(ctx: RibbonContext): RibbonTab {
       groups.push(
         group(
           'editing',
-          'Editing',
-          off('format', 'Format', 'format'),
-          button('comment', 'Comment', 'comment', { enabled: editable, title: editable ? 'Comment the selected lines (Ctrl+/)' : undefined, onclick: () => ctx.act.daxComment(true) }),
-          button('uncomment', 'Uncomment', 'uncomment', { enabled: editable, title: editable ? 'Uncomment the selected lines (Ctrl+/)' : undefined, onclick: () => ctx.act.daxComment(false) }),
-          off('find', 'Find', 'find'),
-          off('replace', 'Replace', 'replace'),
-          off('command-palette', 'Command palette', 'commandPalette'),
+          t('ribbon.group.editing'),
+          off('format', t('ribbon.label.format'), 'format'),
+          button('comment', t('ribbon.label.comment'), 'comment', { enabled: editable, title: editable ? t('ribbon.tip.comment') : undefined, onclick: () => ctx.act.daxComment(true) }),
+          button('uncomment', t('ribbon.label.uncomment'), 'uncomment', { enabled: editable, title: editable ? t('ribbon.tip.uncomment') : undefined, onclick: () => ctx.act.daxComment(false) }),
+          off('find', t('ribbon.label.find'), 'find'),
+          off('replace', t('ribbon.label.replace'), 'replace'),
+          off('command-palette', t('ribbon.label.commandPalette'), 'commandPalette'),
         ),
       )
       break
     }
   }
-  return { id: 'home', label: 'Home', groups }
+  return { id: 'home', label: t('ribbon.tab.home'), groups }
 }
 
 function insertTab(): RibbonTab {
   return {
     id: 'insert',
-    label: 'Insert',
+    label: t('ribbon.tab.insert'),
     groups: [
-      group('pages', 'Pages', off('new-page', 'New page', 'newPage')),
-      group('visuals', 'Visuals', off('new-visual', 'New visual', 'newVisual'), off('more-visuals', 'More visuals', 'moreVisuals')),
+      group('pages', t('ribbon.label.pages'), off('new-page', t('ribbon.label.newPage'), 'newPage')),
+      group('visuals', t('ribbon.group.visuals'), off('new-visual', t('ribbon.label.newVisual'), 'newVisual'), off('more-visuals', t('ribbon.label.moreVisuals'), 'moreVisuals')),
       group(
         'ai-visuals',
-        'AI visuals',
-        off('key-influencers', 'Key influencers', 'keyInfluencers'),
-        off('decomposition-tree', 'Decomposition tree', 'decompositionTree'),
-        off('qna', 'Q&A', 'qna'),
-        off('narrative', 'Narrative', 'narrative'),
+        t('ribbon.group.aiVisuals'),
+        off('key-influencers', t('ribbon.label.keyInfluencers'), 'keyInfluencers'),
+        off('decomposition-tree', t('ribbon.label.decompositionTree'), 'decompositionTree'),
+        off('qna', t('ribbon.label.qna'), 'qna'),
+        off('narrative', t('ribbon.label.narrative'), 'narrative'),
       ),
-      group('power-platform', 'Power Platform', off('paginated', 'Paginated report', 'paginated'), off('power-apps', 'Power Apps', 'powerApps'), off('power-automate', 'Power Automate', 'powerAutomate')),
-      group('elements', 'Elements', off('text-box', 'Text box', 'textBox'), off('buttons', 'Buttons', 'buttons'), off('shapes', 'Shapes', 'shapes'), off('image', 'Image', 'image')),
-      group('sparklines', 'Sparklines', off('add-sparkline', 'Add', 'sparklines')),
+      group('power-platform', 'Power Platform', off('paginated', t('ribbon.label.paginated'), 'paginated'), off('power-apps', 'Power Apps', 'powerApps'), off('power-automate', 'Power Automate', 'powerAutomate')),
+      group('elements', t('ribbon.group.elements'), off('text-box', t('ribbon.label.textBox'), 'textBox'), off('buttons', t('ribbon.label.buttons'), 'buttons'), off('shapes', t('ribbon.label.shapes'), 'shapes'), off('image', t('ribbon.label.image'), 'image')),
+      group('sparklines', t('ribbon.group.sparklines'), off('add-sparkline', t('ribbon.label.add'), 'sparklines')),
     ],
   }
 }
@@ -540,27 +541,27 @@ function insertTab(): RibbonTab {
 function modelingTab(ctx: RibbonContext): RibbonTab {
   return {
     id: 'modeling',
-    label: 'Modeling',
+    label: t('ribbon.tab.modeling'),
     groups: [
-      group('relationships', 'Relationships', manageRelationships(ctx)),
+      group('relationships', t('ribbon.label.relationships'), manageRelationships(ctx)),
       group(
         'calculations',
-        'Calculations',
+        t('ribbon.group.calculations'),
         newMeasure(ctx),
-        off('quick-measure', 'Quick measure', 'quickMeasure'),
+        off('quick-measure', t('ribbon.label.quickMeasure'), 'quickMeasure'),
         newColumn(ctx),
         newTable(ctx),
         calcGroup(ctx),
       ),
       aiGroup(ctx, selectedMeasure(ctx)),
-      group('parameters', 'Parameters', newParameter(ctx)),
-      group('page-refresh', 'Page refresh', off('change-detection', 'Change detection', 'pageRefresh')),
+      group('parameters', t('ribbon.group.parameters'), newParameter(ctx)),
+      group('page-refresh', t('ribbon.group.pageRefresh'), off('change-detection', t('ribbon.label.changeDetection'), 'pageRefresh')),
       security(ctx),
       group(
         'qna',
-        'Q&A',
-        off('qna-setup', 'Q&A setup', 'qnaSetup'),
-        stack('qna-stack', offSmall('language', 'Language', 'language'), offSmall('linguistic-schema', 'Linguistic schema', 'linguisticSchema')),
+        t('ribbon.label.qna'),
+        off('qna-setup', t('ribbon.label.qnaSetup'), 'qnaSetup'),
+        stack('qna-stack', offSmall('language', t('ribbon.label.language'), 'language'), offSmall('linguistic-schema', t('ribbon.label.linguisticSchema'), 'linguisticSchema')),
       ),
     ],
   }
@@ -569,17 +570,17 @@ function modelingTab(ctx: RibbonContext): RibbonTab {
 function designTab(ctx: RibbonContext): RibbonTab {
   return {
     id: 'design',
-    label: 'Design',
+    label: t('ribbon.tab.design'),
     groups: [
       group(
         'themes',
-        'Themes',
+        t('ribbon.group.themes'),
         { kind: 'themes', id: 'theme-gallery-view', theme: ctx.theme },
-        off('theme-gallery', 'Theme gallery', 'themeGallery'),
-        stack('theme-stack', offSmall('customize-theme', 'Customize theme', 'customizeTheme'), offSmall('download-theme', 'Download theme', 'downloadTheme'), offSmall('import-theme', 'Import theme', 'importTheme')),
+        off('theme-gallery', t('ribbon.label.themeGallery'), 'themeGallery'),
+        stack('theme-stack', offSmall('customize-theme', t('ribbon.label.customizeTheme'), 'customizeTheme'), offSmall('download-theme', t('ribbon.label.downloadTheme'), 'downloadTheme'), offSmall('import-theme', t('ribbon.label.importTheme'), 'importTheme')),
       ),
-      group('customize-page', 'Customize page', off('page-size', 'Page size', 'pageSize'), off('page-background', 'Page background', 'pageBackground'), off('wallpaper', 'Wallpaper', 'wallpaper')),
-      group('design-help', 'Help', off('theme-help', 'How to create a theme', 'help')),
+      group('customize-page', t('ribbon.group.customizePage'), off('page-size', t('ribbon.label.pageSize'), 'pageSize'), off('page-background', t('ribbon.label.pageBackground'), 'pageBackground'), off('wallpaper', t('ribbon.label.wallpaper'), 'wallpaper')),
+      group('design-help', t('ribbon.tab.help'), off('theme-help', t('ribbon.label.themeHelp'), 'help')),
     ],
   }
 }
@@ -589,48 +590,48 @@ function viewTab(ctx: RibbonContext): RibbonTab {
   const mode = (m: ZoomMode, label: string): MenuItem => ({ label, checked: ctx.zoomMode === m, enabled: ctx.hasReport, onclick: () => act.setZoomMode(m) })
   return {
     id: 'view',
-    label: 'View',
+    label: t('ribbon.tab.view'),
     groups: [
       group(
         'scale',
-        'Scale to fit',
-        button('page-view', 'Page view', 'pageView', {
+        t('ribbon.group.scale'),
+        button('page-view', t('ribbon.label.pageView'), 'pageView', {
           enabled: ctx.hasReport,
-          title: 'Page view: Fit to page, Fit to width, Actual size',
-          menu: [mode('fitPage', 'Fit to page'), mode('fitWidth', 'Fit to width'), mode('actual', 'Actual size')],
+          title: t('ribbon.tip.pageView'),
+          menu: [mode('fitPage', t('ribbon.label.fitPage')), mode('fitWidth', t('ribbon.label.fitWidth')), mode('actual', t('ribbon.label.actualSize'))],
         }),
       ),
-      group('mobile', 'Mobile', off('mobile-layout', 'Mobile layout', 'mobileLayout')),
-      group('page-options', 'Page options', stack('page-options-stack', offSmall('gridlines', 'Gridlines', 'gridlines'), offSmall('snap-to-grid', 'Snap to grid', 'snapToGrid'), offSmall('lock-objects', 'Lock objects', 'lockObjects'))),
+      group('mobile', t('ribbon.group.mobile'), off('mobile-layout', t('ribbon.label.mobileLayout'), 'mobileLayout')),
+      group('page-options', t('ribbon.group.pageOptions'), stack('page-options-stack', offSmall('gridlines', t('ribbon.label.gridlines'), 'gridlines'), offSmall('snap-to-grid', t('ribbon.label.snapToGrid'), 'snapToGrid'), offSmall('lock-objects', t('ribbon.label.lockObjects'), 'lockObjects'))),
       group(
         'show-panes',
-        'Show panes',
-        button('pane-filters', 'Filters', 'filter', { enabled: ctx.hasReport, pressed: ctx.panes.filters, title: 'Show or hide the Filters pane', onclick: () => act.togglePane('filters') }),
-        button('pane-bookmarks', 'Bookmarks', 'bookmarks', { enabled: ctx.hasReport, pressed: ctx.panes.bookmarks, title: 'Show or hide the Bookmarks pane', onclick: () => act.togglePane('bookmarks') }),
-        button('pane-selection', 'Selection', 'selection', { enabled: ctx.hasReport, pressed: ctx.panes.selection, title: 'Show or hide the Selection pane', onclick: () => act.togglePane('selection') }),
-        off('pane-performance', 'Performance analyzer', 'performance'),
-        off('pane-sync-slicers', 'Sync slicers', 'syncSlicers'),
+        t('ribbon.group.showPanes'),
+        button('pane-filters', t('ribbon.label.filters'), 'filter', { enabled: ctx.hasReport, pressed: ctx.panes.filters, title: t('ribbon.tip.paneFilters'), onclick: () => act.togglePane('filters') }),
+        button('pane-bookmarks', t('ribbon.label.bookmarks'), 'bookmarks', { enabled: ctx.hasReport, pressed: ctx.panes.bookmarks, title: t('ribbon.tip.paneBookmarks'), onclick: () => act.togglePane('bookmarks') }),
+        button('pane-selection', t('ribbon.label.selection'), 'selection', { enabled: ctx.hasReport, pressed: ctx.panes.selection, title: t('ribbon.tip.paneSelection'), onclick: () => act.togglePane('selection') }),
+        off('pane-performance', t('ribbon.label.performanceAnalyzer'), 'performance'),
+        off('pane-sync-slicers', t('ribbon.label.syncSlicers'), 'syncSlicers'),
       ),
       group(
         'dashcraft-canvas',
         'DashCraft',
-        button('pane-properties', 'Properties', 'settings', {
+        button('pane-properties', t('ribbon.label.properties'), 'settings', {
           enabled: ctx.hasDoc,
           pressed: ctx.panes.properties,
-          title: 'DashCraft: show the Properties pane (everything about the selected object: properties, DAX / M / JSON, source file)',
+          title: t('ribbon.tip.properties'),
           onclick: () => act.togglePane('properties'),
         }),
-        button('reset-default', 'Reset to default', 'undo', {
+        button('reset-default', t('ribbon.label.resetDefault'), 'undo', {
           enabled: ctx.hasReport && ctx.canReset,
           title: ctx.canReset
-            ? 'Reset to default: the slicer selections saved in the report, no cross-filter, scroll positions reset'
-            : 'Reset to default: the page already shows the report’s saved state',
+            ? t('ribbon.tip.resetDefault')
+            : t('ribbon.tip.resetDefaultClean'),
           onclick: act.resetToDefault,
         }),
-        button('canvas-outline', 'Outline', 'hierarchy', {
+        button('canvas-outline', t('ribbon.label.outline'), 'hierarchy', {
           enabled: ctx.hasReport,
           pressed: ctx.canvasMode === 'outline',
-          title: 'DashCraft: show the page as a table of visuals (position, fields, filters) instead of the canvas',
+          title: t('ribbon.tip.outline'),
           onclick: () => act.setCanvasMode(ctx.canvasMode === 'outline' ? 'wireframe' : 'outline'),
         }),
       ),
@@ -641,12 +642,12 @@ function viewTab(ctx: RibbonContext): RibbonTab {
 function optimizeTab(): RibbonTab {
   return {
     id: 'optimize',
-    label: 'Optimize',
+    label: t('ribbon.tab.optimize'),
     groups: [
-      group('optimize-queries', 'Queries', off('pause-visuals', 'Pause visuals', 'pause'), off('refresh-visuals', 'Refresh visuals', 'refresh')),
-      group('optimize-report', 'Report', off('optimization-presets', 'Optimization presets', 'optimizationPresets')),
-      group('review', 'Review', off('performance-analyzer', 'Performance analyzer', 'performance')),
-      group('apply', 'Apply', off('apply-all-slicers', 'Apply all slicers button', 'applySlicers')),
+      group('optimize-queries', t('ribbon.group.queries'), off('pause-visuals', t('ribbon.label.pauseVisuals'), 'pause'), off('refresh-visuals', t('ribbon.label.refreshVisuals'), 'refresh')),
+      group('optimize-report', t('ribbon.group.optimizeReport'), off('optimization-presets', t('ribbon.label.optimizationPresets'), 'optimizationPresets')),
+      group('review', t('ribbon.group.review'), off('performance-analyzer', t('ribbon.label.performanceAnalyzer'), 'performance')),
+      group('apply', t('ribbon.group.apply'), off('apply-all-slicers', t('ribbon.label.applyAllSlicers'), 'applySlicers')),
     ],
   }
 }
@@ -654,37 +655,37 @@ function optimizeTab(): RibbonTab {
 function helpTab(ctx: RibbonContext): RibbonTab {
   return {
     id: 'help',
-    label: 'Help',
+    label: t('ribbon.tab.help'),
     groups: [
       group(
         'help',
-        'Help',
-        off('guided-learning', 'Guided learning', 'guidedLearning'),
-        off('documentation', 'Documentation', 'documentation'),
-        off('training-videos', 'Training videos', 'training'),
-        off('support', 'Support', 'support'),
-        button('about', 'About', 'about', { enabled: true, title: 'About DashCraft: version, licenses, notices', onclick: ctx.act.about }),
+        t('ribbon.tab.help'),
+        off('guided-learning', t('ribbon.label.guidedLearning'), 'guidedLearning'),
+        off('documentation', t('ribbon.label.documentation'), 'documentation'),
+        off('training-videos', t('ribbon.label.trainingVideos'), 'training'),
+        off('support', t('ribbon.label.support'), 'support'),
+        button('about', t('ribbon.label.about'), 'about', { enabled: true, title: t('ribbon.tip.about'), onclick: ctx.act.about }),
       ),
-      group('community', 'Community', off('blog', 'Blog', 'blog'), off('community', 'Community', 'community'), off('submit-idea', 'Submit an idea', 'idea')),
+      group('community', t('ribbon.label.community'), off('blog', 'Blog', 'blog'), off('community', t('ribbon.label.community'), 'community'), off('submit-idea', t('ribbon.label.submitIdea'), 'idea')),
     ],
   }
 }
 
 /** Measure tools → Home table: a list of the tables that can hold the measure (read-only without a local model). */
-function homeTable(ctx: RibbonContext, m: MeasureDto, t: TableDto) {
-  if (!ctx.hasBackend || !ctx.localModel) return field('home-table', 'Home table', t.name, { icon: 'table', width: 170 })
-  return field('home-table', 'Home table', t.name, {
+function homeTable(ctx: RibbonContext, m: MeasureDto, tbl: TableDto) {
+  if (!ctx.hasBackend || !ctx.localModel) return field('home-table', t('ribbon.label.homeTable'), tbl.name, { icon: 'table', width: 170 })
+  return field('home-table', t('ribbon.label.homeTable'), tbl.name, {
     icon: 'table',
     width: 170,
-    title: `Home table of ${m.name}: the table it is listed under`,
-    options: homeTableOptions(ctx.tables, t.name),
+    title: t('ribbon.tip.homeTable', { name: m.name }),
+    options: homeTableOptions(ctx.tables, tbl.name),
     onchange: (table) => {
-      if (table !== t.name) ctx.act.moveMeasure(m, table)
+      if (table !== tbl.name) ctx.act.moveMeasure(m, table)
     },
   })
 }
 
-const DYNAMIC_REASON = 'The format is dynamic: its format string expression decides (formula bar → Format)'
+const DYNAMIC_REASON = t('ribbon.tip.dynamicReason')
 
 /**
  * Measure tools / Column tools → Formatting, as in Desktop: the Format list, then Currency, %,
@@ -692,73 +693,73 @@ const DYNAMIC_REASON = 'The format is dynamic: its format string expression deci
  */
 function formatControls(ctx: RibbonContext, target: FormatTarget, state: FormatState, reason: string | undefined): RibbonControl[] {
   const c = state.controls
-  if (reason !== undefined) return [field('format', 'Format', state.formatString ?? 'General', { width: 140, title: reason })]
+  if (reason !== undefined) return [field('format', t('ribbon.label.format'), state.formatString ?? 'General', { width: 140, title: reason })]
   const apply = (change: FormatChange) => ctx.act.applyFormat(target, change)
   const spec = (s: ReturnType<typeof setCurrency>) => apply(s ? { spec: s } : null)
   const dynamic = state.owner.kind === 'measure' && state.owner.dynamic
-  const why = (applies: boolean, what: string) => (dynamic ? DYNAMIC_REASON : applies ? undefined : `${what} applies to number formats (the format is ${KIND_LABELS[c.kind]})`)
+  const why = (applies: boolean, what: string) => (dynamic ? DYNAMIC_REASON : applies ? undefined : t('ribbon.tip.formatApplies', { what, kind: KIND_LABELS[c.kind] }))
   const numbers = state.owner.kind === 'measure' || ['int64', 'double', 'decimal'].includes(state.owner.dataType)
-  const currencyReason = dynamic ? DYNAMIC_REASON : numbers ? undefined : 'Currency formats apply to number columns'
+  const currencyReason = dynamic ? DYNAMIC_REASON : numbers ? undefined : t('ribbon.tip.currencyFormats')
   const current = c.kind === 'currency' ? (c.currency ?? 'en-US') : null
-  const currency = small('format-currency', 'Currency', 'currency', {
+  const currency = small('format-currency', t('ribbon.label.currency'), 'currency', {
     enabled: currencyReason === undefined,
-    title: currencyReason ?? 'Currency format: choose the currency',
+    title: currencyReason ?? t('ribbon.tip.currency'),
     menu: currencyOptions(ctx.formatCatalog, current).map((o): MenuItem => ({ label: o.label, checked: o.value === current, onclick: () => spec(setCurrency(c, o.value)) })),
   })
-  const percentReason = why(percentApplies(c), 'Percentage')
-  const percent = small('format-percent', 'Percentage', 'percent', { enabled: percentReason === undefined, pressed: c.kind === 'percentage', title: percentReason ?? 'Percentage format (again: a decimal number)', onclick: () => spec(togglePercent(c)) })
-  const thousandsReason = why(thousandsApplies(c), 'The thousands separator')
-  const thousands = small('format-thousands', 'Thousands separator', 'thousands', { enabled: thousandsReason === undefined, pressed: c.thousands, title: thousandsReason ?? 'Thousands separator on or off', onclick: () => spec(setThousands(c, !c.thousands)) })
-  const decimalsReason = why(decimalsApply(c), 'Decimal places')
-  const more = small('format-decimals-up', 'Increase decimals', 'decimalsUp', { enabled: decimalsReason === undefined, title: decimalsReason ?? `One more decimal place (up to ${MAX_DECIMALS})`, onclick: () => spec(stepDecimals(c, 1)) })
-  const fewer = small('format-decimals-down', 'Decrease decimals', 'decimalsDown', { enabled: decimalsReason === undefined, title: decimalsReason ?? 'One decimal place fewer', onclick: () => spec(stepDecimals(c, -1)) })
-  const shown = decimalsValue(c) || 'Auto'
+  const percentReason = why(percentApplies(c), t('ribbon.label.percentage'))
+  const percent = small('format-percent', t('ribbon.label.percentage'), 'percent', { enabled: percentReason === undefined, pressed: c.kind === 'percentage', title: percentReason ?? t('ribbon.tip.percentage'), onclick: () => spec(togglePercent(c)) })
+  const thousandsReason = why(thousandsApplies(c), t('ribbon.tip.thousandsReason'))
+  const thousands = small('format-thousands', t('ribbon.label.thousandsSeparator'), 'thousands', { enabled: thousandsReason === undefined, pressed: c.thousands, title: thousandsReason ?? t('ribbon.tip.thousands'), onclick: () => spec(setThousands(c, !c.thousands)) })
+  const decimalsReason = why(decimalsApply(c), t('ribbon.label.decimalPlaces'))
+  const more = small('format-decimals-up', t('ribbon.label.increaseDecimals'), 'decimalsUp', { enabled: decimalsReason === undefined, title: decimalsReason ?? t('ribbon.tip.moreDecimals', { max: MAX_DECIMALS }), onclick: () => spec(stepDecimals(c, 1)) })
+  const fewer = small('format-decimals-down', t('ribbon.label.decreaseDecimals'), 'decimalsDown', { enabled: decimalsReason === undefined, title: decimalsReason ?? t('ribbon.tip.decreaseDecimals'), onclick: () => spec(stepDecimals(c, -1)) })
+  const shown = decimalsValue(c) || t('ribbon.label.auto')
   const places =
     decimalsReason === undefined
-      ? field('decimal-places', 'Decimal places', shown, { width: 50, title: `Decimal places (0 to ${MAX_DECIMALS}): Enter applies`, oncommit: (v) => apply(formatChange(state, 'decimals', v, ctx.formatCatalog)) })
-      : field('decimal-places', 'Decimal places', dynamic ? '' : shown, { width: 50, title: decimalsReason })
+      ? field('decimal-places', t('ribbon.label.decimalPlaces'), shown, { width: 50, title: t('ribbon.tip.decimalPlaces', { max: MAX_DECIMALS }), oncommit: (v) => apply(formatChange(state, 'decimals', v, ctx.formatCatalog)) })
+      : field('decimal-places', t('ribbon.label.decimalPlaces'), dynamic ? '' : shown, { width: 50, title: decimalsReason })
   return [
-    field('format', 'Format', formatValue(state.owner, c), { width: 140, title: 'Format: Desktop\'s presets (a custom format string: Properties pane)', options: formatOptions(state.owner, c), onchange: (v) => apply(formatChange(state, 'kind', v, ctx.formatCatalog)) }),
+    field('format', t('ribbon.label.format'), formatValue(state.owner, c), { width: 140, title: t('ribbon.tip.formatPresets'), options: formatOptions(state.owner, c), onchange: (v) => apply(formatChange(state, 'kind', v, ctx.formatCatalog)) }),
     row('format-number', currency, percent, thousands, more, fewer),
     places,
   ]
 }
 
-function measureTools(ctx: RibbonContext, m: MeasureDto, t: TableDto): RibbonTab {
+function measureTools(ctx: RibbonContext, m: MeasureDto, table: TableDto): RibbonTab {
   const state: FormatState = { owner: { kind: 'measure', dynamic: m.formatStringDefinition != null }, controls: m.format, formatString: m.formatString }
   const reason = !ctx.hasBackend || !ctx.localModel ? READ_ONLY : undefined
   return {
     id: 'measure-tools',
-    label: 'Measure tools',
+    label: t('ribbon.tab.measureTools'),
     contextual: true,
     groups: [
-      group('structure', 'Structure', field('name', 'Name', m.name, { icon: 'tag', width: 170 }), homeTable(ctx, m, t)),
-      group('formatting', 'Formatting', ...formatControls(ctx, { kind: 'measure', measure: m }, state, reason), field('display-folder', 'Display folder', m.displayFolder ?? '', { width: 150 })),
-      group('calculations', 'Calculations', newMeasure(ctx, t), off('quick-measure', 'Quick measure', 'quickMeasure')),
+      group('structure', t('ribbon.group.structure'), field('name', t('ribbon.label.name'), m.name, { icon: 'tag', width: 170 }), homeTable(ctx, m, table)),
+      group('formatting', t('ribbon.group.formatting'), ...formatControls(ctx, { kind: 'measure', measure: m }, state, reason), field('display-folder', t('ribbon.label.displayFolder'), m.displayFolder ?? '', { width: 150 })),
+      group('calculations', t('ribbon.group.calculations'), newMeasure(ctx, table), off('quick-measure', t('ribbon.label.quickMeasure'), 'quickMeasure')),
       group(
         'dashcraft-kpi',
         'DashCraft',
         button('kpi', 'KPI', 'kpi', {
           enabled: reason === undefined,
           pressed: m.hasKpi,
-          title: reason ?? `${m.hasKpi ? 'Edit' : 'Add'} the KPI of ${m.name}: a target, a status with thresholds and graphic, a trend (Desktop has no KPI editor)`,
+          title: reason ?? t('ribbon.tip.kpi', { action: m.hasKpi ? t('ribbon.label.edit') : t('ribbon.label.add'), name: m.name }),
           onclick: () => ctx.act.openKpi(m),
         }),
       ),
       group(
         'ai',
-        'AI',
-        button('ai-explain', 'Explain with AI', 'ai', {
+        t('ribbon.label.ai'),
+        button('ai-explain', t('ribbon.label.explainWithAi'), 'ai', {
           enabled: ctx.ai.ready && ctx.localModel,
-          title: ctx.ai.ready ? (ctx.localModel ? `Explain ${m.name} with AI` : 'Needs a document with a local model') : (ctx.ai.reason ?? undefined),
-          onclick: () => ctx.act.explainMeasure(m, t),
+          title: ctx.ai.ready ? (ctx.localModel ? t('ribbon.tip.explainMeasureShort', { name: m.name }) : t('ribbon.tip.needsLocalModel')) : (ctx.ai.reason ?? undefined),
+          onclick: () => ctx.act.explainMeasure(m, table),
         }),
       ),
     ],
   }
 }
 
-const READ_ONLY = 'This document cannot be edited: it has no local model.'
+const READ_ONLY = t('ribbon.error.readOnly')
 
 /** The grid column of the Table view, or the Data pane's column, for Column tools. */
 interface ColumnInfo {
@@ -782,47 +783,47 @@ function columnTools(ctx: RibbonContext, c: ColumnInfo, model: ColumnDto | null,
   const typeBlocker = model ? dataTypeBlocker(model) : dataTypeBlocker({ kind: 'derived' })
   const name =
     editable && model
-      ? field('name', 'Name', model.name, { icon: 'tag', width: 160, title: 'Name: Enter applies a new name (DAX and report fields follow), Esc restores it', oncommit: (v) => ctx.act.rename(model.id, model.name, v) })
-      : field('name', 'Name', c.name, { icon: 'tag', width: 160, title: reason })
+      ? field('name', t('ribbon.label.name'), model.name, { icon: 'tag', width: 160, title: t('ribbon.tip.nameEnter'), oncommit: (v) => ctx.act.rename(model.id, model.name, v) })
+      : field('name', t('ribbon.label.name'), c.name, { icon: 'tag', width: 160, title: reason })
   const dataType =
     editable && model && typeBlocker === null
-      ? field('data-type', 'Data type', model.dataType, {
+      ? field('data-type', t('ribbon.label.dataType'), model.dataType, {
           width: 160,
-          title: model.kind === 'data' ? "Data type: the loaded values are converted; a value that does not convert refuses the change" : 'Data type: the column is computed again',
+          title: model.kind === 'data' ? t('ribbon.tip.dataTypeLoaded') : t('ribbon.tip.dataTypeComputed'),
           options: withCurrent(DATA_TYPES, model.dataType),
           onchange: edit('dataType'),
         })
-      : field('data-type', 'Data type', dataTypeLabel(c.dataType), { width: 160, title: typeBlocker ?? reason })
+      : field('data-type', t('ribbon.label.dataType'), dataTypeLabel(c.dataType), { width: 160, title: typeBlocker ?? reason })
   const format =
     editable && model
       ? formatControls(ctx, { kind: 'column', column: model }, { owner: { kind: 'column', dataType: model.dataType }, controls: model.format, formatString: model.formatString }, undefined)
-      : [field('format', 'Format', c.formatString ?? 'General', { width: 140, title: reason })]
+      : [field('format', t('ribbon.label.format'), c.formatString ?? 'General', { width: 140, title: reason })]
   const summarizeBy = summarizeByValue(model?.summarizeBy)
   const summarization =
     editable && model
-      ? field('summarization', 'Summarization', summarizeBy, { width: 120, options: withCurrent(SUMMARIZE_BY, summarizeBy), onchange: edit('summarizeBy') })
-      : field('summarization', 'Summarization', model?.summarizeBy ?? 'Default', { width: 120, title: reason })
+      ? field('summarization', t('ribbon.label.summarization'), summarizeBy, { width: 120, options: withCurrent(SUMMARIZE_BY, summarizeBy), onchange: edit('summarizeBy') })
+      : field('summarization', t('ribbon.label.summarization'), model?.summarizeBy ?? t('ribbon.label.default'), { width: 120, title: reason })
   const category = dataCategoryValue(model?.dataCategory)
   const dataCategory =
     editable && model
-      ? field('data-category', 'Data category', category, { width: 120, options: withCurrent(DATA_CATEGORIES, category), onchange: edit('dataCategory') })
-      : field('data-category', 'Data category', model?.dataCategory ?? 'Uncategorized', { width: 120, title: reason })
+      ? field('data-category', t('ribbon.label.dataCategory'), category, { width: 120, options: withCurrent(DATA_CATEGORIES, category), onchange: edit('dataCategory') })
+      : field('data-category', t('ribbon.label.dataCategory'), model?.dataCategory ?? t('ribbon.label.uncategorized'), { width: 120, title: reason })
   const sortBy =
     editable && model && table
-      ? button('sort-by-column', 'Sort by column', 'sortByColumn', {
+      ? button('sort-by-column', t('ribbon.label.sortByColumn'), 'sortByColumn', {
           enabled: true,
-          title: model.sortByColumn ? `Sorted by ${model.sortByColumn}: choose the column whose values order this one` : 'Choose the column whose values order this one',
+          title: model.sortByColumn ? t('ribbon.tip.sortedBy', { column: model.sortByColumn }) : t('ribbon.tip.chooseSortColumn'),
           menu: sortByChoices(table, model).map((o): MenuItem => ({ label: o.label, checked: o.checked, onclick: () => edit('sortByColumn')(o.value) })),
         })
-      : button('sort-by-column', 'Sort by column', 'sortByColumn', { title: reason ?? 'Not available for this column' })
+      : button('sort-by-column', t('ribbon.label.sortByColumn'), 'sortByColumn', { title: reason ?? t('ribbon.tip.sortUnavailable') })
   const groups: RibbonGroup[] = [
-    group('structure', 'Structure', name, dataType),
-    group('formatting', 'Formatting', ...format),
-    group('properties', 'Properties', summarization, dataCategory),
-    group('sort', 'Sort', sortBy),
-    group('groups', 'Groups', dataGroups(ctx, model && table ? { table, column: model } : null)),
-    group('relationships', 'Relationships', manageRelationships(ctx)),
-    group('calculations', 'Calculations', newColumn(ctx)),
+    group('structure', t('ribbon.group.structure'), name, dataType),
+    group('formatting', t('ribbon.group.formatting'), ...format),
+    group('properties', t('ribbon.label.properties'), summarization, dataCategory),
+    group('sort', t('ribbon.label.sort'), sortBy),
+    group('groups', t('ribbon.group.groups'), dataGroups(ctx, model && table ? { table, column: model } : null)),
+    group('relationships', t('ribbon.label.relationships'), manageRelationships(ctx)),
+    group('calculations', t('ribbon.group.calculations'), newColumn(ctx)),
   ]
   if (ctx.view === 'table') {
     const text = c.dataType === 'string' && !c.derived
@@ -830,70 +831,70 @@ function columnTools(ctx: RibbonContext, c: ColumnInfo, model: ColumnDto | null,
       group(
         'dashcraft-analyze',
         'DashCraft',
-        button('column-stats', 'Column statistics', 'stats', { enabled: true, title: 'Rows, blanks, distinct values, min and max of this column', onclick: () => ctx.act.columnStats(c.name) }),
-        button('parse-people', 'Parse people field', 'people', {
+        button('column-stats', t('ribbon.label.columnStatistics'), 'stats', { enabled: true, title: t('ribbon.tip.columnStatistics'), onclick: () => ctx.act.columnStats(c.name) }),
+        button('parse-people', t('ribbon.label.parsePeople'), 'people', {
           enabled: text && ctx.hasBackend,
-          title: text ? 'Add a session-only "(parsed)" column with the people as First Last; …' : 'Needs a text column',
+          title: text ? t('ribbon.tip.parsePeople') : t('ribbon.tip.needsTextColumn'),
           onclick: () => ctx.act.parsePeople(c.name),
         }),
       ),
     )
   }
-  return { id: 'column-tools', label: 'Column tools', contextual: true, groups }
+  return { id: 'column-tools', label: t('ribbon.tab.columnTools'), contextual: true, groups }
 }
 
-function tableTools(ctx: RibbonContext, t: TableDto): RibbonTab {
+function tableTools(ctx: RibbonContext, table: TableDto): RibbonTab {
   const groups: RibbonGroup[] = [
     group(
       'structure',
-      'Structure',
-      ctx.canEdit && t.kind !== 'remote'
-        ? field('name', 'Name', t.name, { icon: 'tag', width: 170, title: 'Name: Enter applies a new name (DAX, M and report fields follow), Esc restores it', oncommit: (v) => ctx.act.rename(t.id, t.name, v) })
-        : field('name', 'Name', t.name, { icon: 'tag', width: 170, title: ctx.canEdit ? 'A remote table cannot be renamed offline' : READ_ONLY }),
+      t('ribbon.group.structure'),
+      ctx.canEdit && table.kind !== 'remote'
+        ? field('name', t('ribbon.label.name'), table.name, { icon: 'tag', width: 170, title: t('ribbon.tip.nameEnterM'), oncommit: (v) => ctx.act.rename(table.id, table.name, v) })
+        : field('name', t('ribbon.label.name'), table.name, { icon: 'tag', width: 170, title: ctx.canEdit ? t('ribbon.tip.remoteTableRename') : READ_ONLY }),
     ),
-    group('calendars', 'Calendars', markDateTable(ctx, t)),
-    group('relationships', 'Relationships', manageRelationships(ctx)),
-    group('calculations', 'Calculations', newMeasure(ctx, t), off('quick-measure', 'Quick measure', 'quickMeasure'), newColumn(ctx, t), newTable(ctx)),
+    group('calendars', t('ribbon.group.calendars'), markDateTable(ctx, table)),
+    group('relationships', t('ribbon.label.relationships'), manageRelationships(ctx)),
+    group('calculations', t('ribbon.group.calculations'), newMeasure(ctx, table), off('quick-measure', t('ribbon.label.quickMeasure'), 'quickMeasure'), newColumn(ctx, table), newTable(ctx)),
   ]
   const fp = ctx.fieldParameter
-  if (fp && fp.tableId === t.id) {
+  if (fp && fp.tableId === table.id) {
     groups.push(
       group(
         'field-parameter',
-        'Field parameter',
-        button('edit-field-parameter', 'Edit fields', 'newParameter', {
+        t('ribbon.label.fieldParameter'),
+        button('edit-field-parameter', t('ribbon.label.editFields'), 'newParameter', {
           enabled: ctx.canEdit,
-          title: ctx.canEdit ? `Change the fields, order and display names of '${fp.name}'` : READ_ONLY,
+          title: ctx.canEdit ? t('ribbon.tip.changeFields', { name: fp.name }) : READ_ONLY,
           onclick: () => ctx.act.editFieldParameter(fp.tableId),
         }),
       ),
     )
   }
   if (ctx.view === 'table') {
-    const remote = t.kind === 'remote'
+    const remote = table.kind === 'remote'
     groups.push(
       group(
         'dashcraft-data',
         'DashCraft',
-        button('refresh-table', 'Refresh table', 'refresh', {
+        button('refresh-table', t('ribbon.label.refreshTable'), 'refresh', {
           enabled: !remote && ctx.canRefresh && !ctx.refreshing,
-          title: 'Refresh this table and what depends on it (offline)',
-          onclick: () => ctx.act.refreshTable(t.name),
+          title: t('ribbon.tip.refreshTable'),
+          onclick: () => ctx.act.refreshTable(table.name),
         }),
-        button('load-csv', 'Load CSV…', 'csv', {
+        button('load-csv', t('ribbon.label.loadCsvShort'), 'csv', {
           enabled: ctx.tableCanLoadCsv && ctx.hasBackend && !ctx.refreshing,
-          title: ctx.tableCanLoadCsv ? "Replace this table's data with a local CSV" : 'Calculated tables cannot load a CSV',
-          onclick: () => ctx.act.loadCsv(t.name),
+          title: ctx.tableCanLoadCsv ? t('ribbon.tip.loadCsv') : t('ribbon.tip.noCsvCalculated'),
+          onclick: () => ctx.act.loadCsv(table.name),
         }),
         stack(
           'table-mode',
-          small('mode-rows', 'Rows', 'data', { enabled: true, pressed: ctx.tableMode === 'grid', title: 'Show the rows (data grid)', onclick: () => ctx.act.setTableMode('grid') }),
-          small('mode-schema', 'Schema', 'column', { enabled: true, pressed: ctx.tableMode === 'schema', title: 'Show the columns: type, kind, source, format', onclick: () => ctx.act.setTableMode('schema') }),
+          small('mode-rows', t('ribbon.label.modeRows'), 'data', { enabled: true, pressed: ctx.tableMode === 'grid', title: t('ribbon.tip.modeRows'), onclick: () => ctx.act.setTableMode('grid') }),
+          small('mode-schema', t('ribbon.label.modeSchema'), 'column', { enabled: true, pressed: ctx.tableMode === 'schema', title: t('ribbon.tip.modeSchema'), onclick: () => ctx.act.setTableMode('schema') }),
         ),
       ),
     )
   }
-  return { id: 'table-tools', label: 'Table tools', contextual: true, groups }
+  return { id: 'table-tools', label: t('ribbon.tab.tableTools'), contextual: true, groups }
 }
 
 /** The ribbon tabs for the current view and selection (File is rendered by the ribbon). */

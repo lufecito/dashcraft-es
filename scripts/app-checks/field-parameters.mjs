@@ -12,7 +12,7 @@ import { join } from 'node:path'
 import { ALT, CTRL, js, launch, reporter, root, sleep, title } from './cdp.mjs'
 
 const { check, finish } = reporter()
-const qatUndo = `(document.querySelector('.qat button[aria-label="Undo"]')?.title ?? '')`
+const qatUndo = `(document.querySelector('.qat button[aria-label="Deshacer"]')?.title ?? '')`
 const message = `(document.querySelector('.status-bar .message')?.textContent ?? '')`
 const tab = (label) => `[...document.querySelectorAll('[role="tab"]')].find((t) => t.textContent.trim() === ${js(label)})`
 const ribbonButton = (label) => `[...document.querySelectorAll('.ribbon .btn')].find((b) => b.querySelector('.label')?.textContent.trim() === ${js(label)})`
@@ -30,7 +30,7 @@ try {
 
   const clickMenu = (label) => evaluate(`(() => { const b = ${menuItem(label)}; if (!b || b.disabled) return false; b.click(); return true })()`)
   const ribbonMenu = async (group, button, item) => {
-    await evaluate(`${tab('Modeling')}?.click(), true`)
+    await evaluate(`${tab('Modelado')}?.click(), true`)
     if (!(await waitFor(`!!document.querySelector('.ribbon [data-group=${js(group)}]')`, 5000))) return false
     if (await evaluate(`!!${ribbonButton(button)}`)) {
       if (!(await evaluate(`(() => { const b = ${ribbonButton(button)}; if (b.disabled) return false; b.click(); return true })()`))) return false
@@ -54,7 +54,7 @@ try {
   }
 
   check('the document opens', await waitFor(`${title}.includes('AcmeOutfitters')`, 60000))
-  check('Modeling → New parameter → Fields', await ribbonMenu('parameters', 'New parameter', 'Fields'))
+  check('Modeling → New parameter → Fields', await ribbonMenu('parameters', 'Nuevo parámetro', 'Campos'))
   check('the Parameters dialog opens', await waitFor(`!!${dialog}`, 5000))
   check('… named Parameter by default', (await evaluate(`document.querySelector('#fp-name').value`)) === 'Parameter')
   await input(`document.querySelector('#fp-name')`, 'Sales Metric')
@@ -71,11 +71,11 @@ try {
   await input(`document.querySelector('#fp-name-0')`, 'Units')
   await dialogButton('Create')
   check('Create closes the dialog', await waitFor(`!${dialog}`, 30000), await evaluate(dialogError))
-  check('the status bar names it', await waitFor(`${message}.includes("New field parameter 'Sales Metric'")`, 10000), await evaluate(message))
+  check('the status bar names it', await waitFor(`${message}.includes("Nuevo parámetro de campo 'Sales Metric'")`, 10000), await evaluate(message))
   check('QAT Undo names it', (await evaluate(qatUndo)).includes('New field parameter'), await evaluate(qatUndo))
 
   // Edit fields reopens the selected parameter; Remove drops Total Sales.
-  check('New parameter → Edit fields of the selected parameter', await ribbonMenu('parameters', 'New parameter', "Edit fields of 'Sales Metric'"))
+  check('New parameter → Edit fields of the selected parameter', await ribbonMenu('parameters', 'New parameter', "Editar campos de 'Sales Metric'"))
   check('it lists the fields in order', await waitFor(`!!${dialog} && ${displayNames}.join('|') === 'Units|Total Sales'`, 10000), JSON.stringify(await evaluate(displayNames)))
   check('the name is read-only', await evaluate(`document.querySelector('#fp-name').readOnly`))
   check('Remove drops a field', (await dialogButton('Remove Total Sales')) && (await waitFor(`${displayNames}.join('|') === 'Units'`, 5000)))

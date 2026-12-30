@@ -16,7 +16,7 @@ const { check, finish } = reporter()
 const dialog = (name) => `document.querySelector(${js(`[role="dialog"][aria-label="${name}"]`)})`
 const TRANSLATIONS = dialog('Translations')
 const cultures = `[...(${TRANSLATIONS}?.querySelectorAll('input[name="culture"]') ?? [])].map((r) => r.value)`
-const qatUndo = `(document.querySelector('.qat button[aria-label="Undo"]')?.title ?? '')`
+const qatUndo = `(document.querySelector('.qat button[aria-label="Deshacer"]')?.title ?? '')`
 const status = `(${TRANSLATIONS}?.querySelector('.status')?.textContent ?? '')`
 const alert = `(${TRANSLATIONS}?.querySelector('[role="alert"]')?.textContent ?? '')`
 const newField = `document.querySelector('#culture-new')`
@@ -55,8 +55,8 @@ try {
     if (enter) await key('Enter', 'Enter', 13)
   }
   const openTranslations = async () => {
-    await evaluate(`${tab('Modeling')}?.click(), true`)
-    return (await ribbonCommand('security', 'Translations')) && (await waitFor(`!!${TRANSLATIONS}`, 5000))
+    await evaluate(`${tab('Modelado')}?.click(), true`)
+    return (await ribbonCommand('security', 'Traducciones')) && (await waitFor(`!!${TRANSLATIONS}`, 5000))
   }
   const selectCulture = (name) => click(`${TRANSLATIONS}?.querySelector(${js(`input[name="culture"][value="${name}"]`)})`)
   const closeTranslations = async () => {
@@ -100,8 +100,8 @@ try {
   check('the dialog closes', await closeTranslations())
 
   // View as the culture: captions in the Data pane and the visuals.
-  await evaluate(`${tab('Modeling')}?.click(), true`)
-  check('Modeling → View as opens', (await ribbonCommand('security', 'View as')) && (await waitFor(`!!${dialog('View as roles')}`, 5000)))
+  await evaluate(`${tab('Modelado')}?.click(), true`)
+  check('Modeling → View as opens', (await ribbonCommand('security', 'Ver como')) && (await waitFor(`!!${dialog('View as roles')}`, 5000)))
   check(
     'View as offers the culture',
     await evaluate(`(() => { const s = document.querySelector('#view-as-culture'); if (!s) return false; s.value = 'pt-PT'; s.dispatchEvent(new Event('change', { bubbles: true })); return s.value === 'pt-PT' })()`),

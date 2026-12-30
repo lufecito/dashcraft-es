@@ -117,9 +117,9 @@ export async function selectTotalSales({ evaluate, waitFor }) {
 /** Opens the Properties pane (View → Properties) unless it is open. */
 export async function openProperties({ evaluate, waitFor }) {
   if (await evaluate(`!!document.querySelector('#prop-description')`)) return true
-  await evaluate(`[...document.querySelectorAll('[role="tab"]')].find((t) => t.textContent.trim() === 'View')?.click(), true`)
-  await waitFor(`!!document.querySelector('button[title^="DashCraft: show the Properties pane"]')`, 5000)
-  await evaluate(`document.querySelector('button[title^="DashCraft: show the Properties pane"]')?.click(), true`)
+  await evaluate(`[...document.querySelectorAll('[role="tab"]')].find((t) => t.textContent.trim() === 'Vista')?.click(), true`)
+  await waitFor(`!!document.querySelector('button[title^="DashCraft: mostrar el panel Propiedades"]')`, 5000)
+  await evaluate(`document.querySelector('button[title^="DashCraft: mostrar el panel Propiedades"]')?.click(), true`)
   return waitFor(`!!document.querySelector('#prop-description')`, 5000)
 }
 
@@ -128,7 +128,7 @@ export async function openFileMenu({ evaluate, waitFor, key }) {
   await evaluate(`document.activeElement?.blur(), true`)
   await key('f', 'KeyF', 70, ALT)
   if (await waitFor(`!!document.querySelector('.backstage')`, 3000)) return true
-  await evaluate(`[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'File')?.click(), true`)
+  await evaluate(`[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Archivo')?.click(), true`)
   return waitFor(`!!document.querySelector('.backstage')`, 3000)
 }
 

@@ -15,7 +15,7 @@ const manage = '[role="dialog"][aria-label="Manage relationships"]'
 const editor = '[role="dialog"][aria-label$=" relationship"]'
 const tab = (label) => `[...document.querySelectorAll('[role="tab"]')].find((t) => t.textContent.trim() === ${js(label)})`
 const message = `(document.querySelector('.status-bar .message')?.textContent ?? '')`
-const qatUndo = `(document.querySelector('.qat button[aria-label="Undo"]')?.title ?? '')`
+const qatUndo = `(document.querySelector('.qat button[aria-label="Deshacer"]')?.title ?? '')`
 const qat = (label) => `document.querySelector('.qat button[aria-label="${label}"]')`
 const rows = `document.querySelectorAll(${js(`${manage} tbody tr`)}).length`
 const row = (label) => `document.querySelector(${js(`${manage} input[aria-label="${label}"]`)})`
@@ -36,15 +36,15 @@ try {
   const click = (expr) => evaluate(`(() => { const b = ${expr}; if (!b || b.disabled) return false; b.click(); return true })()`)
 
   check('the document opens', await waitFor(`${title}.includes('AcmeOutfitters')`, 60000))
-  const refresh = `document.querySelector('button[title^="Refresh all tables"]')`
-  await evaluate(`${tab('Home')}?.click(), true`)
+  const refresh = `document.querySelector('button[title^="Actualizar todas las tablas"]')`
+  await evaluate(`${tab('Inicio')}?.click(), true`)
   await waitFor(`${refresh} && !${refresh}.disabled && (${refresh}.click(), true)`, 10000)
-  const refreshed = await waitFor(`${message}.startsWith('Refreshed') && ${message}`, 120000)
+  const refreshed = await waitFor(`${message}.startsWith('Actualización:') && ${message}`, 120000)
   check('Home → Refresh loads the data', refreshed, (await evaluate(message)) || 'no message')
 
-  await evaluate(`${tab('Modeling')}?.click(), true`)
-  await waitFor(`!!document.querySelector('button[title^="Manage relationships"]')`, 5000)
-  await evaluate(`document.querySelector('button[title^="Manage relationships"]').click(), true`)
+  await evaluate(`${tab('Modelado')}?.click(), true`)
+  await waitFor(`!!document.querySelector('button[title^="Administrar relaciones"]')`, 5000)
+  await evaluate(`document.querySelector('button[title^="Administrar relaciones"]').click(), true`)
   check('Modeling → Manage relationships opens the dialog', await waitFor(`!!document.querySelector(${js(manage)})`, 5000))
   const before = await evaluate(rows)
   check('it lists the 8 relationships of the example', before === 8, String(before))
@@ -100,9 +100,9 @@ try {
   check('Autodetect says "Found 1 new relationship."', found === 'Found 1 new relationship.', found ?? 'no message')
   check('the deleted relationship is back', await waitFor(`${rows} === ${before} && !!${row(stores)}`, 15000))
   check('QAT Undo names Autodetect', await waitFor(`${qatUndo}.includes('Autodetect 1 relationship')`, 5000), await evaluate(qatUndo))
-  await evaluate(`${qat('Undo')}.click(), true`)
+  await evaluate(`${qat('Deshacer')}.click(), true`)
   check('Undo removes the detected relationship', await waitFor(`${rows} === ${before - 1} && !${row(stores)}`, 15000))
-  await evaluate(`${qat('Redo')}.click(), true`)
+  await evaluate(`${qat('Rehacer')}.click(), true`)
   check('Redo brings it back', await waitFor(`${rows} === ${before} && !!${row(stores)}`, 15000))
   await click(footerButton(manage, 'Autodetect'))
   const none = await waitFor(`(document.querySelector(${js(`${manage} .detected`)})?.textContent ?? '').startsWith('Found no') && document.querySelector(${js(`${manage} .detected`)}).textContent`, 60000)

@@ -23,15 +23,16 @@
   import Icon from '../Icon.svelte'
   import { NOT_AVAILABLE } from '../../lib/shell'
   import { isSearchShortcut } from '../../lib/editing'
+  import { t } from '../../lib/i18n'
 
   // Title bar row: app mark, Quick Access Toolbar (Save, Undo and Redo of the document's edit
   // history), the centered document title and the search box (commands and fields).
   let { title, items, qat }: { title: string; items: SearchItem[]; qat: { save: QatAction; undo: QatAction; redo: QatAction } } = $props()
 
   const qatButtons = $derived<Array<{ action: QatAction; icon: IconName; label: string }>>([
-    { action: qat.save, icon: 'save', label: 'Save' },
-    { action: qat.undo, icon: 'undo', label: 'Undo' },
-    { action: qat.redo, icon: 'redo', label: 'Redo' },
+    { action: qat.save, icon: 'save', label: t('shell.qat.save') },
+    { action: qat.undo, icon: 'undo', label: t('shell.qat.undo') },
+    { action: qat.redo, icon: 'redo', label: t('shell.qat.redo') },
   ])
 
   let query = $state('')
@@ -92,7 +93,7 @@
 <header class="title-bar">
   <div class="left">
     <span class="mark" aria-hidden="true"></span>
-    <div class="qat" role="toolbar" aria-label="Quick access toolbar">
+    <div class="qat" role="toolbar" aria-label={t('shell.titleBar.qat')}>
       {#each qatButtons as b (b.label)}
         <button disabled={!b.action.enabled} title={b.action.title} aria-label={b.label} onclick={b.action.run}><Icon name={b.icon} size={16} /></button>
       {/each}
@@ -105,13 +106,13 @@
       <input
         bind:this={input}
         type="search"
-        placeholder="Search"
+        placeholder={t('shell.titleBar.search')}
         bind:value={query}
         onfocus={() => (open = true)}
         onblur={() => setTimeout(() => (open = false), 150)}
         onkeydown={keydown}
-        aria-label="Search commands and fields (Alt+Q)"
-        title="Search commands and fields (Alt+Q)"
+        aria-label={t('shell.titleBar.searchLabel')}
+        title={t('shell.titleBar.searchLabel')}
         role="combobox"
         aria-expanded={open && results.length > 0}
         aria-controls="title-search-results"
@@ -121,7 +122,7 @@
       <div class="results" id="title-search-results" role="listbox">
         {#each results as item, i (i)}
           {#if i === 0 || results[i - 1].kind !== item.kind}
-            <div class="section">{item.kind === 'command' ? 'Actions' : 'Fields'}</div>
+            <div class="section">{item.kind === 'command' ? t('shell.titleBar.actions') : t('shell.titleBar.fields')}</div>
           {/if}
           <button
             role="option"
@@ -137,7 +138,7 @@
             {#if item.detail}<span class="detail">{item.detail}</span>{/if}
           </button>
         {:else}
-          <div class="none">No commands or fields match “{query}”.</div>
+          <div class="none">{t('shell.titleBar.noMatch', { query })}</div>
         {/each}
       </div>
     {/if}

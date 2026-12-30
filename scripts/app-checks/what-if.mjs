@@ -12,7 +12,7 @@ import { join } from 'node:path'
 import { CTRL, js, launch, reporter, root, sleep, title } from './cdp.mjs'
 
 const { check, finish } = reporter()
-const qatUndo = `(document.querySelector('.qat button[aria-label="Undo"]')?.title ?? '')`
+const qatUndo = `(document.querySelector('.qat button[aria-label="Deshacer"]')?.title ?? '')`
 const message = `(document.querySelector('.status-bar .message')?.textContent ?? '')`
 const tab = (label) => `[...document.querySelectorAll('[role="tab"]')].find((t) => t.textContent.trim() === ${js(label)})`
 const ribbonButton = (label) => `[...document.querySelectorAll('.ribbon .btn')].find((b) => b.querySelector('.label')?.textContent.trim() === ${js(label)})`
@@ -35,7 +35,7 @@ try {
 
   const clickMenu = (label) => evaluate(`(() => { const b = ${menuItem(label)}; if (!b || b.disabled) return false; b.click(); return true })()`)
   const ribbonMenu = async (group, button, item) => {
-    await evaluate(`${tab('Modeling')}?.click(), true`)
+    await evaluate(`${tab('Modelado')}?.click(), true`)
     if (!(await waitFor(`!!document.querySelector('.ribbon [data-group=${js(group)}]')`, 5000))) return false
     if (await evaluate(`!!${ribbonButton(button)}`)) {
       if (!(await evaluate(`(() => { const b = ${ribbonButton(button)}; if (b.disabled) return false; b.click(); return true })()`))) return false
@@ -54,11 +54,11 @@ try {
 
   check('the document opens', await waitFor(`${title}.includes('AcmeOutfitters')`, 60000))
   check('the report page renders', await waitFor(`!!document.querySelector('[aria-label*=" › "]')`, 30000))
-  const refresh = `document.querySelector('button[title^="Refresh all tables"]')`
+  const refresh = `document.querySelector('button[title^="Actualizar todas las tablas"]')`
   await waitFor(`${refresh} && !${refresh}.disabled && (${refresh}.click(), true)`, 10000)
-  const refreshed = await waitFor(`${message}.startsWith('Refreshed') && ${message}`, 120000)
+  const refreshed = await waitFor(`${message}.startsWith('Actualización:') && ${message}`, 120000)
   check('Home → Refresh loads the data (blob map)', refreshed, (await evaluate(message)) || 'no message')
-  check('Modeling → New parameter → Numeric range', await ribbonMenu('parameters', 'New parameter', 'Numeric range'))
+  check('Modeling → New parameter → Numeric range', await ribbonMenu('parameters', 'Nuevo parámetro', 'Intervalo numérico'))
   check('the Parameters dialog opens', await waitFor(`!!${dialog} && !!document.querySelector('#wi-name')`, 5000))
   const defaults = await evaluate(`['#wi-name', '#wi-type', '#wi-min', '#wi-max', '#wi-inc', '#wi-default'].map((s) => document.querySelector(s).value).join('|')`)
   check("… with Desktop's defaults", defaults === 'Parameter|whole|0|20|1|', defaults)
@@ -74,7 +74,7 @@ try {
   check('the value count is announced', await waitFor(`document.querySelector('#wi-count')?.textContent.includes('11 values')`, 5000), await evaluate(`document.querySelector('#wi-count')?.textContent`))
   await dialogButton('Create')
   check('Create closes the dialog', await waitFor(`!${dialog}`, 30000), await evaluate(dialogError))
-  check('the status bar names it', await waitFor(`${message}.includes("New what-if parameter 'Discount'")`, 10000), await evaluate(message))
+  check('the status bar names it', await waitFor(`${message}.includes("Nuevo parámetro what-if 'Discount'")`, 10000), await evaluate(message))
   check('QAT Undo names it', (await evaluate(qatUndo)).includes("New what-if parameter 'Discount'"), await evaluate(qatUndo))
   check('a single value slider is on the page at the default', await waitFor(`${sliderValue} === '10'`, 20000), await evaluate(sliderValue))
   check('its box shows the value', (await evaluate(`${box}?.value`)) === '10', await evaluate(`${box}?.value`))

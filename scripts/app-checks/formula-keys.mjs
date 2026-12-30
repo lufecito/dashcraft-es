@@ -194,9 +194,9 @@ try {
   check('A4 the selected suggestion and the squiggles at least 3:1', Object.values(marks).every((r) => r >= 3), show(marks))
   uia(['Suggestions'])
   await sleep(1500)
-  const tree = uia(['Measure formula', 'Suggestions']).trimEnd().split(/\r?\n/)
+  const tree = uia(['Fórmula: Medida', 'Suggestions']).trimEnd().split(/\r?\n/)
   for (const line of tree) console.log(`  uia ${line.replace(/\t/g, ' | ')}`)
-  check('A3 UI Automation exposes the editor and the suggestion list', tree.some((l) => l.includes('Measure formula\tControlType.Edit')) && tree.some((l) => l.includes('Suggestions\tControlType.List')))
+  check('A3 UI Automation exposes the editor and the suggestion list', tree.some((l) => l.includes('Fórmula: Medida\tControlType.Edit')) && tree.some((l) => l.includes('Suggestions\tControlType.List')))
 
   await key('Tab', 'Tab', 9)
   check('the suggestion is accepted and parameter info opens', await waitFor(`!!document.querySelector('.formula-bar .signature')`, 5000))

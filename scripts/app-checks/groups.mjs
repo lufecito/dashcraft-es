@@ -16,7 +16,7 @@ import { CTRL, js, launch, reporter, sleep, title } from './cdp.mjs'
 
 const { check, finish } = reporter()
 const PORT = 9350
-const qatUndo = `(document.querySelector('.qat button[aria-label="Undo"]')?.title ?? '')`
+const qatUndo = `(document.querySelector('.qat button[aria-label="Deshacer"]')?.title ?? '')`
 const qat = (label) => `document.querySelector('.qat button[aria-label="${label}"]')`
 const tableRow = (name) => `[...document.querySelectorAll('.table-row')].find((r) => r.querySelector('.label .name')?.textContent === ${js(name)})`
 const tableItem = (name) => `${tableRow(name)}?.parentElement`
@@ -52,10 +52,10 @@ try {
     await evaluate(`(() => { const t = ${tableRow(table)}.querySelector('.twisty'); if (!t.classList.contains('open')) t.click(); return true })()`)
   }
   const refreshAll = async (s) => {
-    const refresh = `document.querySelector('button[title^="Refresh all tables"]')`
-    await s.evaluate(`${tab('Home')}?.click(), true`)
+    const refresh = `document.querySelector('button[title^="Actualizar todas las tablas"]')`
+    await s.evaluate(`${tab('Inicio')}?.click(), true`)
     await s.waitFor(`${refresh} && !${refresh}.disabled && (${refresh}.click(), true)`, 10000)
-    return s.waitFor(`${message}.startsWith('Refreshed') && ${message}`, 120000)
+    return s.waitFor(`${message}.startsWith('Actualización:') && ${message}`, 120000)
   }
   /** Selects the options of a multi-select list whose text is in `labels` (as a Ctrl+click would). */
   const pick = (id, labels) =>
@@ -143,17 +143,17 @@ try {
   check('OK redefines the column', await waitFor(`!${anyDialog} && ${qatUndo}.includes("Edit group 'Category (groups)'")`, 30000), `${await evaluate(dialogError)} / ${await evaluate(qatUndo)}`)
   await sortBy('Category (groups)', 'descending')
   check('sorted descending the first value is "Vertical"', await waitFor(`${cellText('Category (groups)')} === 'Vertical' && ${cellText('Category')} === 'Climbing'`, 15000), await evaluate(cellText('Category (groups)')))
-  await evaluate(`${qat('Undo')}.click(), true`)
+  await evaluate(`${qat('Deshacer')}.click(), true`)
   check('Undo goes back to "Other" first', await waitFor(`${cellText('Category (groups)')} === 'Other'`, 30000), await evaluate(cellText('Category (groups)')))
-  await evaluate(`${qat('Redo')}.click(), true`)
+  await evaluate(`${qat('Rehacer')}.click(), true`)
   check('Redo has "Vertical" again', await waitFor(`${cellText('Category (groups)')} === 'Vertical'`, 30000), await evaluate(cellText('Category (groups)')))
 
   // Column tools → Data groups → New data group on List Price: bins of 100.
   const priceCell = `(() => { const i = [...document.querySelectorAll('.scroller .header .th')].findIndex((h) => h.querySelector('.th-name')?.textContent === 'List Price'); return document.querySelector('.scroller .row[aria-rowindex="1"]')?.querySelectorAll('.td')[i] })()`
   await evaluate(`${priceCell}.click(), true`)
-  check('selecting a column shows Column tools', await waitFor(`!!${tab('Column tools')}`, 10000))
-  await evaluate(`${tab('Column tools')}.click(), true`)
-  check('Column tools → Data groups → New data group', await ribbonMenu('groups', 'Data groups', 'New data group'))
+  check('selecting a column shows Column tools', await waitFor(`!!${tab('Herramientas de columna')}`, 10000))
+  await evaluate(`${tab('Herramientas de columna')}.click(), true`)
+  check('Column tools → Data groups → New data group', await ribbonMenu('groups', 'Grupos de datos', 'Nuevo grupo de datos'))
   check('the dialog opens on List Price', await waitFor(`!!${dialog} && !!document.querySelector('#group-name')`, 10000))
   const numberDefaults = await evaluate(`({ name: document.querySelector('#group-name')?.value, type: document.querySelector('#group-type')?.value, bin: document.querySelector('#bin-type')?.value, size: document.querySelector('#bin-size')?.value })`)
   check('a number column starts as "List Price (bins)" by a suggested size', numberDefaults.name === 'List Price (bins)' && numberDefaults.type === 'bins' && numberDefaults.bin === 'size' && Number(numberDefaults.size) > 0, JSON.stringify(numberDefaults))

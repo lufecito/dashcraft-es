@@ -19,7 +19,7 @@ const cardNames = `[...document.querySelectorAll('.model-view .card')].map((c) =
 const layoutTab = (name) => `document.querySelector(${js(`.layout-tabs [role="tab"][data-layout="${name}"]`)})`
 const layoutNames = `[...document.querySelectorAll('.layout-tabs [role="tab"]')].map((t) => t.dataset.layout)`
 const activeLayout = `(document.querySelector('.layout-tabs [role="tab"][aria-selected="true"]')?.dataset.layout ?? '')`
-const qatUndo = `(document.querySelector('.qat button[aria-label="Undo"]')?.title ?? '')`
+const qatUndo = `(document.querySelector('.qat button[aria-label="Deshacer"]')?.title ?? '')`
 const qat = (label) => `document.querySelector('.qat button[aria-label="${label}"]')`
 const menuItem = (label) => `[...document.querySelectorAll('.menu [role="menuitem"]')].find((b) => b.querySelector('.text')?.textContent === ${js(label)})`
 const position = (table) => `(() => { const c = ${card(table)}; return c ? [parseFloat(c.style.left), parseFloat(c.style.top)] : null })()`
@@ -60,7 +60,7 @@ try {
   const unchanged = (path) => readFileSync(join(copy, path)).equals(fixture(path))
 
   check('the document opens', await waitFor(`${title}.includes('AcmeOutfitters')`, 60000))
-  await evaluate(`document.querySelector('.rail button[aria-label="Model view"]').click(), true`)
+  await evaluate(`document.querySelector('.rail button[aria-label="Vista de modelo"]').click(), true`)
   check('the Model view shows a card per table', await waitFor(`${cardNames}.includes('Orders') && ${cardNames}.includes('Customers')`, 15000), JSON.stringify(await evaluate(cardNames)))
   check('without diagramLayout.json there is one layout, All tables', JSON.stringify(await evaluate(layoutNames)) === '["All tables"]' && !existsSync(layoutFile), JSON.stringify(await evaluate(layoutNames)))
   const tableCount = (await evaluate(cardNames)).length
@@ -75,9 +75,9 @@ try {
   check('the card stays where it was dropped', after && (after[0] > before[0] + 10 || after[1] > before[1] + 10), `${before} → ${after}`)
   check('the document is dirty', await dirty())
   check('a drag does not select the table (no Properties change)', !(await evaluate(`${card('Orders')}.classList.contains('selected')`)))
-  await evaluate(`${qat('Undo')}.click(), true`)
+  await evaluate(`${qat('Deshacer')}.click(), true`)
   check('Undo puts it back', await waitFor(`JSON.stringify(${position('Orders')}) === ${js(JSON.stringify(before))}`, 10000), JSON.stringify(await evaluate(position('Orders'))))
-  await evaluate(`${qat('Redo')}.click(), true`)
+  await evaluate(`${qat('Rehacer')}.click(), true`)
   check('Redo moves it again', await waitFor(`JSON.stringify(${position('Orders')}) === ${js(JSON.stringify(after))}`, 10000), JSON.stringify(await evaluate(position('Orders'))))
   check('Ctrl+S saves', await save())
   const saved = existsSync(layoutFile) ? readLayout() : null
@@ -124,7 +124,7 @@ try {
   check('a custom layout can', await contextMenu(layoutTab('Sales'), 'Delete'))
   await evaluate(`${menuItem('Delete')}.click(), true`)
   check('Delete removes the tab and shows All tables', await waitFor(`!${layoutTab('Sales')} && ${activeLayout} === 'All tables'`, 10000), JSON.stringify(await evaluate(layoutNames)))
-  await evaluate(`${qat('Undo')}.click(), true`)
+  await evaluate(`${qat('Deshacer')}.click(), true`)
   check('Undo brings the layout back', await waitFor(`!!${layoutTab('Sales')}`, 10000), JSON.stringify(await evaluate(layoutNames)))
 
   // Column → column: Create relationship, prefilled; Cancel closes it.
@@ -144,7 +144,7 @@ try {
   check('Cancel closes it; nothing changed', (await waitFor(`!document.querySelector('[role="dialog"]')`, 5000)) && (await evaluate(qatUndo)) === undoBefore, await evaluate(qatUndo))
 
   // The Data pane's Model tab: the Model explorer.
-  await evaluate(`[...document.querySelectorAll('.pane-tabs button')].find((b) => b.textContent.trim() === 'Model').click(), true`)
+  await evaluate(`[...document.querySelectorAll('.pane-tabs button')].find((b) => b.textContent.trim() === 'Modelo').click(), true`)
   check('the Data pane has a Model tab with the Model explorer', await waitFor(`!!document.querySelector('[aria-label="Model explorer"] .section')`, 10000))
   const sections = await evaluate(`[...document.querySelectorAll('[aria-label="Model explorer"] .section')].map((s) => s.querySelector('.name').textContent + ' ' + s.querySelector('.count').textContent)`)
   const countOf = (name) => Number((sections.find((s) => s.startsWith(name + ' ')) ?? '').slice(name.length + 1))
@@ -152,7 +152,7 @@ try {
   await evaluate(`[...document.querySelectorAll('[aria-label="Model explorer"] .section')].find((s) => s.textContent.includes('Relationships')).click(), true`)
   const relItem = `[...document.querySelectorAll('[aria-label="Model explorer"] .item')].find((b) => b.textContent.includes('Orders') && b.textContent.includes('Customers'))`
   check('a relationship can be selected', await waitFor(`!!${relItem}`, 5000) && (await evaluate(`${relItem}.click(), true`)) && (await waitFor(`!!document.querySelector('[aria-label="Model explorer"] .row.selected')`, 5000)))
-  await evaluate(`[...document.querySelectorAll('.pane-tabs button')].find((b) => b.textContent.trim() === 'Tables').click(), true`)
+  await evaluate(`[...document.querySelectorAll('.pane-tabs button')].find((b) => b.textContent.trim() === 'Tablas').click(), true`)
 
   // Save again: both layouts, only diagramLayout.json written.
   check('Ctrl+S saves the layouts', await save())

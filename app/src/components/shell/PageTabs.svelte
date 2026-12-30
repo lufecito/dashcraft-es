@@ -3,6 +3,7 @@
   import Icon from '../Icon.svelte'
   import type { PageDto } from '../../lib/bindings'
   import { NOT_AVAILABLE } from '../../lib/shell'
+  import { t, tCount } from '../../lib/i18n'
 
   // Page navigator under the report canvas: layout switch (desktop / mobile), previous / next
   // page, one tab per page in report order (hidden pages greyed with the hidden icon, as in
@@ -59,27 +60,34 @@
     if (next) onselect(next.id)
   }
 
+  function pageTooltip(p: PageDto): string {
+    const visuals = tCount('shell.pages.visualOne', 'shell.pages.visualOther', p.visuals.length)
+    const hidden = p.hidden ? t('shell.pages.hiddenNote') : ''
+    const rename = canEdit ? t('shell.pages.renameHint') : ''
+    return `${p.displayName}${hidden}\n${Math.round(p.width)} × ${Math.round(p.height)} · ${visuals}${rename}`
+  }
+
   $effect(() => {
     void activeId
     strip?.querySelector<HTMLElement>('.page-tab.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   })
 </script>
 
-<nav class="page-tabs" aria-label="Pages">
+<nav class="page-tabs" aria-label={t('shell.pages.label')}>
   <div class="layouts">
-    <button class="icon-btn pressed" title="Desktop layout" aria-pressed="true" aria-label="Desktop layout"><Icon name="desktop" size={16} /></button>
-    <button class="icon-btn" disabled title={`Mobile layout — ${NOT_AVAILABLE}`} aria-label="Mobile layout"><Icon name="mobileLayout" size={16} /></button>
+    <button class="icon-btn pressed" title={t('shell.pages.desktopLayout')} aria-pressed="true" aria-label={t('shell.pages.desktopLayout')}><Icon name="desktop" size={16} /></button>
+    <button class="icon-btn" disabled title={`${t('shell.pages.mobileLayout')} — ${NOT_AVAILABLE}`} aria-label={t('shell.pages.mobileLayout')}><Icon name="mobileLayout" size={16} /></button>
   </div>
   <div class="nav">
-    <button class="icon-btn" disabled={index <= 0} onclick={() => go(-1)} title="Previous page (Ctrl+Page Up)" aria-label="Previous page"><Icon name="chevronLeft" size={14} /></button>
-    <button class="icon-btn" disabled={index < 0 || index >= pages.length - 1} onclick={() => go(1)} title="Next page (Ctrl+Page Down)" aria-label="Next page"><Icon name="chevron" size={14} /></button>
+    <button class="icon-btn" disabled={index <= 0} onclick={() => go(-1)} title={t('shell.pages.previousTitle')} aria-label={t('shell.pages.previous')}><Icon name="chevronLeft" size={14} /></button>
+    <button class="icon-btn" disabled={index < 0 || index >= pages.length - 1} onclick={() => go(1)} title={t('shell.pages.nextTitle')} aria-label={t('shell.pages.next')}><Icon name="chevron" size={14} /></button>
   </div>
   <div class="strip" bind:this={strip} role="tablist">
     {#each pages as p (p.id)}
       {#if renaming === p.name}
         <input
           class="page-rename"
-          aria-label={`Rename page ${p.displayName}`}
+          aria-label={t('shell.pages.renameLabel', { page: p.displayName })}
           bind:value={renameDraft}
           {@attach focusOnMount}
           onblur={() => commitRename(p)}
@@ -113,7 +121,7 @@
               }
             }}
             aria-keyshortcuts={canEdit ? 'F2' : undefined}
-            title={`${p.displayName}${p.hidden ? ' (hidden in reading view)' : ''}\n${Math.round(p.width)} × ${Math.round(p.height)} · ${p.visuals.length} visual${p.visuals.length === 1 ? '' : 's'}${canEdit ? '\nDouble-click or press F2 to rename' : ''}`}
+            title={pageTooltip(p)}
           >
             {#if p.hidden}<Icon name="hidden" size={14} />{/if}
             <span>{p.displayName}</span>
@@ -121,8 +129,8 @@
           {#if canEdit && p.id === activeId && pages.length > 1}
             <button
               class="close-tab"
-              title="Delete page"
-              aria-label={`Delete page ${p.displayName}`}
+              title={t('shell.pages.delete')}
+              aria-label={t('shell.pages.deleteLabel', { page: p.displayName })}
               onclick={() => ondeletepage?.(p.name)}
             >
               <Icon name="close" size={11} />
@@ -134,8 +142,8 @@
     <button
       class="new-page"
       disabled={!canEdit}
-      title={canEdit ? 'New page' : `New page — ${NOT_AVAILABLE}`}
-      aria-label="New page"
+      title={canEdit ? t('shell.pages.new') : `${t('shell.pages.new')} — ${NOT_AVAILABLE}`}
+      aria-label={t('shell.pages.new')}
       onclick={() => onaddpage?.()}
     ><Icon name="add" size={16} /></button>
   </div>

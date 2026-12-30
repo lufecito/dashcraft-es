@@ -21,7 +21,8 @@
   import Icon from '../Icon.svelte'
   import type { DocumentSummary } from '../../lib/bindings'
   import { plural } from '../../lib/format'
-  import { problemsLabel, problemsSummary, type Problem } from '../../lib/problems'
+  import type { Problem } from '../../lib/problems'
+  import { t } from '../../lib/i18n'
 
   // Desktop status bar: view-specific text on the left ("Page 1 of 2", "Table: …"), then
   // DashCraft's extras (status message, data state, diagnostics) kept unobtrusive, and the zoom
@@ -61,6 +62,36 @@
   const diag = $derived(summary?.diagnostics)
   const diagTotal = $derived(diag ? diag.errors + diag.warnings + diag.infos : 0)
 
+  const problemSummary = $derived.by(() => {
+    if (!problems) return ''
+    if (problems.length === 0) return t('shell.statusBar.noProblems')
+    const counts = { error: 0, warning: 0, info: 0 }
+    for (const p of problems) counts[p.severity] += 1
+    const parts: string[] = []
+    if (counts.error > 0) parts.push(plural(counts.error, 'error'))
+    if (counts.warning > 0) parts.push(plural(counts.warning, 'advertencia'))
+    if (counts.info > 0) parts.push(plural(counts.info, 'aviso'))
+    return parts.join(', ')
+  })
+
+  const problemLabel = $derived(
+    problems ? (problems.length > 0 ? t('shell.statusBar.problemsCount', { count: problems.length }) : t('shell.statusBar.problems')) : '',
+  )
+
+  const diagnosticTitle = $derived(
+    summary && diag
+      ? t('shell.statusBar.diagnosticTitle', {
+          format: summary.formatLabel,
+          fileName: summary.fileName,
+          diagnostics: plural(diagTotal, 'diagnóstico'),
+          errors: plural(diag.errors, 'error'),
+          warnings: plural(diag.warnings, 'advertencia'),
+          infos: plural(diag.infos, 'aviso'),
+          action: diagnosticsOpen ? t('shell.statusBar.hide') : t('shell.statusBar.show'),
+        })
+      : '',
+  )
+
   const STEPS = [10, 25, 50, 75, 100, 125, 150, 200, 300, 400]
 
   function step(dir: 1 | -1) {
@@ -86,7 +117,7 @@
       class="cell diag"
       class:active={diagnosticsOpen}
       onclick={ontoggleDiagnostics}
-      title={`${summary.formatLabel} · ${summary.fileName}\n${plural(diagTotal, 'diagnostic')}: ${plural(diag.errors, 'error')}, ${plural(diag.warnings, 'warning')}, ${diag.infos} info — click to ${diagnosticsOpen ? 'hide' : 'show'}`}
+      title={diagnosticTitle}
       aria-pressed={diagnosticsOpen}
     >
       <span class:err={diag.errors > 0}><Icon name="error" size={13} /> {diag.errors}</span>
@@ -95,16 +126,16 @@
     </button>
   {/if}
   {#if problems && onproblems}
-    <button class="cell problems" onclick={onproblems} title={`Problems: ${problemsSummary(problems)} — click to show`}>
-      <span class:err={problemErrors > 0}><Icon name={problemErrors > 0 ? 'error' : problems.length > 0 ? 'warning' : 'check'} size={13} /> {problemsLabel(problems)}</span>
+    <button class="cell problems" onclick={onproblems} title={t('shell.statusBar.problemsTitle', { summary: problemSummary })}>
+      <span class:err={problemErrors > 0}><Icon name={problemErrors > 0 ? 'error' : problems.length > 0 ? 'warning' : 'check'} size={13} /> {problemLabel}</span>
     </button>
   {/if}
   {#if !hasBackend}
-    <span class="cell warn" title="Running in a plain browser: IPC, dialogs and drag-and-drop are disabled.">Browser preview</span>
+    <span class="cell warn" title={t('shell.statusBar.browserPreviewTitle')}>{t('shell.statusBar.browserPreview')}</span>
   {/if}
   {#if zoom}
     <span class="zoom">
-      <button class="zbtn" onclick={() => step(-1)} title="Zoom out" aria-label="Zoom out"><Icon name="subtract" size={12} /></button>
+      <button class="zbtn" onclick={() => step(-1)} title={t('shell.statusBar.zoomOut')} aria-label={t('shell.statusBar.zoomOut')}><Icon name="subtract" size={12} /></button>
       <input
         type="range"
         min={zoom.min ?? 10}
@@ -112,9 +143,9 @@
         step="1"
         value={Math.round(zoom.percent)}
         oninput={(e) => zoom?.onzoom(Number((e.currentTarget as HTMLInputElement).value))}
-        aria-label="Zoom"
+        aria-label={t('shell.statusBar.zoom')}
       />
-      <button class="zbtn" onclick={() => step(1)} title="Zoom in" aria-label="Zoom in"><Icon name="add" size={12} /></button>
+      <button class="zbtn" onclick={() => step(1)} title={t('shell.statusBar.zoomIn')} aria-label={t('shell.statusBar.zoomIn')}><Icon name="add" size={12} /></button>
       <span class="pct">{Math.round(zoom.percent)}%</span>
       <button class="zbtn fit" onclick={zoom.onfit} title={zoom.fitTitle} aria-label={zoom.fitTitle}><Icon name="fitPage" size={14} /></button>
     </span>

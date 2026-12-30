@@ -16,7 +16,7 @@ const { check, finish } = reporter()
 const dialog = (name) => `document.querySelector(${js(`[role="dialog"][aria-label="${name}"]`)})`
 const PERSPECTIVES = dialog('Perspectives')
 const names = `[...(${PERSPECTIVES}?.querySelectorAll('input[name="perspective"]') ?? [])].map((r) => r.value)`
-const qatUndo = `(document.querySelector('.qat button[aria-label="Undo"]')?.title ?? '')`
+const qatUndo = `(document.querySelector('.qat button[aria-label="Deshacer"]')?.title ?? '')`
 const status = `(${PERSPECTIVES}?.querySelector('.status')?.textContent ?? '')`
 const alert = `(${PERSPECTIVES}?.querySelector('[role="alert"]')?.textContent ?? '')`
 const nameField = `document.querySelector('#perspective-name')`
@@ -56,8 +56,8 @@ try {
     if (enter) await key('Enter', 'Enter', 13)
   }
   const openPerspectives = async () => {
-    await evaluate(`${tab('Modeling')}?.click(), true`)
-    return (await ribbonCommand('security', 'Perspectives')) && (await waitFor(`!!${PERSPECTIVES}`, 5000))
+    await evaluate(`${tab('Modelado')}?.click(), true`)
+    return (await ribbonCommand('security', 'Perspectivas')) && (await waitFor(`!!${PERSPECTIVES}`, 5000))
   }
   const closePerspectives = async () => {
     await click(button('Close'))
@@ -104,8 +104,8 @@ try {
 
   // View as the perspective: the Data pane lists only its objects.
   check('Data pane lists Customers first', await waitFor(`${dataTables}.includes('Customers')`, 10000), JSON.stringify(await evaluate(dataTables)))
-  await evaluate(`${tab('Modeling')}?.click(), true`)
-  check('Modeling → View as opens', (await ribbonCommand('security', 'View as')) && (await waitFor(`!!${dialog('View as roles')}`, 5000)))
+  await evaluate(`${tab('Modelado')}?.click(), true`)
+  check('Modeling → View as opens', (await ribbonCommand('security', 'Ver como')) && (await waitFor(`!!${dialog('View as roles')}`, 5000)))
   check(
     'View as offers the perspective',
     await evaluate(`(() => { const s = document.querySelector('#view-as-perspective'); if (!s) return false; s.value = 'Store view'; s.dispatchEvent(new Event('change', { bubbles: true })); return s.value === 'Store view' })()`),

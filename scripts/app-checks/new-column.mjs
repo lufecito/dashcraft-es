@@ -13,7 +13,7 @@ import { CTRL, js, launch, reporter, sleep, title } from './cdp.mjs'
 const { check, finish } = reporter()
 const bar = `document.querySelector('.formula-bar textarea')`
 const barError = `(document.querySelector('.formula-bar .error')?.textContent ?? '')`
-const qatUndo = `(document.querySelector('.qat button[aria-label="Undo"]')?.title ?? '')`
+const qatUndo = `(document.querySelector('.qat button[aria-label="Deshacer"]')?.title ?? '')`
 const tableRow = (name) => `[...document.querySelectorAll('.table-row')].find((r) => r.querySelector('.label .name')?.textContent === ${js(name)})`
 const menuItem = (label) => `[...document.querySelectorAll('.menu [role="menuitem"]')].find((b) => b.querySelector('.text')?.textContent === ${js(label)})`
 const ribbonButton = (label) => `[...document.querySelectorAll('.ribbon .btn')].find((b) => b.querySelector('.label')?.textContent.trim() === ${js(label)})`
@@ -69,18 +69,18 @@ try {
   check('the new column is selected with its formula', created, `${await evaluate(`${bar}?.value`)} / ${await evaluate(selectedLeaf)}`)
   check('QAT Undo names the creation', (await evaluate(qatUndo)).includes("Create column 'Column'"), await evaluate(qatUndo))
 
-  const refresh = `document.querySelector('button[title^="Refresh all tables"]')`
-  await evaluate(`[...document.querySelectorAll('[role="tab"]')].find((t) => t.textContent.trim() === 'Home')?.click(), true`)
+  const refresh = `document.querySelector('button[title^="Actualizar todas las tablas"]')`
+  await evaluate(`[...document.querySelectorAll('[role="tab"]')].find((t) => t.textContent.trim() === 'Inicio')?.click(), true`)
   await waitFor(`${refresh} && !${refresh}.disabled && (${refresh}.click(), true)`, 10000)
-  const refreshed = await waitFor(`${message}.startsWith('Refreshed') && ${message}`, 120000)
+  const refreshed = await waitFor(`${message}.startsWith('Actualización:') && ${message}`, 120000)
   check('Home → Refresh loads the data with the new column', refreshed, (await evaluate(message)) || 'no message')
   check('QAT Undo still names the creation', (await evaluate(qatUndo)).includes("Create column 'Column'"), await evaluate(qatUndo))
 
   // Ribbon: the next free name, Esc drops it.
-  await evaluate(`[...document.querySelectorAll('[role="tab"]')].find((t) => t.textContent.trim() === 'Modeling')?.click(), true`)
-  await waitFor(`!!${ribbonButton('New column')}`, 5000)
-  check('Modeling → New column is enabled', await evaluate(`${ribbonButton('New column')}?.disabled === false`))
-  await evaluate(`${ribbonButton('New column')}.click(), true`)
+  await evaluate(`[...document.querySelectorAll('[role="tab"]')].find((t) => t.textContent.trim() === 'Modelado')?.click(), true`)
+  await waitFor(`!!${ribbonButton('Nueva columna')}`, 5000)
+  check('Modeling → New column is enabled', await evaluate(`${ribbonButton('Nueva columna')}?.disabled === false`))
+  await evaluate(`${ribbonButton('Nueva columna')}.click(), true`)
   const second = await waitFor(`${bar}?.value === 'Column 2 = ' && ${bar}.value`, 5000)
   check('the next new column is "Column 2"', second, js(await evaluate(`${bar}?.value`)))
   await waitFor(`document.activeElement === ${bar}`, 5000)

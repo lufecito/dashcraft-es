@@ -1,16 +1,17 @@
 <script lang="ts">
   import Icon from '../Icon.svelte'
   import type { ViewId } from '../../lib/shell'
+  import { t } from '../../lib/i18n'
 
   // Left view switcher, in Desktop order: Report, Table, Model, DAX query, TMDL.
   let { active, onselect, disabled = [] }: { active: ViewId; onselect: (id: ViewId) => void; disabled?: ViewId[] } = $props()
 
   const VIEWS: Array<{ id: ViewId; label: string; hint: string }> = [
-    { id: 'report', label: 'Report view', hint: 'Report pages: canvas, filters, visualizations' },
-    { id: 'table', label: 'Table view', hint: 'The rows of a table (data grid)' },
-    { id: 'model', label: 'Model view', hint: 'Tables and relationships (diagram)' },
-    { id: 'dax', label: 'DAX query view', hint: 'Run DAX queries over the loaded data' },
-    { id: 'tmdl', label: 'TMDL view', hint: 'The semantic model as TMDL script (read-only)' },
+    { id: 'report', label: t('shell.view.report'), hint: t('shell.view.reportHint') },
+    { id: 'table', label: t('shell.view.table'), hint: t('shell.view.tableHint') },
+    { id: 'model', label: t('shell.view.model'), hint: t('shell.view.modelHint') },
+    { id: 'dax', label: t('shell.view.dax'), hint: t('shell.view.daxHint') },
+    { id: 'tmdl', label: t('shell.view.tmdl'), hint: t('shell.view.tmdlHint') },
   ]
 
   function keydown(event: KeyboardEvent) {
@@ -23,7 +24,7 @@
   }
 </script>
 
-<div class="rail" role="toolbar" aria-label="Views" aria-orientation="vertical" tabindex="-1" onkeydown={keydown}>
+<div class="rail" role="toolbar" aria-label={t('shell.view.rail')} aria-orientation="vertical" tabindex="-1" onkeydown={keydown}>
   {#each VIEWS as v (v.id)}
     <button
       class:active={active === v.id}

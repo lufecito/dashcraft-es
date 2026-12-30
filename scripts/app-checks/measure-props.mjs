@@ -16,14 +16,14 @@ const bar = `document.querySelector('.formula-bar textarea')`
 const barValue = `(${bar}?.value ?? null)`
 const barError = `(document.querySelector('.formula-bar .error')?.textContent ?? '')`
 const mode = `document.querySelector('.formula-bar select.mode')`
-const qatUndo = `(document.querySelector('.qat button[aria-label="Undo"]')?.title ?? '')`
+const qatUndo = `(document.querySelector('.qat button[aria-label="Deshacer"]')?.title ?? '')`
 const qat = (label) => `document.querySelector('.qat button[aria-label="${label}"]')`
 const leaf = (name) => `[...document.querySelectorAll('.leaf')].find((b) => b.querySelector('.name')?.textContent === ${js(name)})`
 const tab = (label) => `[...document.querySelectorAll('[role="tab"]')].find((t) => t.textContent.trim() === ${js(label)})`
 const ribbonButton = (label) => `[...document.querySelectorAll('.ribbon .btn')].find((b) => b.querySelector('.label')?.textContent.trim() === ${js(label)})`
 const menuItem = (label) => `[...document.querySelectorAll('.menu [role="menuitem"], .menu [role="menuitemcheckbox"], .menu [role="menuitemradio"]')].find((b) => b.querySelector('.text')?.textContent === ${js(label)})`
-const ribbonFormat = `document.querySelector('.ribbon select[aria-label="Format"]')`
-const ribbonDecimals = `document.querySelector('.ribbon input[aria-label="Decimal places"]')`
+const ribbonFormat = `document.querySelector('.ribbon select[aria-label="Formato"]')`
+const ribbonDecimals = `document.querySelector('.ribbon input[aria-label="Posiciones decimales"]')`
 const prop = (id) => `document.querySelector(${js(id)})`
 const propValue = (id) => `(${prop(id)}?.value ?? null)`
 const formatString = propValue('#prop-format-string')
@@ -70,28 +70,28 @@ try {
   const before = files(join(copy, 'AcmeOutfitters.SemanticModel'))
 
   check('the document opens', await waitFor(`${title}.includes('AcmeOutfitters')`, 60000))
-  const refresh = `document.querySelector('button[title^="Refresh all tables"]')`
-  await evaluate(`${tab('Home')}?.click(), true`)
+  const refresh = `document.querySelector('button[title^="Actualizar todas las tablas"]')`
+  await evaluate(`${tab('Inicio')}?.click(), true`)
   await waitFor(`${refresh} && !${refresh}.disabled && (${refresh}.click(), true)`, 10000)
-  const refreshed = await waitFor(`${message}.startsWith('Refreshed') && ${message}`, 120000)
+  const refreshed = await waitFor(`${message}.startsWith('Actualización:') && ${message}`, 120000)
   check('Home → Refresh loads the data', refreshed, (await evaluate(message)) || 'no message')
   check('the Executive Summary card shows Order Count', await waitFor(`${svgText}.includes('2,024')`, 60000), (await evaluate(svgText)).slice(0, 120))
 
   // Measure tools → Formatting reads the format string back into the controls.
   check('Total Sales is selected', await selectTotalSales(session))
-  await evaluate(`${tab('Measure tools')}?.click(), true`)
+  await evaluate(`${tab('Herramientas de medida')}?.click(), true`)
   check('Measure tools → Format shows Currency', await waitFor(`${ribbonFormat}?.value === 'currency'`, 5000), await evaluate(`${ribbonFormat}?.value ?? 'missing'`))
   check('Decimal places shows 2', await waitFor(`${ribbonDecimals}?.value === '2'`, 5000), await evaluate(`${ribbonDecimals}?.value ?? 'missing'`))
-  check('the thousands separator is on', await evaluate(`${ribbonButton('Thousands separator')}?.getAttribute('aria-pressed') === 'true'`))
-  check('Percentage is off', await evaluate(`${ribbonButton('Percentage')}?.getAttribute('aria-pressed') === 'false'`))
+  check('the thousands separator is on', await evaluate(`${ribbonButton('Separador de miles')}?.getAttribute('aria-pressed') === 'true'`))
+  check('Percentage is off', await evaluate(`${ribbonButton('Porcentaje')}?.getAttribute('aria-pressed') === 'false'`))
 
   check('Properties opens', await openProperties(session))
   check('the Properties pane shows the format string', await waitFor(`${formatString} === '\\\\$#,0.00'`, 5000), await evaluate(formatString))
   check('… the Format list (Currency) and the currency (en-US)', await waitFor(`${propValue('#prop-format-preset')} === 'currency' && ${propValue('#prop-format-currency')} === 'en-US'`, 5000), `${await evaluate(propValue('#prop-format-preset'))} / ${await evaluate(propValue('#prop-format-currency'))}`)
 
   // Decrease decimals: Desktop's currency string with one decimal place.
-  await evaluate(`${tab('Measure tools')}?.click(), true`)
-  check('Measure tools → Decrease decimals is enabled', await ribbonCommand('formatting', 'Decrease decimals'))
+  await evaluate(`${tab('Herramientas de medida')}?.click(), true`)
+  check('Measure tools → Decrease decimals is enabled', await ribbonCommand('formatting', 'Disminuir decimales'))
   const one = '\\$#,0.0;(\\$#,0.0);\\$#,0.0'
   check('it writes Desktop\'s currency string with one decimal', await waitFor(`${formatString} === ${js(one)}`, 10000), await evaluate(formatString))
   check('QAT Undo names the format change', await undoIs("Change the format of measure 'Total Sales'"), await evaluate(qatUndo))
@@ -116,22 +116,22 @@ try {
   await key('Escape', 'Escape', 27)
 
   // Undo and redo step through the changes.
-  await click(qat('Undo'))
+  await click(qat('Deshacer'))
   check('Undo restores one decimal place', await waitFor(`${formatString} === '0.0 \\\\€;-0.0 \\\\€;0.0 \\\\€'`, 10000), await evaluate(formatString))
-  await click(qat('Undo'))
+  await click(qat('Deshacer'))
   check('Undo brings the thousands separator back', await waitFor(`${formatString} === '#,0.0 \\\\€;-#,0.0 \\\\€;#,0.0 \\\\€'`, 10000), await evaluate(formatString))
-  await click(qat('Redo'))
+  await click(qat('Rehacer'))
   check('Redo removes it again', await waitFor(`${formatString} === '0.0 \\\\€;-0.0 \\\\€;0.0 \\\\€'`, 10000), await evaluate(formatString))
 
   // Percentage and the Format list.
-  await evaluate(`${tab('Measure tools')}?.click(), true`)
-  check('Measure tools → Percentage is enabled', await ribbonCommand('formatting', 'Percentage'))
+  await evaluate(`${tab('Herramientas de medida')}?.click(), true`)
+  check('Measure tools → Percentage is enabled', await ribbonCommand('formatting', 'Porcentaje'))
   check('it writes a percentage', await waitFor(`${formatString}?.endsWith('%') && ${ribbonFormat}?.value === 'percentage'`, 10000), await evaluate(formatString))
   await choose(ribbonFormat, 'wholeNumber')
   check('Format → Whole number keeps the separator off: 0', await waitFor(`${formatString} === '0'`, 10000), await evaluate(formatString))
-  check('Measure tools → Thousands separator is enabled', await ribbonCommand('formatting', 'Thousands separator'))
-  check('it writes #,0', await waitFor(`${formatString} === '#,0' && ${ribbonButton('Thousands separator')}?.getAttribute('aria-pressed') === 'true'`, 10000), await evaluate(formatString))
-  check('a whole number has no decimal places', await waitFor(`${ribbonDecimals}?.value === '0' || !!${ribbonDecimals}?.closest('label')?.title.includes('applies')`, 5000), await evaluate(`${ribbonDecimals}?.value ?? 'missing'`))
+  check('Measure tools → Thousands separator is enabled', await ribbonCommand('formatting', 'Separador de miles'))
+  check('it writes #,0', await waitFor(`${formatString} === '#,0' && ${ribbonButton('Separador de miles')}?.getAttribute('aria-pressed') === 'true'`, 10000), await evaluate(formatString))
+  check('a whole number has no decimal places', await waitFor(`${ribbonDecimals}?.value === '0' || !!${ribbonDecimals}?.closest('label')?.title.includes('se aplica')`, 5000), await evaluate(`${ribbonDecimals}?.value ?? 'missing'`))
 
   // Format → Dynamic: the formula bar's Format mode edits the format string expression.
   check('Order Count is selected', await select('Order Count'))
@@ -151,11 +151,11 @@ try {
   check('Measure shows the measure formula again', await waitFor(`${barValue} === 'Order Count = COUNTROWS(Orders)'`, 5000), await evaluate(barValue))
   await choose(mode, 'format')
   check('Format shows the expression again', await waitFor(`${barValue}?.startsWith('IF(')`, 5000), await evaluate(barValue))
-  await click(qat('Undo'))
+  await click(qat('Deshacer'))
   check('Undo restores the previous expression', await waitFor(`${barValue} === '"#,0"' && !${svgText}.includes('2,024.0')`, 30000), await evaluate(barValue))
-  await click(qat('Redo'))
+  await click(qat('Rehacer'))
   check('Redo applies it again', await waitFor(`${barValue}?.startsWith('IF(') && ${svgText}.includes('2,024.0')`, 30000), await evaluate(barValue))
-  check('Measure tools → Format shows Dynamic', await evaluate(`${tab('Measure tools')}?.click(), true`) && (await waitFor(`${ribbonFormat}?.value === 'dynamic'`, 5000)), await evaluate(`${ribbonFormat}?.value ?? 'missing'`))
+  check('Measure tools → Format shows Dynamic', await evaluate(`${tab('Herramientas de medida')}?.click(), true`) && (await waitFor(`${ribbonFormat}?.value === 'dynamic'`, 5000)), await evaluate(`${ribbonFormat}?.value ?? 'missing'`))
 
   // An existing dynamic format: Sales (Scaled) opens on its formula, the list offers Format.
   check('Sales (Scaled) is selected', await select('Sales (Scaled)'))
@@ -163,7 +163,7 @@ try {
 
   // KPI: set, edit, remove, undo.
   check('Total Sales is selected again', await select('Total Sales'))
-  await evaluate(`${tab('Measure tools')}?.click(), true`)
+  await evaluate(`${tab('Herramientas de medida')}?.click(), true`)
   check('Measure tools → KPI is enabled', await ribbonCommand('dashcraft-kpi', 'KPI'))
   check('the KPI dialog opens', await waitFor(`!!document.querySelector(${js(kpiDialog)})`, 10000))
   check('no Remove KPI without a KPI', !(await evaluate(`!!${footerButton('Remove KPI')}`)))
@@ -179,7 +179,7 @@ try {
   await click(footerButton('Remove KPI'))
   check('Remove KPI removes it', await waitFor(`!document.querySelector(${js(kpiDialog)}) && ${prop('#prop-kpi')}?.textContent.includes('Add KPI')`, 10000))
   check('QAT Undo names the removal', await undoIs("Remove the KPI of measure 'Total Sales'"), await evaluate(qatUndo))
-  await click(qat('Undo'))
+  await click(qat('Deshacer'))
   check('Undo brings the KPI back', await waitFor(`${prop('#prop-kpi')}?.textContent.includes('Edit KPI')`, 10000))
 
   // Save: Orders.tmdl has the formats, the expression and the KPI; nothing else changed.

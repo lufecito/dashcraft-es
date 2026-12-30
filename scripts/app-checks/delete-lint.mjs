@@ -22,10 +22,10 @@ const dialogText = `(document.querySelector('[role="dialog"] .body')?.textConten
 const section = (prefix) => `[...document.querySelectorAll('[role="dialog"] .dependents section')].find((s) => s.getAttribute('aria-label')?.startsWith(${js(prefix)}))`
 const dialogButton = (text) => `[...document.querySelectorAll('[role="dialog"] footer button')].find((b) => b.textContent.trim() === ${js(text)})`
 const problemsCell = `document.querySelector('.status-bar .cell.problems')`
-const problemsCount = `(() => { const c = document.querySelector('.status-bar .cell.problems'); if (!c) return -1; const m = /Problems \\((\\d+)\\)/.exec(c.textContent); return m ? Number(m[1]) : 0 })()`
+const problemsCount = `(() => { const c = document.querySelector('.status-bar .cell.problems'); if (!c) return -1; const m = /Problemas \\((\\d+)\\)/.exec(c.textContent); return m ? Number(m[1]) : 0 })()`
 const problemErrors = `!!document.querySelector('.status-bar .cell.problems .err')`
 const problemRows = `[...document.querySelectorAll('.diagnostics-panel table.problems tbody tr')].map((r) => r.textContent.replace(/\\s+/g, ' ').trim())`
-const qatUndo = `(document.querySelector('.qat button[aria-label="Undo"]')?.title ?? '')`
+const qatUndo = `(document.querySelector('.qat button[aria-label="Deshacer"]')?.title ?? '')`
 
 let session
 try {
@@ -33,7 +33,7 @@ try {
   const { evaluate, waitFor, key } = session
   const dirty = () => evaluate(`${title}.includes('*')`)
   const click = (expr) => evaluate(`(() => { const b = ${expr}; if (!b || b.disabled) return false; b.click(); return true })()`)
-  const undo = () => evaluate(`document.querySelector('.qat button[aria-label="Undo"]').click(), true`)
+  const undo = () => evaluate(`document.querySelector('.qat button[aria-label="Deshacer"]').click(), true`)
   const expand = async (table) => {
     await waitFor(`!!${tableRow(table)}`)
     await evaluate(`(() => { const t = ${tableRow(table)}.querySelector('.twisty'); if (!t.classList.contains('open')) t.click(); return true })()`)
@@ -50,10 +50,10 @@ try {
   }
 
   check('the document opens', await waitFor(`${title}.includes('AcmeOutfitters')`, 60000))
-  const refresh = `document.querySelector('button[title^="Refresh all tables"]')`
-  await evaluate(`${tab('Home')}?.click(), true`)
+  const refresh = `document.querySelector('button[title^="Actualizar todas las tablas"]')`
+  await evaluate(`${tab('Inicio')}?.click(), true`)
   await waitFor(`${refresh} && !${refresh}.disabled && (${refresh}.click(), true)`, 10000)
-  const refreshed = await waitFor(`${message}.startsWith('Refreshed') && ${message}`, 120000)
+  const refreshed = await waitFor(`${message}.startsWith('Actualización:') && ${message}`, 120000)
   check('Home → Refresh loads the data', refreshed, (await evaluate(message)) || 'no message')
 
   // The linter runs on open and after the refresh (sort-by checks on the loaded data): Acme is clean.
@@ -122,9 +122,9 @@ try {
   // Properties pane: Delete from model of the selected measure.
   await evaluate(`${fieldRow('Orders', 'Gross Margin')}.click(), true`)
   if (!(await evaluate(`!!document.querySelector('section.properties')`))) {
-    await evaluate(`${tab('View')}?.click(), true`)
-    await waitFor(`!!document.querySelector('button[title^="DashCraft: show the Properties pane"]')`, 5000)
-    await evaluate(`document.querySelector('button[title^="DashCraft: show the Properties pane"]')?.click(), true`)
+    await evaluate(`${tab('Vista')}?.click(), true`)
+    await waitFor(`!!document.querySelector('button[title^="DashCraft: mostrar el panel Propiedades"]')`, 5000)
+    await evaluate(`document.querySelector('button[title^="DashCraft: mostrar el panel Propiedades"]')?.click(), true`)
   }
   const remove = `document.querySelector('section.properties button.remove')`
   check('the Properties pane has Delete from model', await waitFor(`!!${remove} && !${remove}.disabled && ${remove}.title.includes("'Gross Margin'")`, 10000), await evaluate(`${remove}?.title ?? 'no button'`))
@@ -134,7 +134,7 @@ try {
   check('Cancel keeps it', (await cancel()) && !!(await evaluate(`!!${fieldRow('Orders', 'Gross Margin')}`)))
 
   // Model view: Delete on a selected table asks first.
-  await click(`document.querySelector('.rail button[aria-label="Model view"]')`)
+  await click(`document.querySelector('.rail button[aria-label="Vista de modelo"]')`)
   const header = `[...document.querySelectorAll('.model-view .card-header')].find((b) => b.querySelector('.name')?.textContent === 'Stores')`
   check('the Model view shows the tables', await waitFor(`!!${header}`, 10000))
   await evaluate(`(() => { const b = ${header}; b.click(); b.focus(); return true })()`)
@@ -152,9 +152,9 @@ try {
   check('Cancel keeps it', (await cancel()) && !!(await evaluate(`!!${header}`)) && (await evaluate(qatUndo)) === lastEdit, await evaluate(qatUndo))
 
   // Manage relationships → Delete lists what uses the relationship (USERELATIONSHIP).
-  await evaluate(`${tab('Modeling')}?.click(), true`)
-  await waitFor(`!!document.querySelector('button[title^="Manage relationships"]')`, 5000)
-  await evaluate(`document.querySelector('button[title^="Manage relationships"]').click(), true`)
+  await evaluate(`${tab('Modelado')}?.click(), true`)
+  await waitFor(`!!document.querySelector('button[title^="Administrar relaciones"]')`, 5000)
+  await evaluate(`document.querySelector('button[title^="Administrar relaciones"]').click(), true`)
   const manage = '[role="dialog"][aria-label="Manage relationships"]'
   await waitFor(`!!document.querySelector(${js(manage)})`, 5000)
   const shipRow = `[...document.querySelectorAll(${js(`${manage} input[aria-label]`)})].find((i) => i.getAttribute('aria-label').includes('Ship Date'))`

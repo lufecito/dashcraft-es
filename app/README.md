@@ -55,8 +55,8 @@ app/
     lib/data.ts        UI helpers over the data results: table states, refresh runs, tooltips, SQL quoting
     lib/i18n.ts        Spanish interface lookup (`t`, `tCount`, `translateMessage`): static Spanish default,
                        English source fallback, `{name}` interpolation; plain records, no DOM
-    lib/i18n/          surface message files (`opening.ts` for the opening experience), merged by
-                       `catalog.ts`; see "Spanish interface (i18n)" below
+    lib/i18n/          surface message files (`opening.ts`, `shell.ts`, `ribbon.ts`, `status.ts`),
+                       merged by `catalog.ts`; see "Spanish interface (i18n)" below
   scripts/gen-ops.mjs  runs the ops.gen.ts generator (a pbi-ai test) with or without --write
   tests/markdown.test.ts  the Markdown renderer's escaping tests (`node --test`, part of `npm run check`)
   tests/editing.test.ts   the editing helpers' tests (same runner)
@@ -525,10 +525,16 @@ ids are never translated. `lib/i18n.ts` is a dependency-free typed catalog (no D
   back to English source. Every key must have a Spanish translation, matching `{name}` placeholders
   and text that differs from English (keep language-neutral literals such as format lists and
   shortcuts in the markup). Run `node --test tests/i18n.test.ts`; the manifest's `npm test` list
-  does not include this file yet (the manifest is unchanged in this slice).
+  includes it alongside the other app tests.
 
 The opening slice covers the welcome empty state, Backstage Home/Open, recent files, opening
-feedback, report empty states and their accessible labels. Other surfaces are pending.
+feedback, report empty states and their accessible labels. The shell and navigation slice covers
+the title bar and Quick Access Toolbar, Quick Access search, ribbon tabs/groups/buttons/tooltips
+and its menus, view rail, page tabs, pane chrome, formula bar labels, status bar and data state,
+the remaining Backstage pages (New/Get data/Import/Publish/Save/Export/Compare/Options/About/
+Close and their accessible names), DropOverlay, toasts and global status messages, and Spanish
+pluralization in `lib/format.ts`. Report viewer, panes' content, tables, model and query views,
+dialogs, editors, AI surfaces and backend diagnostics remain pending in later slices.
 
 ## Architecture: an adapter over the command registry
 

@@ -16,7 +16,7 @@ import { CTRL, js, launch, reporter, root, sleep, title } from './cdp.mjs'
 const { check, finish } = reporter()
 const dialog = (name) => `document.querySelector(${js(`[role="dialog"][aria-label="${name}"]`)})`
 const roles = `[...(${dialog('Manage roles')}?.querySelectorAll('input[name="role"]') ?? [])].map((r) => r.value)`
-const qatUndo = `(document.querySelector('.qat button[aria-label="Undo"]')?.title ?? '')`
+const qatUndo = `(document.querySelector('.qat button[aria-label="Deshacer"]')?.title ?? '')`
 const status = `(${dialog('Manage roles')}?.querySelector('.status')?.textContent ?? '')`
 const alert = `(${dialog('Manage roles')}?.querySelector('[role="alert"]')?.textContent ?? '')`
 const note = `([...(${dialog('Manage roles')}?.querySelectorAll('[role="note"]') ?? [])].map((n) => n.textContent).join(' '))`
@@ -54,8 +54,8 @@ try {
   const choose = (selector, value) =>
     evaluate(`(() => { const s = ${selector}; s.value = ${js(value)}; s.dispatchEvent(new Event('change', { bubbles: true })); return s.value === ${js(value)} })()`)
   const openRoles = async () => {
-    await evaluate(`${tab('Modeling')}?.click(), true`)
-    return (await ribbonCommand('security', 'Manage roles')) && (await waitFor(`!!${dialog('Manage roles')}`, 5000))
+    await evaluate(`${tab('Modelado')}?.click(), true`)
+    return (await ribbonCommand('security', 'Administrar roles')) && (await waitFor(`!!${dialog('Manage roles')}`, 5000))
   }
   const closeRoles = async () => {
     await click(button('Close'))
@@ -136,8 +136,8 @@ try {
   check('the dialog closes', await closeRoles())
 
   // View as lists the new role.
-  await evaluate(`${tab('Modeling')}?.click(), true`)
-  check('Modeling → View as opens', (await ribbonCommand('security', 'View as')) && (await waitFor(`!!${dialog('View as roles')}`, 5000)))
+  await evaluate(`${tab('Modelado')}?.click(), true`)
+  check('Modeling → View as opens', (await ribbonCommand('security', 'Ver como')) && (await waitFor(`!!${dialog('View as roles')}`, 5000)))
   check('View as lists Region East', await waitFor(`[...${dialog('View as roles')}.querySelectorAll('.roles .name')].some((n) => n.textContent === 'Region East')`, 5000))
   await click(`[...${dialog('View as roles')}.querySelectorAll('.roles .name')].find((n) => n.textContent === 'Region East').parentElement.querySelector('input')`)
   await click(`[...${dialog('View as roles')}.querySelectorAll('button')].find((b) => b.textContent.trim() === 'OK')`)
