@@ -1,5 +1,6 @@
 <script module lang="ts">
   import type { DaxQueryResult } from '../../lib/backend'
+  import { t, tCount } from '../../lib/i18n'
 
   /** One query tab of the DAX query view (kept by the parent across view switches). */
   export interface DaxTab {
@@ -14,7 +15,7 @@
   }
 
   export function newTab(id: number, text: string): DaxTab {
-    return { id, name: `Query ${id}`, text, result: null, error: null, running: false, cancelled: false, resultIndex: 0 }
+    return { id, name: t('queries.dax.tabName', { id }), text, result: null, error: null, running: false, cancelled: false, resultIndex: 0 }
   }
 </script>
 
@@ -140,18 +141,18 @@
 <div class="dax-view">
   <div class="command-bar">
     {#if tab?.running}
-      <button class="run cancel" onclick={() => void cancel()} title="Cancel the running query">
-        <Icon name="stop" size={16} /> Cancel
+      <button class="run cancel" onclick={() => void cancel()} title={t('queries.dax.cancelTitle')}>
+        <Icon name="stop" size={16} /> {t('queries.dax.cancel')}
       </button>
     {:else}
-      <button class="run" onclick={() => void run()} disabled={!tab || !backend.hasBackend} title="Run the query, or the selected lines (F5, Ctrl+Enter)">
-        <Icon name="play" size={16} /> Run
+      <button class="run" onclick={() => void run()} disabled={!tab || !backend.hasBackend} title={t('queries.dax.runTitle')}>
+        <Icon name="play" size={16} /> {t('queries.dax.run')}
       </button>
     {/if}
     <span class="hint">
-      {#if tab?.running}<span class="spinner" aria-hidden="true"></span> Running…
-      {:else if !hasData}No data loaded: Refresh first, or queries return empty / blank results.
-      {:else}Read-only: queries never change the model.{/if}
+      {#if tab?.running}<span class="spinner" aria-hidden="true"></span> {t('queries.dax.running')}
+      {:else if !hasData}{t('queries.dax.noData')}
+      {:else}{t('queries.dax.readOnly')}{/if}
     </span>
   </div>
 
@@ -170,35 +171,35 @@
         oninput={(e) => update(tab.id, { text: (e.currentTarget as HTMLTextAreaElement).value })}
         onkeydown={keydown}
         onscroll={syncScroll}
-        aria-label="DAX query"
+        aria-label={t('queries.dax.editorLabel')}
       ></textarea>
     {/if}
   </div>
 
-  <section class="results" aria-label="Results">
+  <section class="results" aria-label={t('queries.dax.resultsLabel')}>
     <header>
-      <strong>Results</strong>
+      <strong>{t('queries.dax.results')}</strong>
       {#if tab?.result && tab.result.tables.length > 1}
-        <select value={tab.resultIndex} onchange={(e) => update(tab.id, { resultIndex: Number((e.currentTarget as HTMLSelectElement).value) })} aria-label="Result table">
-          {#each tab.result.tables as _, i (i)}<option value={i}>Result {i + 1} of {tab.result.tables.length}</option>{/each}
+        <select value={tab.resultIndex} onchange={(e) => update(tab.id, { resultIndex: Number((e.currentTarget as HTMLSelectElement).value) })} aria-label={t('queries.dax.resultTable')}>
+          {#each tab.result.tables as _, i (i)}<option value={i}>{t('queries.dax.resultOf', { index: i + 1, count: tab.result.tables.length })}</option>{/each}
         </select>
       {/if}
       {#if result}
         <span class="muted">
-          {result.totalRows.toLocaleString()} row{result.totalRows === 1 ? '' : 's'}{result.truncated ? ` (first ${result.rows.length.toLocaleString()} shown)` : ''} · {tab?.result?.durationMs.toLocaleString()} ms
+          {tCount('queries.dax.rowOne', 'queries.dax.rowOther', result.totalRows)}{result.truncated ? t('queries.dax.truncated', { shown: result.rows.length.toLocaleString('es') }) : ''} · {tab?.result?.durationMs.toLocaleString()} ms
         </span>
-        <button class="cmd" onclick={copyResult} title="Copy the result as tab-separated text"><Icon name="copy" size={14} /> {copied ? 'Copied' : 'Copy'}</button>
+        <button class="cmd" onclick={copyResult} title={t('queries.dax.copyTitle')}><Icon name="copy" size={14} /> {copied ? t('queries.dax.copied') : t('queries.dax.copy')}</button>
       {/if}
     </header>
     <div class="grid">
       {#if tab?.error}
         <p class="error" role="alert"><Icon name="error" size={14} /> {tab.error}</p>
       {:else if tab?.cancelled && !tab.result}
-        <p class="empty-hint">The query was cancelled.</p>
+        <p class="empty-hint">{t('queries.dax.cancelled')}</p>
       {:else if !tab?.result}
-        <p class="empty-hint">Run a query to see its results here.</p>
+        <p class="empty-hint">{t('queries.dax.empty')}</p>
       {:else if !result}
-        <p class="empty-hint">The query returned no table.</p>
+        <p class="empty-hint">{t('queries.dax.noTable')}</p>
       {:else}
         <table>
           <thead>
@@ -214,22 +215,22 @@
     </div>
   </section>
 
-  <nav class="query-tabs" aria-label="Queries">
-    {#each tabs as t (t.id)}
-      <span class="qtab" class:active={t.id === tab?.id}>
-        <button class="qname" onclick={() => (active = t.id)}>
-          {#if t.running}<span class="spinner" aria-hidden="true" title="Running"></span>
-          {:else if t.error}<span class="state error" title="Error"><Icon name="error" size={12} /></span>
-          {:else if t.cancelled}<span class="state" title="Cancelled"><Icon name="stop" size={12} /></span>
-          {:else if t.result}<span class="state ok" title="Succeeded"><Icon name="check" size={12} /></span>{/if}
-          {t.name}
+  <nav class="query-tabs" aria-label={t('queries.dax.tabsLabel')}>
+    {#each tabs as tabItem (tabItem.id)}
+      <span class="qtab" class:active={tabItem.id === tab?.id}>
+        <button class="qname" onclick={() => (active = tabItem.id)}>
+          {#if tabItem.running}<span class="spinner" aria-hidden="true" title={t('queries.dax.stateRunning')}></span>
+          {:else if tabItem.error}<span class="state error" title={t('queries.dax.stateError')}><Icon name="error" size={12} /></span>
+          {:else if tabItem.cancelled}<span class="state" title={t('queries.dax.stateCancelled')}><Icon name="stop" size={12} /></span>
+          {:else if tabItem.result}<span class="state ok" title={t('queries.dax.stateSucceeded')}><Icon name="check" size={12} /></span>{/if}
+          {tabItem.name}
         </button>
         {#if tabs.length > 1}
-          <button class="qclose" onclick={() => closeTab(t.id)} title="Close the query" aria-label={`Close ${t.name}`}><Icon name="close" size={10} /></button>
+          <button class="qclose" onclick={() => closeTab(tabItem.id)} title={t('queries.dax.closeQuery')} aria-label={t('queries.dax.closeNamed', { name: tabItem.name })}><Icon name="close" size={10} /></button>
         {/if}
       </span>
     {/each}
-    <button class="qadd" onclick={() => addQuery('EVALUATE\n\t', false)} title="New query" aria-label="New query"><Icon name="add" size={16} /></button>
+    <button class="qadd" onclick={() => addQuery('EVALUATE\n\t', false)} title={t('queries.dax.newQuery')} aria-label={t('queries.dax.newQuery')}><Icon name="add" size={16} /></button>
   </nav>
 </div>
 

@@ -2,6 +2,7 @@
   import Icon from '../Icon.svelte'
   import * as backend from '../../lib/backend'
   import type { ColumnStats, GridColumn } from '../../lib/backend'
+  import { t } from '../../lib/i18n'
   import { dataTypeLabel } from '../../lib/data'
 
   // Column statistics for the selected grid column, computed by the engine on the rows the grid's
@@ -53,21 +54,21 @@
   const pct = (n: number, of: number) => (of > 0 ? ` (${((100 * n) / of).toFixed(1)}%)` : '')
 </script>
 
-<aside class="stats" aria-label={`Statistics of ${column.name}`}>
+<aside class="stats" aria-label={t('tables.stats.label', { column: column.name })}>
   <header>
     <Icon name="stats" size={14} />
     <h3 title={column.name}>{column.name}</h3>
-    <button class="icon-btn" onclick={onclose} title="Close statistics" aria-label="Close statistics"><Icon name="close" size={12} /></button>
+    <button class="icon-btn" onclick={onclose} title={t('tables.stats.closeTitle')} aria-label={t('tables.stats.closeTitle')}><Icon name="close" size={12} /></button>
   </header>
   <dl>
-    <dt>Type</dt>
+    <dt>{t('tables.stats.type')}</dt>
     <dd>{dataTypeLabel(column.dataType)} <span class="muted mono">{column.dataType}</span></dd>
     {#if column.sourceName && column.sourceName !== column.name}
-      <dt>Source</dt>
+      <dt>{t('tables.stats.source')}</dt>
       <dd class="mono">{column.sourceName}</dd>
     {/if}
     {#if column.formatString}
-      <dt>Format</dt>
+      <dt>{t('tables.stats.format')}</dt>
       <dd class="mono">{column.formatString}</dd>
     {/if}
   </dl>
@@ -75,26 +76,26 @@
     <p class="error">{error}</p>
   {:else if stats}
     <dl class="numbers" class:stale={loading}>
-      <dt>Rows</dt>
+      <dt>{t('tables.stats.rows')}</dt>
       <dd>{stats.rows.toLocaleString()}</dd>
-      <dt>Count</dt>
+      <dt>{t('tables.stats.count')}</dt>
       <dd>{stats.count.toLocaleString()}</dd>
-      <dt>Blanks</dt>
+      <dt>{t('tables.stats.blanks')}</dt>
       <dd>{stats.blanks.toLocaleString()}<span class="muted">{pct(stats.blanks, stats.rows)}</span></dd>
-      <dt>Distinct</dt>
+      <dt>{t('tables.stats.distinct')}</dt>
       <dd>{stats.distinct.toLocaleString()}</dd>
-      <dt>Min</dt>
-      <dd class="value" class:blank={stats.min.isBlank} title={stats.min.text}>{stats.min.isBlank ? '(Blank)' : stats.min.text}</dd>
-      <dt>Max</dt>
-      <dd class="value" class:blank={stats.max.isBlank} title={stats.max.text}>{stats.max.isBlank ? '(Blank)' : stats.max.text}</dd>
+      <dt>{t('tables.stats.min')}</dt>
+      <dd class="value" class:blank={stats.min.isBlank} title={stats.min.text}>{stats.min.isBlank ? t('panes.data.blank') : stats.min.text}</dd>
+      <dt>{t('tables.stats.max')}</dt>
+      <dd class="value" class:blank={stats.max.isBlank} title={stats.max.text}>{stats.max.isBlank ? t('panes.data.blank') : stats.max.text}</dd>
     </dl>
-    <p class="note muted">{filter ? 'The rows the filter keeps.' : 'Whole table.'}</p>
+    <p class="note muted">{filter ? t('tables.stats.filteredNote') : t('tables.stats.wholeTable')}</p>
   {:else if loading}
-    <p class="muted">Computing…</p>
+    <p class="muted">{t('tables.stats.computing')}</p>
   {/if}
   {#if column.dataType === 'string' && column.kind !== 'derived'}
-    <button class="action" onclick={() => onparsepeople(column.name)} title="Preview parsing people-picker lists into “First Last; …” names">
-      <Icon name="people" size={14} /> Parse people field…
+    <button class="action" onclick={() => onparsepeople(column.name)} title={t('tables.stats.parsePeopleTitle')}>
+      <Icon name="people" size={14} /> {t('tables.menu.parsePeople')}
     </button>
   {/if}
 </aside>

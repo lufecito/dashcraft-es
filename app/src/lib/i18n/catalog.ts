@@ -8,6 +8,12 @@ import { ribbonEnglish, ribbonSpanish } from './ribbon.ts'
 import { statusEnglish, statusSpanish } from './status.ts'
 import { reportEnglish, reportSpanish } from './report.ts'
 import { panesEnglish, panesSpanish } from './panes.ts'
+import { tablesEnglish, tablesSpanish } from './tables.ts'
+import { modelEnglish, modelSpanish } from './model.ts'
+import { queriesEnglish, queriesSpanish } from './queries.ts'
+import { dialogsEnglish, dialogsSpanish } from './dialogs.ts'
+import { editorsEnglish, editorsSpanish } from './editors.ts'
+import { functionsEnglish, functionsSpanish } from './functions.ts'
 
 export const en = {
   ...openingEnglish,
@@ -16,6 +22,12 @@ export const en = {
   ...statusEnglish,
   ...reportEnglish,
   ...panesEnglish,
+  ...tablesEnglish,
+  ...modelEnglish,
+  ...queriesEnglish,
+  ...dialogsEnglish,
+  ...editorsEnglish,
+  ...functionsEnglish,
 } as const
 
 export const es: Partial<Record<keyof typeof en, string>> = {
@@ -25,4 +37,10 @@ export const es: Partial<Record<keyof typeof en, string>> = {
   ...statusSpanish,
   ...reportSpanish,
   ...panesSpanish,
+  ...tablesSpanish,
+  ...modelSpanish,
+  ...queriesSpanish,
+  ...dialogsSpanish,
+  ...editorsSpanish,
+  ...functionsSpanish,
 }

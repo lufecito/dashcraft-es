@@ -2,6 +2,7 @@
   import Icon from '../Icon.svelte'
   import * as backend from '../../lib/backend'
   import type { FilterSpec, MeasureValue, PageDto, ReportDto } from '../../lib/backend'
+  import { t, tCount } from '../../lib/i18n'
   import { filterSummary } from '../../lib/data'
 
   // Measures panel (DashCraft extra, docked under the report canvas, collapsed by default): every
@@ -83,27 +84,30 @@
   }
 
   function tooltip(m: MeasureValue): string {
-    const head = m.error ? `⚠ ${m.error}${m.unsupported ? ' (not supported yet)' : ''}` : `${m.name} = ${m.formatted || '(Blank)'}`
-    return [head, `${m.table}[${m.name}]${m.formatString ? ` · format ${m.formatString}` : ''}`, '', m.dax].join('\n')
+    const head = m.error
+      ? `⚠ ${m.error}${m.unsupported ? t('queries.measures.unsupportedSuffix') : ''}`
+      : `${m.name} = ${m.formatted || t('queries.measures.blank')}`
+    const ref = `${m.table}[${m.name}]${m.formatString ? t('queries.measures.formatSuffix', { format: m.formatString }) : ''}`
+    return [head, ref, '', m.dax].join('\n')
   }
 </script>
 
-<section class="kpis" class:collapsed aria-label="Measures">
+<section class="kpis" class:collapsed aria-label={t('queries.measures.label')}>
   <header>
-    <button class="toggle" onclick={() => (collapsed = !collapsed)} aria-expanded={!collapsed} title={collapsed ? 'Show measures' : 'Hide measures'}>
+    <button class="toggle" onclick={() => (collapsed = !collapsed)} aria-expanded={!collapsed} title={collapsed ? t('queries.measures.show') : t('queries.measures.hide')}>
       <span class="chev" class:open={!collapsed}><Icon name="chevron" size={12} /></span>
       <Icon name="measure" size={14} />
-      <strong>Measures</strong>
+      <strong>{t('queries.measures.title')}</strong>
       {#if measures}<span class="muted">{shown.length}</span>{/if}
-      {#if errors > 0}<span class="err-count" title={`${errors} measure(s) failed`}><Icon name="warning" size={12} /> {errors}</span>{/if}
+      {#if errors > 0}<span class="err-count" title={tCount('queries.measures.failedOne', 'queries.measures.failedOther', errors)}><Icon name="warning" size={12} /> {errors}</span>{/if}
     </button>
     <label class="scope">
-      Filter
-      <select bind:value={scope} aria-label="Filter context of the measures">
-        <option value="none">None (whole model)</option>
-        <option value="report" disabled={!report}>Report filters</option>
-        <option value="page" disabled={!page}>Report + page filters</option>
-        <option value="canvas" disabled={!page}>As on the canvas (+ slicers, selection)</option>
+      {t('queries.measures.filter')}
+      <select bind:value={scope} aria-label={t('queries.measures.contextLabel')}>
+        <option value="none">{t('queries.measures.scope.none')}</option>
+        <option value="report" disabled={!report}>{t('queries.measures.scope.report')}</option>
+        <option value="page" disabled={!page}>{t('queries.measures.scope.page')}</option>
+        <option value="canvas" disabled={!page}>{t('queries.measures.scope.canvas')}</option>
       </select>
     </label>
     {#if applied}
@@ -111,19 +115,19 @@
         {#each applied.filters as f, i (i)}
           <code class="filter" title={filterSummary(f)}>{filterSummary(f)}</code>
         {:else}
-          <span class="muted">no translatable filters</span>
+          <span class="muted">{t('queries.measures.noFilters')}</span>
         {/each}
         {#each applied.unsupported as u, i (i)}
-          <span class="unsupported" title={`${u.kind} filter${u.field ? ` on ${u.field}` : ''} not applied: ${u.reason}`}>
+          <span class="unsupported" title={u.field ? t('queries.measures.unsupportedFilterField', { kind: u.kind, field: u.field, reason: u.reason }) : t('queries.measures.unsupportedFilter', { kind: u.kind, reason: u.reason })}>
             <Icon name="warning" size={12} /> {u.field ?? u.name}
           </span>
         {/each}
       </span>
     {/if}
     <span class="spacer"></span>
-    {#if loading}<span class="spinner" aria-label="Evaluating"></span>{/if}
+    {#if loading}<span class="spinner" aria-label={t('queries.measures.evaluating')}></span>{/if}
     {#if hiddenCount > 0}
-      <label class="hidden-toggle"><input type="checkbox" bind:checked={showHidden} /> Hidden ({hiddenCount})</label>
+      <label class="hidden-toggle"><input type="checkbox" bind:checked={showHidden} /> {t('queries.measures.hidden', { count: hiddenCount })}</label>
     {/if}
   </header>
   {#if !collapsed}
@@ -131,18 +135,18 @@
       {#if error}
         <p class="error" role="alert">{error}</p>
       {:else if measures && measures.length === 0}
-        <p class="muted none">The model has no measures.</p>
+        <p class="muted none">{t('queries.measures.none')}</p>
       {:else}
         {#if measures && !loaded}
-          <p class="muted none">No data loaded yet: use <strong>Refresh</strong> to compute the values.</p>
+          <p class="muted none">{t('queries.measures.noDataBefore')}<strong>{t('queries.measures.refresh')}</strong>{t('queries.measures.noDataAfter')}</p>
         {/if}
         {#each shown as m (`${m.table}[${m.name}]`)}
           <button class="card" class:failed={m.error != null} class:hidden-measure={m.hidden} title={tooltip(m)} onclick={() => m.id != null && onselect(m.id)}>
             <span class="name">{m.name}</span>
             {#if m.error}
-              <span class="value warn"><Icon name="warning" size={14} /> {m.unsupported ? 'Unsupported' : 'Error'}</span>
+              <span class="value warn"><Icon name="warning" size={14} /> {m.unsupported ? t('queries.measures.unsupported') : t('queries.measures.error')}</span>
             {:else if !m.formatted}
-              <span class="value blank">(Blank)</span>
+              <span class="value blank">{t('queries.measures.blank')}</span>
             {:else}
               <span class="value">{m.formatted}</span>
             {/if}

@@ -4,6 +4,7 @@
   import * as backend from '../lib/backend'
   import type { CsvLoad } from '../lib/backend'
   import { baseName } from '../lib/format'
+  import { t } from '../lib/i18n'
 
   // "Load CSV manually…": stand-in data for a table whose source cannot be refreshed offline.
   let {
@@ -20,14 +21,14 @@
   } = $props()
 
   const DELIMITERS = [
-    { value: ',', label: 'Comma (,)' },
-    { value: ';', label: 'Semicolon (;)' },
-    { value: '\t', label: 'Tab' },
-    { value: '|', label: 'Pipe (|)' },
-    { value: 'other', label: 'Other…' },
+    { value: ',', label: t('dialogs.csv.delimiter.comma') },
+    { value: ';', label: t('dialogs.csv.delimiter.semicolon') },
+    { value: '\t', label: t('dialogs.csv.delimiter.tab') },
+    { value: '|', label: t('dialogs.csv.delimiter.pipe') },
+    { value: 'other', label: t('dialogs.csv.delimiter.other') },
   ]
   const ENCODINGS = [
-    { value: '', label: 'Detect (BOM, UTF-8, else Windows-1252)' },
+    { value: '', label: t('dialogs.csv.encoding.detect') },
     { value: 'utf-8', label: 'UTF-8' },
     { value: 'windows-1252', label: 'Windows-1252' },
     { value: 'utf-16le', label: 'UTF-16 LE' },
@@ -45,13 +46,13 @@
 
   async function choose() {
     try {
-      const picked = await backend.pickFile(`CSV for ${table}`, [{ name: 'CSV / text', extensions: ['csv', 'tsv', 'txt'] }])
+      const picked = await backend.pickFile(t('dialogs.csv.pickTitle', { table }), [{ name: t('dialogs.csv.pickFilter'), extensions: ['csv', 'tsv', 'txt'] }])
       if (picked) {
         path = picked
         if (picked.toLowerCase().endsWith('.tsv')) delimiter = '\t'
       }
     } catch (e) {
-      error = `Open dialog failed: ${String(e)}`
+      error = t('dialogs.csv.openFailed', { error: String(e) })
     }
   }
 
@@ -65,22 +66,18 @@
   }
 </script>
 
-<Modal title={`Load CSV manually — ${table}`} {onclose}>
+<Modal title={t('dialogs.csv.title', { table })} {onclose}>
   {#if reason}
     <p class="reason" title={reason}><Icon name="warning" size={14} /> {reason}</p>
   {/if}
-  <p class="muted intro">
-    Columns are matched by name (the model's source column, then the column name, case-insensitive), or by position
-    without a header. Values that do not fit the column type load as blank. Calculated columns and tables that depend on
-    the table are recomputed. The file is only read.
-  </p>
+  <p class="muted intro">{t('dialogs.csv.intro')}</p>
   <div class="form">
-    <span class="label">File</span>
+    <span class="label">{t('dialogs.csv.file')}</span>
     <div class="file">
-      <span class="path mono" title={path}>{path ? baseName(path) : 'No file chosen'}</span>
-      <button onclick={choose} disabled={!backend.hasBackend}><Icon name="csv" size={14} /> Choose…</button>
+      <span class="path mono" title={path}>{path ? baseName(path) : t('dialogs.csv.noFile')}</span>
+      <button onclick={choose} disabled={!backend.hasBackend}><Icon name="csv" size={14} /> {t('dialogs.csv.choose')}</button>
     </div>
-    <label class="label" for="csv-delimiter">Delimiter</label>
+    <label class="label" for="csv-delimiter">{t('dialogs.csv.delimiter')}</label>
     <div class="row">
       <select id="csv-delimiter" bind:value={delimiter}>
         {#each DELIMITERS as d (d.value)}
@@ -88,12 +85,12 @@
         {/each}
       </select>
       {#if delimiter === 'other'}
-        <input class="other mono" maxlength="1" bind:value={otherDelimiter} aria-label="Delimiter character" placeholder="e.g. ^" />
+        <input class="other mono" maxlength="1" bind:value={otherDelimiter} aria-label={t('dialogs.csv.delimiterChar')} placeholder={t('dialogs.csv.delimiterExample')} />
       {/if}
     </div>
-    <span class="label">Header</span>
-    <label class="check"><input type="checkbox" bind:checked={hasHeader} /> First row holds column names</label>
-    <label class="label" for="csv-encoding">Encoding</label>
+    <span class="label">{t('dialogs.csv.header')}</span>
+    <label class="check"><input type="checkbox" bind:checked={hasHeader} /> {t('dialogs.csv.firstRowHeaders')}</label>
+    <label class="label" for="csv-encoding">{t('dialogs.csv.encoding')}</label>
     <select id="csv-encoding" bind:value={encoding}>
       {#each ENCODINGS as e (e.value)}
         <option value={e.value}>{e.label}</option>
@@ -104,8 +101,8 @@
     <p class="error" role="alert">{error}</p>
   {/if}
   {#snippet footer()}
-    <button onclick={onclose}>Cancel</button>
-    <button class="primary" onclick={load} disabled={!path || !effectiveDelimiter || loading}>{loading ? 'Loading…' : 'Load'}</button>
+    <button onclick={onclose}>{t('dialogs.csv.cancel')}</button>
+    <button class="primary" onclick={load} disabled={!path || !effectiveDelimiter || loading}>{loading ? t('dialogs.csv.loading') : t('dialogs.csv.load')}</button>
   {/snippet}
 </Modal>
 

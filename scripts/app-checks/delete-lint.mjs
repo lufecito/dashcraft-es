@@ -155,16 +155,16 @@ try {
   await evaluate(`${tab('Modelado')}?.click(), true`)
   await waitFor(`!!document.querySelector('button[title^="Administrar relaciones"]')`, 5000)
   await evaluate(`document.querySelector('button[title^="Administrar relaciones"]').click(), true`)
-  const manage = '[role="dialog"][aria-label="Manage relationships"]'
+  const manage = '[role="dialog"][aria-label="Administrar relaciones"]'
   await waitFor(`!!document.querySelector(${js(manage)})`, 5000)
   const shipRow = `[...document.querySelectorAll(${js(`${manage} input[aria-label]`)})].find((i) => i.getAttribute('aria-label').includes('Ship Date'))`
   check('Manage relationships lists Orders[Ship Date] → Date', await waitFor(`!!${shipRow}`, 5000))
   await evaluate(`${shipRow}.click(), true`)
-  await click(`[...document.querySelectorAll(${js(`${manage} footer button`)})].find((b) => b.textContent.trim() === 'Delete')`)
-  check('Delete opens Delete relationship', await waitFor(`!!${dialog('Delete relationship')}`, 5000))
-  check('… listing Shipped Sales (USERELATIONSHIP)', await waitFor(`${section('Measures')}?.textContent.includes('Shipped Sales')`, 10000), await evaluate(`${dialog('Delete relationship')}?.textContent.replace(/\\s+/g, ' ').slice(0, 300)`))
-  await click(`[...document.querySelectorAll('[role="dialog"][aria-label="Delete relationship"] footer button')].find((b) => b.textContent.trim() === 'Cancel')`)
-  check('Cancel keeps it; nothing changed since the undo', (await waitFor(`!${dialog('Delete relationship')}`, 5000)) && !!(await evaluate(`!!${shipRow}`)))
+  await click(`[...document.querySelectorAll(${js(`${manage} footer button`)})].find((b) => b.textContent.trim() === 'Eliminar')`)
+  check('Delete opens Delete relationship', await waitFor(`!!${dialog('Eliminar relación')}`, 5000))
+  check('… listing Shipped Sales (USERELATIONSHIP)', await waitFor(`${section('Measures')}?.textContent.includes('Shipped Sales')`, 10000), await evaluate(`${dialog('Eliminar relación')}?.textContent.replace(/\\s+/g, ' ').slice(0, 300)`))
+  await click(`[...document.querySelectorAll('[role="dialog"][aria-label="Eliminar relación"] footer button')].find((b) => b.textContent.trim() === 'Cancelar')`)
+  check('Cancel keeps it; nothing changed since the undo', (await waitFor(`!${dialog('Eliminar relación')}`, 5000)) && !!(await evaluate(`!!${shipRow}`)))
 } catch (e) {
   check('no error', false, e.message)
 } finally {

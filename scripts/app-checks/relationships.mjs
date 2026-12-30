@@ -11,8 +11,8 @@ import { join } from 'node:path'
 import { CTRL, js, launch, reporter, sleep, title } from './cdp.mjs'
 
 const { check, finish } = reporter()
-const manage = '[role="dialog"][aria-label="Manage relationships"]'
-const editor = '[role="dialog"][aria-label$=" relationship"]'
+const manage = '[role="dialog"][aria-label="Administrar relaciones"]'
+const editor = '[role="dialog"][aria-label$=" relación"]'
 const tab = (label) => `[...document.querySelectorAll('[role="tab"]')].find((t) => t.textContent.trim() === ${js(label)})`
 const message = `(document.querySelector('.status-bar .message')?.textContent ?? '')`
 const qatUndo = `(document.querySelector('.qat button[aria-label="Deshacer"]')?.title ?? '')`
@@ -50,8 +50,8 @@ try {
   check('it lists the 8 relationships of the example', before === 8, String(before))
 
   // Create: the data suggests many to many for two non-unique columns; one to many is refused.
-  await click(footerButton(manage, 'New relationship'))
-  check('New relationship opens Create relationship', await waitFor(`document.querySelector(${js(editor)})?.getAttribute('aria-label') === 'Create relationship'`, 5000))
+  await click(footerButton(manage, 'Nueva relación'))
+  check('New relationship opens Create relationship', await waitFor(`document.querySelector(${js(editor)})?.getAttribute('aria-label') === 'Crear relación'`, 5000))
   await choose('#rel-from-table', 'Customers')
   await choose('#rel-from-column', 'City')
   await choose('#rel-to-table', 'Stores')
@@ -74,14 +74,14 @@ try {
   check('it can be checked', await waitFor(`${security}.checked === true`, 5000))
   await choose('#rel-cross-filter', 'single')
   check('Single clears and disables it again', await waitFor(`${security}.disabled && !${security}.checked`, 5000))
-  await click(footerButton(editor, 'Cancel'))
+  await click(footerButton(editor, 'Cancelar'))
   check('Cancel closes the editor; nothing changed', (await waitFor(`!document.querySelector(${js(editor)})`, 5000)) && (await evaluate(rows)) === before && !(await dirty()))
 
   // Edit: the security filter of Orders → Customers (already both directions).
   const customers = "Orders[Customer ID] → Customers[Customer ID]"
   await evaluate(`${row(customers)}.click(), true`)
-  await click(footerButton(manage, 'Edit'))
-  check('Edit opens Edit relationship', await waitFor(`document.querySelector(${js(editor)})?.getAttribute('aria-label') === 'Edit relationship'`, 5000))
+  await click(footerButton(manage, 'Editar'))
+  check('Edit opens Edit relationship', await waitFor(`document.querySelector(${js(editor)})?.getAttribute('aria-label') === 'Editar relación'`, 5000))
   check('the security filter is enabled and off for a both-directions relationship', await waitFor(`${security}?.disabled === false && !${security}.checked`, 5000))
   await click(security)
   await click(`document.querySelector(${js(`${editor} footer button[type="submit"]`)})`)
@@ -91,11 +91,11 @@ try {
   // Delete Orders → Stores, then Autodetect finds it again.
   const stores = "Orders[Store ID] → Stores[Store ID]"
   await evaluate(`${row(stores)}.click(), true`)
-  await click(footerButton(manage, 'Delete'))
-  await waitFor(`document.querySelector(${js(editor)})?.getAttribute('aria-label') === 'Delete relationship'`, 5000)
+  await click(footerButton(manage, 'Eliminar'))
+  await waitFor(`document.querySelector(${js(editor)})?.getAttribute('aria-label') === 'Eliminar relación'`, 5000)
   await click(`document.querySelector(${js(`${editor} footer button[type="submit"]`)})`)
   check('Delete removes the relationship', await waitFor(`${rows} === ${before - 1} && !${row(stores)}`, 15000))
-  check('Autodetect is enabled', await click(footerButton(manage, 'Autodetect')))
+  check('Autodetect is enabled', await click(footerButton(manage, 'Autodetectar')))
   const found = await waitFor(`(document.querySelector(${js(`${manage} .detected`)})?.textContent ?? '').startsWith('Found') && document.querySelector(${js(`${manage} .detected`)}).textContent`, 60000)
   check('Autodetect says "Found 1 new relationship."', found === 'Found 1 new relationship.', found ?? 'no message')
   check('the deleted relationship is back', await waitFor(`${rows} === ${before} && !!${row(stores)}`, 15000))
@@ -104,7 +104,7 @@ try {
   check('Undo removes the detected relationship', await waitFor(`${rows} === ${before - 1} && !${row(stores)}`, 15000))
   await evaluate(`${qat('Rehacer')}.click(), true`)
   check('Redo brings it back', await waitFor(`${rows} === ${before} && !!${row(stores)}`, 15000))
-  await click(footerButton(manage, 'Autodetect'))
+  await click(footerButton(manage, 'Autodetectar'))
   const none = await waitFor(`(document.querySelector(${js(`${manage} .detected`)})?.textContent ?? '').startsWith('Found no') && document.querySelector(${js(`${manage} .detected`)}).textContent`, 60000)
   check('a second Autodetect finds nothing new', !!none, none ?? (await evaluate(`document.querySelector(${js(`${manage} .detected`)})?.textContent`)))
 

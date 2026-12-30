@@ -2,6 +2,7 @@
   import Modal from '../Modal.svelte'
   import * as backend from '../../lib/backend'
   import type { PeoplePreview } from '../../lib/backend'
+  import { t, type MessageKey } from '../../lib/i18n'
   import type { DerivedColumnOut } from '../../lib/ops'
 
   // "Parse people field": preview the transform on a text column, then add the parsed column
@@ -30,10 +31,10 @@
     })
   })
 
-  const OUTCOME: Record<string, string> = {
-    names: 'Parsed',
-    unparsed: 'Kept as is (not a people list)',
-    empty: 'Empty',
+  const OUTCOME: Record<string, MessageKey> = {
+    names: 'tables.people.parsed',
+    unparsed: 'tables.people.unparsed',
+    empty: 'tables.people.empty',
   }
 
   async function add() {
@@ -47,20 +48,20 @@
   }
 </script>
 
-<Modal title={`Parse people field — ${table}[${column}]`} width={720} {onclose}>
+<Modal title={t('tables.people.title', { table, column })} width={720} {onclose}>
   <p class="intro muted">
-    Turns people-picker lists such as <code>[{"{"}'firstName': 'Ada', 'lastName': 'Lovelace'{"}"}]</code> into
-    <code>Ada Lovelace</code> (several people joined with <code>; </code>). Text that is not a list is kept.
+    {t('tables.people.introBefore')}<code>[{"{"}'firstName': 'Ada', 'lastName': 'Lovelace'{"}"}]</code>{t('tables.people.introAfter')}
+    <code>Ada Lovelace</code>{t('tables.people.introJoin')}<code>; </code>{t('tables.people.introKeep')}
   </p>
   {#if error}
     <p class="error" role="alert">{error}</p>
   {/if}
   {#if preview}
     <p class="counts">
-      <strong>{preview.rows.toLocaleString()}</strong> rows:
-      <span class="ok">{preview.names.toLocaleString()} parsed</span> ·
-      <span class:warn={preview.unparsed > 0}>{preview.unparsed.toLocaleString()} kept as is</span> ·
-      <span class="muted">{preview.empty.toLocaleString()} empty</span>
+      <strong>{preview.rows.toLocaleString()}</strong> {t('tables.people.rowsLabel')}
+      <span class="ok">{t('tables.people.parsedCount', { count: preview.names.toLocaleString() })}</span> ·
+      <span class:warn={preview.unparsed > 0}>{t('tables.people.keptCount', { count: preview.unparsed.toLocaleString() })}</span> ·
+      <span class="muted">{t('tables.people.emptyCount', { count: preview.empty.toLocaleString() })}</span>
     </p>
     <div class="table-scroll">
       <table>
@@ -71,25 +72,24 @@
           {#each preview.samples as s, i (i)}
             <tr class={s.outcome}>
               <td class="raw" title={s.raw ?? ''}>{s.raw ?? ''}</td>
-              <td title={OUTCOME[s.outcome]}>{s.parsed ?? ''}</td>
+              <td title={OUTCOME[s.outcome] ? t(OUTCOME[s.outcome]) : s.outcome}>{s.parsed ?? ''}</td>
             </tr>
           {:else}
-            <tr><td colspan="2" class="muted">No non-empty values.</td></tr>
+            <tr><td colspan="2" class="muted">{t('tables.people.noValues')}</td></tr>
           {/each}
         </tbody>
       </table>
     </div>
     <p class="note muted">
-      Adds <strong>{preview.newColumn}</strong> to the grid for this session: it sorts, filters and has statistics, is
-      recomputed after each refresh, and is not part of the model or its measures.
+      {t('tables.people.noteBefore')}<strong>{preview.newColumn}</strong>{t('tables.people.noteAfter')}
     </p>
   {:else if !error}
-    <p class="muted">Parsing…</p>
+    <p class="muted">{t('tables.people.parsing')}</p>
   {/if}
   {#snippet footer()}
-    <button onclick={onclose}>Cancel</button>
+    <button onclick={onclose}>{t('tables.people.cancel')}</button>
     <button class="primary" onclick={add} disabled={!preview || adding || preview.names === 0}>
-      {adding ? 'Adding…' : `Add “${preview?.newColumn ?? `${column} (parsed)`}”`}
+      {adding ? t('tables.people.adding') : t('tables.people.add', { name: preview?.newColumn ?? t('tables.people.defaultName', { column }) })}
     </button>
   {/snippet}
 </Modal>

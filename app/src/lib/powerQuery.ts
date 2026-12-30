@@ -1,4 +1,5 @@
 import type { MPreviewCellErrorOut, MPreviewOut } from './ops.gen.ts'
+import { t, tCount } from './i18n.ts'
 
 /** Converts an `m.preview` cell JSON value to a display string. */
 export function formatPreviewCell(value: unknown): string {
@@ -35,7 +36,7 @@ export function shouldAutoPreview(language: string, code: string): boolean {
 /** Builds a compact footer/header summary for an evaluated M preview step. */
 export function previewStatusText(preview: MPreviewOut): string {
   const errCount = preview.cellErrors?.length ?? 0
-  const errSuffix = errCount > 0 ? ` · ${errCount} cell ${errCount === 1 ? 'error' : 'errors'}` : ''
+  const errSuffix = errCount > 0 ? tCount('queries.preview.cellErrorOne', 'queries.preview.cellErrorOther', errCount) : ''
 
   switch (preview.resultKind) {
     case 'table': {
@@ -43,25 +44,29 @@ export function previewStatusText(preview: MPreviewOut): string {
       const cols = preview.columns?.length ?? 0
       const rowPart =
         preview.truncated && preview.totalRows != null
-          ? `Showing ${shown} of ${preview.totalRows} rows × ${cols} cols`
-          : `${shown} ${shown === 1 ? 'row' : 'rows'} × ${cols} ${cols === 1 ? 'col' : 'cols'}`
+          ? t('queries.preview.showing', {
+              shown: shown.toLocaleString('es'),
+              total: preview.totalRows.toLocaleString('es'),
+              cols: cols.toLocaleString('es'),
+            })
+          : `${tCount('queries.preview.rowOne', 'queries.preview.rowOther', shown)} × ${tCount('queries.preview.colOne', 'queries.preview.colOther', cols)}`
       return `${rowPart}${errSuffix}`
     }
     case 'list': {
       const count = preview.items?.length ?? 0
-      return `${count} ${count === 1 ? 'item' : 'items'}${preview.truncated ? ' (truncated)' : ''}`
+      return `${tCount('queries.preview.itemOne', 'queries.preview.itemOther', count)}${preview.truncated ? t('queries.preview.truncated') : ''}`
     }
     case 'record': {
       const count = preview.fields?.length ?? 0
-      return `${count} ${count === 1 ? 'field' : 'fields'}`
+      return tCount('queries.preview.fieldOne', 'queries.preview.fieldOther', count)
     }
     case 'scalar':
-      return 'Scalar value'
+      return t('queries.preview.scalarValue')
     case 'function':
-      return 'Function'
+      return t('queries.preview.function')
     case 'binary':
-      return 'Binary value'
+      return t('queries.preview.binary')
     default:
-      return 'Value'
+      return t('queries.preview.value')
   }
 }

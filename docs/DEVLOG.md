@@ -7,6 +7,13 @@ the [CHANGELOG](../CHANGELOG.md) and the docs. New entries name their commit by 
 
 ## 2026-12-29
 
+### Spanish interface, T4: tables, model, query views and core dialogs
+
+- **What**: neutral Spanish catalog for the tables, model, query views and core dialogs slice: TableView, DataGrid, ColumnStatsPanel, PeopleDialog, ModelView, DaxQueryView, MeasuresPanel, TmdlView, MPreviewPanel, QueriesView, DaxEditor, PowerQueryDialog, CsvDialog, EnterDataDialog, RelationshipsDialog and DateTableDialog, plus their helpers (`lib/tableview.ts`, `lib/data.ts`, `lib/model.ts`, `lib/diagram.ts`, `lib/powerQuery.ts`, `lib/functions.ts`). New catalogs `app/src/lib/i18n/{tables,model,queries,dialogs,editors,functions}.ts` (514 keys; 1,534 total). Updated helper test expectations and app-check selectors for the changed Spanish labels and accessible names; docs and changelog updated.
+- **Why**: ODD spec S1, T4 tables/model/query/dialogs slice under `odd/tasks/dashcraft-es.md`.
+- **Numbers**: 1,534 catalog keys total (514 new); `node --test tests/i18n.test.ts` RED (inline English copy and helper Spanish expectations) → GREEN 13/13; `npm test` 255/255; `bun test` 255/255; `npm run check` 0 errors; `npm run build` 0; `bun lint` passed with the pre-existing generated-file warning; `git diff --check` clean; `cargo clippy -p dashcraft-app --all-targets --locked --offline -- -D warnings` clean. Static review only: no rendered/desktop run here; scripts/app-checks are Windows-only and updated statically.
+- **Open**: T5–T6 surfaces (advanced editors, AI, user-facing backend diagnostics); helper- or backend-provided labels still in English (data-table, relationship-option and dependents helpers in `lib/modeling.ts`, `lib/enterData.ts` and `lib/deletion.ts`, `App.svelte` context menus/dialog titles, backend validation and error messages, default layout name `All tables`).
+
 ### Spanish interface, T3: report viewer, filters and panes
 
 - **What**: neutral Spanish catalog for the report viewer and panes slice: ReportView and ReportCanvas labels, messages, context and visual-header actions, slicer controls, tooltips and accessible names; all panes (Bookmarks, Data, Filters, Format, Model explorer, Selection, Visualizations); PropertiesPane and PropertyField; helpers for visual gallery/kind names, drill actions, relative slicer periods, enum placeholders and formatting labels/errors/undo labels (`lib/visuals.ts`, `lib/drillthrough.ts`, `lib/slicerRange.ts`, `lib/formatPane.ts`, `lib/formatString.ts`). New catalogs `app/src/lib/i18n/{report,panes}.ts` (126 + 293 keys; 1,020 total). Updated app-check selectors and helper test expectations for the changed accessible names and Spanish labels; docs and changelog updated.

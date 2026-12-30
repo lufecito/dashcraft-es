@@ -56,7 +56,7 @@ try {
     await key('Enter', 'Enter', 13)
     return waitFor(`${header(column)}.querySelector('button.header')?.textContent === ${js(name)}`, 5000)
   }
-  const load = () => evaluate(`[...document.querySelectorAll('[role="dialog"] footer button')].find((b) => b.textContent.trim() === 'Load').click(), true`)
+  const load = () => evaluate(`[...document.querySelectorAll('[role="dialog"] footer button')].find((b) => b.textContent.trim() === 'Cargar').click(), true`)
   const viewData = async (table) => {
     await contextMenu(tableRow(table), 'View data')
     await evaluate(`${menuItem('View data')}.click(), true`)
@@ -72,7 +72,7 @@ try {
   const initial = await evaluate(`({ name: document.querySelector('#enter-data-name')?.value, headers: [...document.querySelectorAll('th.column button.header')].map((b) => b.textContent), cells: document.querySelectorAll('input[data-row]').length })`)
   check('it starts with a free name and one empty Column1 cell', initial.name === 'Table' && initial.headers.join() === 'Column1' && initial.cells === 1, JSON.stringify(initial))
 
-  await evaluate(`document.querySelector('button[aria-label="Add a column"]').click(), true`)
+  await evaluate(`document.querySelector('button[aria-label="Agregar una columna"]').click(), true`)
   check('* adds Column2 and focuses its cell', await waitFor(`document.activeElement === ${cell(0, 1)}`, 5000), await evaluate(`document.activeElement?.outerHTML.slice(0, 80) ?? ''`))
   check('double-click renames Column1 to Region', await renameHeader(0, 'Region'))
   check('double-click renames Column2 to Goal', await renameHeader(1, 'Goal'))
@@ -95,7 +95,7 @@ try {
   const pasted = await waitFor(`${cell(2, 0)}?.value === 'West' && ${cell(2, 1)}?.value === '300'`, 5000)
   check('pasted tab-separated text fills a new row', pasted, await evaluate(`[...document.querySelectorAll('input[data-row]')].map((i) => i.value).join('|')`))
   const types = await evaluate(`[...document.querySelectorAll('th.column select')].map((s) => s.selectedOptions[0]?.textContent)`)
-  check('the types are detected from the values', types.join() === 'Auto: Text,Auto: Whole number', types.join())
+  check('the types are detected from the values', types.join() === 'Automático: Texto,Automático: Número entero', types.join())
 
   // A taken name is refused; Goals is free.
   await evaluate(`(() => { const i = document.querySelector('#enter-data-name'); i.focus(); i.select(); return true })()`)
@@ -112,7 +112,7 @@ try {
   check('QAT Undo names the creation', (await evaluate(qatUndo)).includes("Create table 'Goals'"), await evaluate(qatUndo))
 
   await viewData('Goals')
-  const three = await waitFor(`${rowCount} === '3 rows' && ${gridText}.includes('West')`, 30000)
+  const three = await waitFor(`${rowCount} === '3 filas' && ${gridText}.includes('West')`, 30000)
   check('the Table view shows its 3 rows', three, `${await evaluate(rowCount)} / ${(await evaluate(gridText)).slice(0, 120)}`)
 
   // Edit data: the same dialog with the content; a new row; Load replaces it.
@@ -126,19 +126,19 @@ try {
     content.name === 'Goals' && content.disabled && content.headers === 'Region,Goal' && content.cells === 'North|1200|South|800|West|300' && content.types === 'text,wholeNumber',
     JSON.stringify(content),
   )
-  await evaluate(`document.querySelector('button[aria-label="Add a row"]').click(), true`)
+  await evaluate(`document.querySelector('button[aria-label="Agregar una fila"]').click(), true`)
   check('* adds a row and focuses it', await waitFor(`document.activeElement === ${cell(3, 0)}`, 5000))
   await type('East')
   await tabKey()
   await type('500')
   await load()
   check('Load replaces the content', await waitFor(`!${anyDialog} && ${qatUndo}.includes("Goals") && !${qatUndo}.includes('Create table')`, 30000), `${await evaluate(dialogError)} / ${await evaluate(qatUndo)}`)
-  check('the Table view shows 4 rows', await waitFor(`${rowCount} === '4 rows' && ${gridText}.includes('East')`, 30000), await evaluate(rowCount))
+  check('the Table view shows 4 rows', await waitFor(`${rowCount} === '4 filas' && ${gridText}.includes('East')`, 30000), await evaluate(rowCount))
 
   await evaluate(`${qat('Deshacer')}.click(), true`)
-  check('Undo goes back to 3 rows', await waitFor(`${rowCount} === '3 rows'`, 30000), await evaluate(rowCount))
+  check('Undo goes back to 3 rows', await waitFor(`${rowCount} === '3 filas'`, 30000), await evaluate(rowCount))
   await evaluate(`${qat('Rehacer')}.click(), true`)
-  check('Redo has the 4 rows again', await waitFor(`${rowCount} === '4 rows'`, 30000), await evaluate(rowCount))
+  check('Redo has the 4 rows again', await waitFor(`${rowCount} === '4 filas'`, 30000), await evaluate(rowCount))
 
   await evaluate(`document.activeElement?.blur(), true`)
   await key('s', 'KeyS', 83, CTRL)
@@ -164,7 +164,7 @@ try {
   await again.evaluate(`(() => { const r = ${tableRow('Goals')}; const b = r.getBoundingClientRect(); r.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: b.left + 20, clientY: b.top + 5 })); return true })()`)
   await again.waitFor(`!!${menuItem('View data')}`, 5000)
   await again.evaluate(`${menuItem('View data')}.click(), true`)
-  const reopened = await again.waitFor(`${rowCount} === '4 rows' && ${gridText}.includes('East')`, 30000)
+  const reopened = await again.waitFor(`${rowCount} === '4 filas' && ${gridText}.includes('East')`, 30000)
   check('the reopened table has the 4 rows from its M', reopened, `${await again.evaluate(rowCount)} / ${(await again.evaluate(gridText)).slice(0, 120)}`)
 } catch (e) {
   check('no error', false, e.message)

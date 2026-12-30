@@ -51,7 +51,7 @@ test('previewStatusText formats truncated tables, cell errors, lists and records
     truncated: true,
     cellErrors: [{ row: 0, column: 'B', reason: 'DataFormat.Error', message: 'bad' }],
   }
-  assert.equal(previewStatusText(truncatedTable), 'Showing 1 of 250 rows × 2 cols · 1 cell error')
+  assert.equal(previewStatusText(truncatedTable), 'Mostrando 1 de 250 filas × 2 columnas · 1 error de celda')
 
   const listPreview: MPreviewOut = {
     stepIndex: 0,
@@ -62,5 +62,5 @@ test('previewStatusText formats truncated tables, cell errors, lists and records
     truncated: false,
     items: ['1', '2'],
   }
-  assert.equal(previewStatusText(listPreview), '2 items')
+  assert.equal(previewStatusText(listPreview), '2 elementos')
 })

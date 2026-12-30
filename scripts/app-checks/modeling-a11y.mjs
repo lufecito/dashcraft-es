@@ -13,8 +13,8 @@ import { CTRL, js, launch, openProperties, reporter, sleep, title } from './cdp.
 
 requireChecker()
 const columnFields = '.field:has(> #prop-format-preset), .field:has(> #prop-data-type), .field:has(#prop-hidden), .field:has(> #prop-sort-by), .field:has(> #prop-summarize-by), .field:has(> #prop-data-category), .field:has(#prop-is-key)'
-const manage = `[role="dialog"][aria-label="Manage relationships"]`
-const editor = `[role="dialog"][aria-label$=" relationship"]`
+const manage = `[role="dialog"][aria-label="Administrar relaciones"]`
+const editor = `[role="dialog"][aria-label$=" relación"]`
 
 const { check, finish } = reporter()
 let session
@@ -162,10 +162,10 @@ try {
   const shipDate = `${manage} input[aria-label^="Orders[Ship Date]"]`
   await focus(shipDate)
   await space()
-  const editButton = `[...document.querySelectorAll(${js(`${manage} footer button`)})].find((b) => b.textContent.trim() === 'Edit')`
+  const editButton = `[...document.querySelectorAll(${js(`${manage} footer button`)})].find((b) => b.textContent.trim() === 'Editar')`
   await evaluate(`(${editButton}.focus(), true)`)
   await enter()
-  check('A1 Enter on Edit opens Edit relationship', await waitFor(`document.querySelector(${js(editor)})?.getAttribute('aria-label') === 'Edit relationship'`, 5000))
+  check('A1 Enter on Edit opens Edit relationship', await waitFor(`document.querySelector(${js(editor)})?.getAttribute('aria-label') === 'Editar relación'`, 5000))
   check('A2 the editor takes focus', await evaluate(`document.querySelector(${js(editor)}).contains(document.activeElement)`))
   await checker('Edit relationship', editor)
   const editStops = []
@@ -173,9 +173,9 @@ try {
     await tab()
     const f = await focused()
     editStops.push(f?.name)
-    if (f?.name === 'Make this relationship active') break
+    if (f?.name === 'Hacer activa esta relación') break
   }
-  check('A2 Tab reaches Cardinality, Cross-filter direction and the active check box (fixed columns skipped)', editStops.includes('Cardinality') && editStops.includes('Cross-filter direction') && editStops.at(-1) === 'Make this relationship active', editStops.join(', '))
+  check('A2 Tab reaches Cardinality, Cross-filter direction and the active check box (fixed columns skipped)', editStops.includes('Cardinalidad') && editStops.includes('Dirección del filtro cruzado') && editStops.at(-1) === 'Hacer activa esta relación', editStops.join(', '))
   await space()
   await enter()
   const error = await waitFor(`document.querySelector(${js(`${editor} [role="alert"]`)})?.textContent`, 5000)
@@ -189,23 +189,23 @@ try {
   check('A2 focus goes back to Edit', await evaluate(`document.activeElement === ${editButton}`))
 
   // Delete with the keyboard, then Ctrl+Z in the open dialog.
-  const deleteButton = `[...document.querySelectorAll(${js(`${manage} footer button`)})].find((b) => b.textContent.trim() === 'Delete')`
+  const deleteButton = `[...document.querySelectorAll(${js(`${manage} footer button`)})].find((b) => b.textContent.trim() === 'Eliminar')`
   await evaluate(`(${deleteButton}.focus(), true)`)
   await enter()
-  await waitFor(`document.querySelector(${js(editor)})?.getAttribute('aria-label') === 'Delete relationship'`, 5000)
+  await waitFor(`document.querySelector(${js(editor)})?.getAttribute('aria-label') === 'Eliminar relación'`, 5000)
   const confirm = `document.querySelector(${js(`${editor} footer button[type="submit"]`)})`
   await evaluate(`(${confirm}.focus(), true)`)
   await enter()
   check('A1 Delete relationship applies with Enter', (await waitFor(`!document.querySelector(${js(editor)})`, 5000)) && (await waitFor(`document.querySelectorAll(${js(`${manage} tbody tr`)}).length === ${before - 1}`, 5000)) && (await dirty()))
   await sleep(300)
-  check('A2 focus goes to New relationship (Delete is disabled now)', await evaluate(`document.activeElement?.textContent?.trim() === 'New relationship'`), (await focused())?.name)
+  check('A2 focus goes to New relationship (Delete is disabled now)', await evaluate(`document.activeElement?.textContent?.trim() === 'Nueva relación'`), (await focused())?.name)
   await press('z', 'KeyZ', 90, '', CTRL)
   check('A1 Ctrl+Z in the dialog brings the relationship back', await waitFor(`document.querySelectorAll(${js(`${manage} tbody tr`)}).length === ${before}`, 5000))
 
   // Create with the keyboard only: type-ahead in the lists, Space on the check box, Enter.
   await focus(`${manage} footer button`)
   await enter()
-  check('A1 Enter on New relationship opens Create relationship', await waitFor(`document.querySelector(${js(editor)})?.getAttribute('aria-label') === 'Create relationship'`, 5000))
+  check('A1 Enter on New relationship opens Create relationship', await waitFor(`document.querySelector(${js(editor)})?.getAttribute('aria-label') === 'Crear relación'`, 5000))
   await focus('#rel-from-table')
   await typeKeys('cu')
   await tab()
@@ -221,10 +221,10 @@ try {
   await checker('Create relationship', editor)
   const editorNames = await evaluate(`[...document.querySelectorAll(${js(`${editor} select, ${editor} input, ${editor} button`)})].map((e) => e.tagName.toLowerCase() + ':' + (__a11y.name(e) || '?'))`)
   check('A3 every control of the editor has an accessible name', editorNames.every((n) => !n.endsWith(':?')), editorNames.join(', '))
-  const uiaEditor = tree(['Create relationship', 'From table', 'To column', 'Cardinality', 'Make this relationship active'])
+  const uiaEditor = tree(['Crear relación', 'Tabla de origen', 'Columna de destino', 'Cardinalidad', 'Hacer activa esta relación'])
   check(
     'A3 UI Automation exposes the editor as a window with combo boxes and a check box',
-    !uiaEditor.some((l) => l.startsWith('MISSING')) && uiaEditor.some((l) => l.includes('Create relationship\tControlType.Window')) && uiaEditor.some((l) => l.includes('From table\tControlType.ComboBox')) && uiaEditor.some((l) => l.includes('ControlType.CheckBox')),
+    !uiaEditor.some((l) => l.startsWith('MISSING')) && uiaEditor.some((l) => l.includes('Crear relación\tControlType.Window')) && uiaEditor.some((l) => l.includes('Tabla de origen\tControlType.ComboBox')) && uiaEditor.some((l) => l.includes('ControlType.CheckBox')),
   )
   await contrast('editor', `${editor} label, ${editor} legend, ${editor} select, ${editor} footer button, ${editor} h2`)
   await borders('editor', `${editor} select`)
@@ -245,8 +245,8 @@ try {
   check('A3 the new relationship is listed by name', await evaluate(`!!document.querySelector(${js(`${manage} input[aria-label="Customers[Join Date] → Date[Date]"]`)})`))
 
   // A3 (dialog), A4 and A5 on Manage relationships; then Esc closes it and focus goes back.
-  const uiaManage = tree(['Manage relationships', 'New relationship', 'Edit', 'Delete'])
-  check('A3 UI Automation exposes Manage relationships as a window with its buttons', uiaManage.some((l) => l.includes('Manage relationships\tControlType.Window')) && uiaManage.some((l) => l.includes('New relationship\tControlType.Button')))
+  const uiaManage = tree(['Administrar relaciones', 'Nueva relación', 'Editar', 'Eliminar'])
+  check('A3 UI Automation exposes Manage relationships as a window with its buttons', uiaManage.some((l) => l.includes('Administrar relaciones\tControlType.Window')) && uiaManage.some((l) => l.includes('Nueva relación\tControlType.Button')))
   await contrast('Manage relationships', `${manage} th, ${manage} td code, ${manage} td, ${manage} footer button, ${manage} h2`)
   await still('Manage relationships', manage)
   await escape()

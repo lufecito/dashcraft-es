@@ -134,9 +134,9 @@ test('related and added tables are auto-placed by the backend', () => {
 
 test('layout names are required, short and unique ignoring case', () => {
   const layouts = [layout('All tables', true, []), layout('Sales', false, [])]
-  assert.equal(layoutNameProblem('  ', layouts), 'A layout needs a name.')
-  assert.match(layoutNameProblem('x'.repeat(257), layouts) ?? '', /at most 256/)
-  assert.equal(layoutNameProblem('sales', layouts), "A layout named 'Sales' already exists.")
+  assert.equal(layoutNameProblem('  ', layouts), 'Una presentación necesita un nombre.')
+  assert.match(layoutNameProblem('x'.repeat(257), layouts) ?? '', /como máximo 256/)
+  assert.equal(layoutNameProblem('sales', layouts), "Ya existe una presentación llamada 'Sales'.")
   assert.equal(layoutNameProblem('SALES', layouts, 'Sales'), null)
   assert.equal(layoutNameProblem('Returns', layouts), null)
 })

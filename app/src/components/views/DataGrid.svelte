@@ -17,6 +17,7 @@
   import Icon from '../Icon.svelte'
   import * as backend from '../../lib/backend'
   import type { Cell, Sort } from '../../lib/backend'
+  import { t } from '../../lib/i18n'
   import { columnTooltip } from '../../lib/data'
 
   // Virtualized grid: only the visible rows are in the DOM, and rows arrive from the backend in
@@ -239,13 +240,13 @@
         }}
       >
         <span class="th-name">{c.name}</span>
-        {#if c.kind === 'calculated'}<span class="badge" title="Calculated column (DAX)">fx</span>{/if}
-        {#if c.kind === 'derived'}<span class="badge" title="Derived column (session only)">⇢</span>{/if}
+        {#if c.kind === 'calculated'}<span class="badge" title={t('tables.grid.calculated')}>fx</span>{/if}
+        {#if c.kind === 'derived'}<span class="badge" title={t('tables.grid.derived')}>⇢</span>{/if}
         {#if sorted !== 'none'}<Icon name={sorted === 'ascending' ? 'sortAsc' : 'sortDesc'} size={12} />{/if}
         <button
           class="menu-btn"
-          title="Column actions"
-          aria-label={`Actions for ${c.name}`}
+          title={t('tables.grid.columnActions')}
+          aria-label={t('tables.grid.actionsFor', { column: c.name })}
           onclick={(e) => {
             e.stopPropagation()
             const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
@@ -255,7 +256,7 @@
           <Icon name="chevronDown" size={12} />
         </button>
         <!-- svelte-ignore a11y_no_static_element_interactions -->
-        <span class="resize" aria-hidden="true" title="Drag to resize" onpointerdown={(e) => startResize(e, c)}></span>
+        <span class="resize" aria-hidden="true" title={t('tables.grid.dragToResize')} onpointerdown={(e) => startResize(e, c)}></span>
       </div>
     {/each}
   </div>
@@ -280,7 +281,7 @@
               title={cell && !cell.isBlank && cell.text.length > 24 ? cell.text : undefined}
               onclick={() => onselectcolumn(c)}
             >
-              {#if cell}{cell.isBlank ? '(Blank)' : cell.text}{/if}
+              {#if cell}{cell.isBlank ? t('panes.data.blank') : cell.text}{/if}
             </div>
           {/each}
         </div>

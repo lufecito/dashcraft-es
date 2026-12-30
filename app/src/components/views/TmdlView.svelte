@@ -2,6 +2,7 @@
   import CodeView from '../CodeView.svelte'
   import Icon from '../Icon.svelte'
   import type { TmdlViewDto } from '../../lib/bindings'
+  import { t } from '../../lib/i18n'
   import { NOT_AVAILABLE } from '../../lib/shell'
 
   // TMDL view (read-only): the semantic model as TMDL scripts — the project's .tmdl files
@@ -38,24 +39,24 @@
 
 <div class="tmdl-view">
   <div class="command-bar">
-    <button class="cmd" disabled title={`Apply — ${NOT_AVAILABLE}`}><Icon name="play" size={14} /> Apply</button>
-    <span class="note" title={tmdl?.source === 'files' ? 'Read from the opened .tmdl files' : tmdl?.source === 'edited' ? 'The opened .tmdl files with the unsaved edits, as Save writes them' : 'Written by DashCraft from the model (pbi-tmdl)'}>
+    <button class="cmd" disabled title={t('queries.tmdl.applyTitle', { reason: NOT_AVAILABLE })}><Icon name="play" size={14} /> {t('queries.tmdl.apply')}</button>
+    <span class="note" title={tmdl?.source === 'files' ? t('queries.tmdl.source.filesTitle') : tmdl?.source === 'edited' ? t('queries.tmdl.source.editedTitle') : t('queries.tmdl.source.modelTitle')}>
       <Icon name="info" size={14} />
-      {#if loading}Loading…
+      {#if loading}{t('queries.tmdl.loading')}
       {:else if !tmdl}—
-      {:else if tmdl.source === 'files'}Read-only · the project's TMDL files, verbatim ({tmdl.files.length})
-      {:else if tmdl.source === 'edited'}Read-only · the project's TMDL files with unsaved edits ({tmdl.files.length})
-      {:else}Read-only · TMDL generated from the model by DashCraft ({tmdl.files.length} scripts){/if}
+      {:else if tmdl.source === 'files'}{t('queries.tmdl.readFiles', { count: tmdl.files.length })}
+      {:else if tmdl.source === 'edited'}{t('queries.tmdl.readEdited', { count: tmdl.files.length })}
+      {:else}{t('queries.tmdl.readGenerated', { count: tmdl.files.length })}{/if}
     </span>
   </div>
   {#if error}
     <p class="error" role="alert"><Icon name="warning" size={16} /> {error}</p>
   {:else if tmdl}
     <div class="body">
-      <nav class="scripts" aria-label="TMDL scripts">
+      <nav class="scripts" aria-label={t('queries.tmdl.scriptsLabel')}>
         <label class="search">
           <Icon name="search" size={14} />
-          <input type="search" placeholder="Filter by name or text" bind:value={filter} aria-label="Filter scripts" />
+          <input type="search" placeholder={t('queries.search.filterByText')} bind:value={filter} aria-label={t('queries.tmdl.filterScripts')} />
         </label>
         {#each folders as [folder, list] (folder)}
           {#if folder}<h3>{folder}</h3>{/if}
@@ -66,7 +67,7 @@
             </button>
           {/each}
         {:else}
-          <p class="empty-hint">No script matches “{filter}”.</p>
+          <p class="empty-hint">{t('queries.tmdl.noMatch', { filter })}</p>
         {/each}
       </nav>
       <section class="script">

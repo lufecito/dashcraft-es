@@ -232,3 +232,93 @@ test('the report viewer and panes surfaces use the catalog instead of inline Eng
     assert.match(text, /from '[^']*i18n(\.ts)?'/, `${file} should import the catalog`)
   }
 })
+
+test('the table, model, query, dialog and editor surfaces have Spanish messages', () => {
+  assert.equal(t('tables.menu.sortAsc'), 'Orden ascendente')
+  assert.equal(t('tables.menu.refreshTitle', { table: 'Orders' }), "Actualizar 'Orders' y lo que depende de ella (sin conexión)")
+  assert.equal(t('tables.status.table', { table: 'Orders', rows: '1 fila', column: '' }), 'Tabla: Orders (1 fila)')
+  assert.equal(t('tables.stats.label', { column: 'Region' }), 'Estadísticas de Region')
+  assert.equal(t('tables.people.add', { name: 'Owner (analizada)' }), 'Agregar “Owner (analizada)”')
+  assert.equal(t('tables.copy.copiedOther', { what: "'Orders'", count: '5' }), "Se copió 'Orders': 5 filas")
+  assert.equal(t('model.cardinality.manyToOne'), 'Varios a uno')
+  assert.equal(t('model.layout.nameExists', { name: 'Sales' }), "Ya existe una presentación llamada 'Sales'.")
+  assert.equal(t('model.card.dragHint'), 'Arrastra para mover · clic derecho para opciones de presentación')
+  assert.equal(t('queries.section.mQueries'), 'Consultas M')
+  assert.equal(t('queries.items.measureInFormat', { table: 'Sales', format: '0.00' }), 'Medida en Sales · formato 0.00')
+  assert.equal(t('queries.dax.resultOf', { index: 1, count: 2 }), 'Resultado 1 de 2')
+  assert.equal(t('queries.measures.failedOne'), '1 medida con error')
+  assert.equal(t('queries.preview.showing', { shown: 1, total: 250, cols: 2 }), 'Mostrando 1 de 250 filas × 2 columnas')
+  assert.equal(t('dialogs.csv.title', { table: 'Orders' }), 'Cargar CSV manualmente — Orders')
+  assert.equal(t('dialogs.enterData.autoType', { type: 'Texto' }), 'Automático: Texto')
+  assert.equal(t('dialogs.rel.title.create'), 'Crear relación')
+  assert.equal(t('dialogs.date.title'), 'Marcar como tabla de fechas')
+  assert.equal(t('editors.status.inserted', { label: 'COUNTROWS' }), 'Se insertó COUNTROWS')
+  assert.equal(t('editors.pq.ariaLabel'), 'Editor de Power Query (solo lectura)')
+  assert.equal(t('functions.nameInvalid'), 'Usa letras, dígitos, _ y . (primero una letra o _), p. ej. Sales.Net')
+})
+
+test('the table, model, query, dialog and editor surfaces use the catalog instead of inline English copy', () => {
+  const files = [
+    'components/views/TableView.svelte',
+    'components/views/DataGrid.svelte',
+    'components/views/ColumnStatsPanel.svelte',
+    'components/views/ModelView.svelte',
+    'components/views/DaxQueryView.svelte',
+    'components/views/MeasuresPanel.svelte',
+    'components/views/TmdlView.svelte',
+    'components/views/MPreviewPanel.svelte',
+    'components/views/QueriesView.svelte',
+    'components/views/PeopleDialog.svelte',
+    'components/DaxEditor.svelte',
+    'components/PowerQueryDialog.svelte',
+    'components/CsvDialog.svelte',
+    'components/EnterDataDialog.svelte',
+    'components/RelationshipsDialog.svelte',
+    'components/DateTableDialog.svelte',
+    'lib/model.ts',
+    'lib/tableview.ts',
+    'lib/data.ts',
+    'lib/diagram.ts',
+    'lib/powerQuery.ts',
+    'lib/functions.ts',
+  ]
+  const strip = (text: string) =>
+    text.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '')
+  const source = files.map((file) => strip(readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8'))).join('\n')
+  for (const english of [
+    'This document cannot be edited: it has no local model.',
+    'No tables to show.',
+    'Select a table in the Data pane.',
+    'Statistics of ',
+    'Column statistics',
+    'Parse people field',
+    'Drag to resize',
+    'Model diagram',
+    'Add related tables',
+    'No semantic model loaded.',
+    'DAX query',
+    'Run the query',
+    'The model has no measures.',
+    'TMDL scripts',
+    'Applied Steps',
+    'No M queries or DAX expressions.',
+    'Load CSV manually',
+    'No file chosen',
+    'Add a column',
+    'Manage relationships',
+    'New relationship',
+    'Mark as date table',
+    'Choose a date column',
+    'No suggestions',
+    'Power Query Editor',
+    'Enter a name',
+    'A layout needs a name.',
+    'Showing {shown} of {total} rows',
+  ]) {
+    assert.ok(!source.includes(english), `inline English copy remains: ${english}`)
+  }
+  for (const file of files) {
+    const text = strip(readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8'))
+    assert.match(text, /from '[^']*i18n(\.ts)?'/, `${file} should import the catalog`)
+  }
+})

@@ -23,7 +23,7 @@ const qatUndo = `(document.querySelector('.qat button[aria-label="Deshacer"]')?.
 const qat = (label) => `document.querySelector('.qat button[aria-label="${label}"]')`
 const menuItem = (label) => `[...document.querySelectorAll('.menu [role="menuitem"]')].find((b) => b.querySelector('.text')?.textContent === ${js(label)})`
 const position = (table) => `(() => { const c = ${card(table)}; return c ? [parseFloat(c.style.left), parseFloat(c.style.top)] : null })()`
-const editor = '[role="dialog"][aria-label$=" relationship"]'
+const editor = '[role="dialog"][aria-label$=" relación"]'
 const value = (id) => `(document.querySelector(${js(id)})?.value ?? '')`
 
 let session
@@ -69,7 +69,7 @@ try {
   const before = await evaluate(position('Orders'))
   const grip = await center(header('Orders'))
   await drag(grip, { x: grip.x + 90, y: grip.y + 60 })
-  check('dragging the Orders header moves it (QAT Undo names it)', await waitFor(`${qatUndo}.includes("Move table 'Orders'")`, 10000), await evaluate(qatUndo))
+  check('dragging the Orders header moves it (QAT Undo names it)', await waitFor(`${qatUndo}.includes("Mover la tabla 'Orders'")`, 10000), await evaluate(qatUndo))
   await waitFor(`!${card('Orders')}.classList.contains('moving')`, 5000)
   const after = await evaluate(position('Orders'))
   check('the card stays where it was dropped', after && (after[0] > before[0] + 10 || after[1] > before[1] + 10), `${before} → ${after}`)
@@ -98,12 +98,12 @@ try {
   await waitFor(`[...${add}.options].some((o) => o.value === 'Orders')`, 5000)
   await evaluate(`(() => { const s = ${add}; s.value = 'Orders'; s.dispatchEvent(new Event('change', { bubbles: true })); return true })()`)
   check('"Add a table" adds Orders', await waitFor(`JSON.stringify(${cardNames}) === '["Orders"]'`, 10000), JSON.stringify(await evaluate(cardNames)))
-  check('Orders has "Add related tables"', await contextMenu(header('Orders'), 'Add related tables'))
-  await evaluate(`${menuItem('Add related tables')}.click(), true`)
+  check('Orders has "Add related tables"', await contextMenu(header('Orders'), 'Agregar tablas relacionadas'))
+  await evaluate(`${menuItem('Agregar tablas relacionadas')}.click(), true`)
   check('its related tables join it', await waitFor(`${cardNames}.length > 2 && ${cardNames}.includes('Customers') && ${cardNames}.includes('Stores')`, 10000), JSON.stringify(await evaluate(cardNames)))
   const related = (await evaluate(cardNames)).length
-  check('Remove from layout drops a card', await contextMenu(header('Stores'), 'Remove from layout'))
-  await evaluate(`${menuItem('Remove from layout')}.click(), true`)
+  check('Remove from layout drops a card', await contextMenu(header('Stores'), 'Quitar de la presentación'))
+  await evaluate(`${menuItem('Quitar de la presentación')}.click(), true`)
   check('Stores is no longer in the layout', await waitFor(`${cardNames}.length === ${related - 1} && !${cardNames}.includes('Stores')`, 10000))
 
   // Rename: double-click the tab; a duplicate name is refused, Enter renames.
@@ -117,12 +117,12 @@ try {
   await typeName('Sales')
   await key('Enter', 'Enter', 13)
   check('Enter renames the layout', await waitFor(`${activeLayout} === 'Sales' && !${layoutTab('Layout 1')}`, 10000), JSON.stringify(await evaluate(layoutNames)))
-  check('QAT Undo names the rename', (await evaluate(qatUndo)).includes("Rename layout 'Layout 1'"), await evaluate(qatUndo))
+  check('QAT Undo names the rename', (await evaluate(qatUndo)).includes("Cambiar nombre de la presentación 'Layout 1'"), await evaluate(qatUndo))
 
   // Delete from the tab's menu; undo brings it back.
-  check('the default layout cannot be deleted', (await contextMenu(layoutTab('All tables'), 'Delete')) && (await evaluate(`${menuItem('Delete')}.disabled`)))
-  check('a custom layout can', await contextMenu(layoutTab('Sales'), 'Delete'))
-  await evaluate(`${menuItem('Delete')}.click(), true`)
+  check('the default layout cannot be deleted', (await contextMenu(layoutTab('All tables'), 'Eliminar')) && (await evaluate(`${menuItem('Eliminar')}.disabled`)))
+  check('a custom layout can', await contextMenu(layoutTab('Sales'), 'Eliminar'))
+  await evaluate(`${menuItem('Eliminar')}.click(), true`)
   check('Delete removes the tab and shows All tables', await waitFor(`!${layoutTab('Sales')} && ${activeLayout} === 'All tables'`, 10000), JSON.stringify(await evaluate(layoutNames)))
   await evaluate(`${qat('Deshacer')}.click(), true`)
   check('Undo brings the layout back', await waitFor(`!!${layoutTab('Sales')}`, 10000), JSON.stringify(await evaluate(layoutNames)))
@@ -136,11 +136,11 @@ try {
   const to = await center(column('Stores', 'City'))
   check('Customers[City] and Stores[City] are on their cards', !!from && !!to)
   if (from && to) await drag(from, to)
-  check('dropping a column on a column opens Create relationship', await waitFor(`document.querySelector(${js(editor)})?.getAttribute('aria-label') === 'Create relationship'`, 10000))
+  check('dropping a column on a column opens Create relationship', await waitFor(`document.querySelector(${js(editor)})?.getAttribute('aria-label') === 'Crear relación'`, 10000))
   const ends = await evaluate(`[${value('#rel-from-table')}, ${value('#rel-from-column')}, ${value('#rel-to-table')}, ${value('#rel-to-column')}].join(' ')`)
   check('it is prefilled with the two columns', ends === 'Customers City Stores City' || ends === 'Stores City Customers City', ends)
-  check('Manage relationships is not shown behind it', !(await evaluate(`!!document.querySelector('[role="dialog"][aria-label="Manage relationships"]')`)))
-  await evaluate(`[...document.querySelectorAll(${js(`${editor} footer button`)})].find((b) => b.textContent.trim() === 'Cancel').click(), true`)
+  check('Manage relationships is not shown behind it', !(await evaluate(`!!document.querySelector('[role="dialog"][aria-label="Administrar relaciones"]')`)))
+  await evaluate(`[...document.querySelectorAll(${js(`${editor} footer button`)})].find((b) => b.textContent.trim() === 'Cancelar').click(), true`)
   check('Cancel closes it; nothing changed', (await waitFor(`!document.querySelector('[role="dialog"]')`, 5000)) && (await evaluate(qatUndo)) === undoBefore, await evaluate(qatUndo))
 
   // The Data pane's Model tab: the Model explorer.

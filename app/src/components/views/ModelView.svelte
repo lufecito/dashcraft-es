@@ -18,6 +18,7 @@
     moveOperation,
     oneSideColumns,
   } from '../../lib/diagram'
+  import { t } from '../../lib/i18n'
   import { CARDINALITY, CROSS_FILTER, daxColumnRef, nameTooltip, type SelectedId } from '../../lib/model'
   import type { RelationshipDraft } from '../../lib/modeling'
   import type { DiagramOperation, ModelDiagramOut } from '../../lib/ops'
@@ -114,7 +115,7 @@
   const scale = $derived(zoom / 100)
   const oneSide = $derived(oneSideColumns(tables, relationships))
   const editTitle = $derived(
-    !canEdit ? 'This document cannot be edited: it has no local model.' : diagram?.error ? `The layout file could not be read: ${diagram.error}` : '',
+    !canEdit ? t('model.editTitle.readOnly') : diagram?.error ? t('model.error.layoutRead', { error: diagram.error }) : '',
   )
 
   /** Columns used by a relationship, per table (lower-cased). */
@@ -222,8 +223,11 @@
   }
 
   function lineTitle(r: RelationshipDto): string {
-    const dir = r.crossFilter === 'both' ? `${r.fromTable} and ${r.toTable} filter each other` : `${r.toTable} filters ${r.fromTable}`
-    return `${daxColumnRef(r.fromTable, r.fromColumn)} ${CARDINALITY[r.cardinality].short} ${daxColumnRef(r.toTable, r.toColumn)}\n${CARDINALITY[r.cardinality].long} · ${CROSS_FILTER[r.crossFilter]} (${dir})${r.active ? '' : '\nInactive'}`
+    const dir =
+      r.crossFilter === 'both'
+        ? t('model.rel.titleBoth', { from: r.fromTable, to: r.toTable })
+        : t('model.rel.titleSingle', { from: r.fromTable, to: r.toTable })
+    return `${daxColumnRef(r.fromTable, r.fromColumn)} ${CARDINALITY[r.cardinality].short} ${daxColumnRef(r.toTable, r.toColumn)}\n${CARDINALITY[r.cardinality].long} · ${CROSS_FILTER[r.crossFilter]} (${dir})${r.active ? '' : `\n${t('model.rel.inactive')}`}`
   }
 
   /** The point of the diagram (100% zoom) under a pointer. */
@@ -284,7 +288,7 @@
     if (!d?.moved) return
     suppressClick = true
     const at = moved[d.table]
-    if (at) await update([moveOperation(layout, boxes, d.table, at.x, at.y)], `Move table '${d.table}'`)
+    if (at) await update([moveOperation(layout, boxes, d.table, at.x, at.y)], t('model.undo.moveTable', { table: d.table }))
     const rest = { ...moved }
     delete rest[d.table]
     moved = rest
@@ -354,7 +358,7 @@
   // Layout tabs: select, + (new layout), rename (double-click, F2, context menu), delete.
   async function newLayout(tables: string[] = [], related = false) {
     const operation: DiagramOperation = { type: 'createLayout', tables: tables.map((table, i) => (i === 0 ? { table, x: 40, y: 40 } : { table })), related }
-    const out = await update([operation], 'New layout')
+    const out = await update([operation], t('model.layout.new'))
     if (out?.selectedLayout) layoutName = out.selectedLayout
   }
 
@@ -390,29 +394,29 @@
     }
     renaming = null
     renameError = null
-    const out = await update([{ type: 'renameLayout', layout: name, newName: next }], `Rename layout '${name}'`)
+    const out = await update([{ type: 'renameLayout', layout: name, newName: next }], t('model.undo.renameLayout', { layout: name }))
     if (out && activeName.toLowerCase() === name.toLowerCase()) layoutName = next
     if (keep) void focusTab(next)
   }
 
   async function deleteLayout(name: string) {
-    const out = await update([{ type: 'deleteLayout', layout: name }], `Delete layout '${name}'`)
+    const out = await update([{ type: 'deleteLayout', layout: name }], t('model.undo.deleteLayout', { layout: name }))
     if (out && (layoutName ?? '').toLowerCase() === name.toLowerCase()) layoutName = null
   }
 
   function tabMenu(event: MouseEvent, name: string) {
     event.preventDefault()
     const fixed = isDefaultTab(name)
-    const why = editTitle || (fixed ? `'${name}' shows every table: it cannot be renamed or deleted` : '')
+    const why = editTitle || (fixed ? t('model.layout.defaultFixed', { name }) : '')
     menu = {
-      label: `Layout ${name}`,
+      label: t('model.layout.menuLabel', { name }),
       x: event.clientX,
       y: event.clientY,
       items: [
-        { label: 'Rename', enabled: editable && !fixed, title: why, onclick: () => startRename(name) },
-        { label: 'Delete', icon: 'close', enabled: editable && !fixed, title: why, onclick: () => void deleteLayout(name) },
+        { label: t('model.menu.rename'), enabled: editable && !fixed, title: why, onclick: () => startRename(name) },
+        { label: t('model.menu.delete'), icon: 'close', enabled: editable && !fixed, title: why, onclick: () => void deleteLayout(name) },
         { separator: true, label: '' },
-        { label: 'New layout', icon: 'add', enabled: editable, title: editTitle, onclick: () => void newLayout() },
+        { label: t('model.layout.new'), icon: 'add', enabled: editable, title: editTitle, onclick: () => void newLayout() },
       ],
     }
   }
@@ -420,20 +424,36 @@
   function cardMenu(event: MouseEvent, c: Card) {
     event.preventDefault()
     const name = c.table.name
-    const toggle: MenuItem = { label: c.collapsed ? 'Expand' : 'Collapse', icon: c.collapsed ? 'chevronDown' : 'chevronUp', onclick: () => (collapsed[c.table.id] = !c.collapsed) }
+    const toggle: MenuItem = { label: c.collapsed ? t('model.menu.expand') : t('model.menu.collapse'), icon: c.collapsed ? 'chevronDown' : 'chevronUp', onclick: () => (collapsed[c.table.id] = !c.collapsed) }
     const l = layout
     const items: MenuItem[] =
       l && !showsAll
         ? [
-            { label: 'Add related tables', enabled: editable, title: editTitle, onclick: () => void update([addRelatedOperation(l, name)], `Add related tables of '${name}'`) },
-            { label: 'Remove from layout', icon: 'close', enabled: editable, title: editTitle, onclick: () => void update([{ type: 'removeTables', layout: l.name, tables: [name] }], `Remove '${name}' from layout '${l.name}'`) },
+            {
+              label: t('model.menu.addRelated'),
+              enabled: editable,
+              title: editTitle,
+              onclick: () => void update([addRelatedOperation(l, name)], t('model.undo.addRelated', { table: name })),
+            },
+            {
+              label: t('model.menu.removeFromLayout'),
+              icon: 'close',
+              enabled: editable,
+              title: editTitle,
+              onclick: () =>
+                void update([{ type: 'removeTables', layout: l.name, tables: [name] }], t('model.undo.removeFromLayout', { table: name, layout: l.name })),
+            },
             { separator: true, label: '' },
             toggle,
           ]
-        : [{ label: 'New layout with related tables', icon: 'add', enabled: editable, title: editTitle, onclick: () => void newLayout([name], true) }, { separator: true, label: '' }, toggle]
+        : [
+            { label: t('model.menu.newLayoutRelated'), icon: 'add', enabled: editable, title: editTitle, onclick: () => void newLayout([name], true) },
+            { separator: true, label: '' },
+            toggle,
+          ]
     const remove = deleteItems?.(c.table.id) ?? []
     if (remove.length > 0) items.push({ separator: true, label: '' }, ...remove)
-    menu = { label: `Table ${name}`, x: event.clientX, y: event.clientY, items }
+    menu = { label: t('model.menu.tableLabel', { name }), x: event.clientX, y: event.clientY, items }
   }
 
   function addTable(event: Event) {
@@ -441,7 +461,7 @@
     const name = select.value
     select.value = ''
     const l = layout
-    if (name && l) void update([addTablesOperation(l, [name])], `Add '${name}' to layout '${l.name}'`)
+    if (name && l) void update([addTablesOperation(l, [name])], t('model.undo.addTable', { table: name, layout: l.name }))
   }
 
   $effect(() => {
@@ -489,7 +509,7 @@
 
 <div class="model-view">
   {#if !tree || tree.status.availability !== 'local'}
-    <p class="empty-hint">{tree?.status.availability === 'remote' ? 'Remote model — not available offline.' : 'No semantic model loaded.'}</p>
+    <p class="empty-hint">{tree?.status.availability === 'remote' ? t('model.empty.remote') : t('model.empty.none')}</p>
   {:else}
     <div
       class="viewport"
@@ -501,7 +521,7 @@
       onpointermove={pointermove}
       onpointerup={pointerup}
       role="application"
-      aria-label="Model diagram"
+      aria-label={t('model.diagram.label')}
       aria-busy={busy}
     >
       <div class="world" style:transform={`translate(${pan.x}px, ${pan.y}px) scale(${scale})`} style:width={`${extent.w}px`} style:height={`${extent.h}px`}>
@@ -556,11 +576,11 @@
               onpointerup={() => void cardPointerup()}
               onpointercancel={() => void cardPointerup()}
               oncontextmenu={(e) => cardMenu(e, c)}
-              title={`${nameTooltip(c.table.name, null, c.table.description)}${editable ? '\nDrag to move · right-click for layout options' : ''}`}
+              title={`${nameTooltip(c.table.name, null, c.table.description)}${editable ? `\n${t('model.card.dragHint')}` : ''}`}
             >
               <Icon name={c.table.kind === 'calculatedTable' ? 'calcTable' : c.table.kind === 'remote' ? 'remote' : 'table'} size={16} />
               <span class="name">{c.table.name}</span>
-              {#if c.table.hidden}<Icon name="hidden" size={14} title="Hidden" />{:else}<Icon name="eye" size={14} />{/if}
+              {#if c.table.hidden}<Icon name="hidden" size={14} title={t('model.card.hidden')} />{:else}<Icon name="eye" size={14} />{/if}
             </button>
             {#if !c.collapsed}
               <ul class="fields">
@@ -577,7 +597,7 @@
                       onpointermove={rowPointermove}
                       onpointerup={rowPointerup}
                       onpointercancel={() => ((linkDrag = null), (link = null), (dropTarget = null))}
-                      title={row.measure || !canEdit ? row.name : `${row.name}\nDrag onto a column of another table to create a relationship`}
+                      title={row.measure || !canEdit ? row.name : `${row.name}\n${t('model.field.dragHint')}`}
                     >
                       <span class="ficon">{#if row.key}<Icon name="key" size={12} />{:else if row.icon}<Icon name={row.icon} size={14} />{/if}</span>
                       <span class="name">{row.name}</span>
@@ -588,7 +608,7 @@
               </ul>
             {/if}
             <button class="collapse" onclick={() => (collapsed[c.table.id] = !c.collapsed)}>
-              {c.collapsed ? 'Expand' : 'Collapse'}
+              {c.collapsed ? t('model.menu.expand') : t('model.menu.collapse')}
               <Icon name={c.collapsed ? 'chevronDown' : 'chevronUp'} size={10} />
             </button>
           </div>
@@ -601,24 +621,24 @@
       </div>
       {#if !showsAll}
         <div class="layout-tools">
-          <select aria-label="Add a table to this layout" disabled={!editable || missing.length === 0} title={editTitle || (missing.length === 0 ? 'Every table is in this layout' : 'Add a table to this layout')} onchange={addTable}>
-            <option value="">Add a table…</option>
+          <select aria-label={t('model.layout.addTableAria')} disabled={!editable || missing.length === 0} title={editTitle || (missing.length === 0 ? t('model.layout.allTablesIn') : t('model.layout.addTableTitle'))} onchange={addTable}>
+            <option value="">{t('model.layout.addTableOption')}</option>
             {#each missing as t (t.id)}<option value={t.name}>{t.name}</option>{/each}
           </select>
         </div>
         {#if cards.length === 0}
-          <p class="layout-hint">This layout is empty. Add tables with “Add a table…”, then right-click one to add its related tables.</p>
+          <p class="layout-hint">{t('model.layout.emptyHint')}</p>
         {/if}
       {/if}
     </div>
-    <nav class="layout-tabs" aria-label="Layouts">
+    <nav class="layout-tabs" aria-label={t('model.layout.listAria')}>
       <div class="strip" role="tablist" bind:this={tabStrip}>
         {#each tabs as name (name)}
           {@const saved = layouts.find((l) => l.name === name)}
           {#if renaming === name}
             <span class="rename">
               <input
-                aria-label={`Rename layout ${name}`}
+                aria-label={t('model.layout.renameAria', { name })}
                 aria-invalid={renameError !== null}
                 aria-describedby={renameError ? 'layout-rename-error' : undefined}
                 bind:value={renameDraft}
@@ -655,12 +675,12 @@
                   startRename(name)
                 }
               }}
-              title={saved ? `${name}: ${saved.nodes.length} table${saved.nodes.length === 1 ? '' : 's'}${editable && !isDefaultTab(name) ? '\nDouble-click or press F2 to rename · right-click for more' : ''}` : 'Every table, arranged automatically until a card is moved'}
+              title={saved ? `${saved.nodes.length === 1 ? t('model.layout.tabTitleOne', { name }) : t('model.layout.tabTitleOther', { name, count: saved.nodes.length })}${editable && !isDefaultTab(name) ? `\n${t('model.layout.renameHint')}` : ''}` : t('model.layout.autoTitle')}
             >{name}</button>
           {/if}
         {/each}
       </div>
-      <button class="add" disabled={!editable || busy} title={editTitle || 'New layout'} aria-label="New layout" onclick={() => void newLayout()}><Icon name="add" size={16} /></button>
+      <button class="add" disabled={!editable || busy} title={editTitle || t('model.layout.new')} aria-label={t('model.layout.new')} onclick={() => void newLayout()}><Icon name="add" size={16} /></button>
     </nav>
     {#if menu}
       <Menu items={menu.items} x={menu.x} y={menu.y} label={menu.label} onclose={() => (menu = null)} />

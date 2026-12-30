@@ -229,7 +229,7 @@ async function journey() {
   }, /Total Sales/, { required: false })
   await step('S4', 'A2 Enter selects the measure', 'Enter', () => press('Enter'), null)
   await step('S5', 'A2 Tab reaches the measure formula by its name', 'Tab ×n', async () => `${await tabUntil(/Fórmula: Medida/, 40)} Tab presses`, /Fórmula: Medida/)
-  await step('S6', 'M7 the formula field describes its keys', 'focus report', focus, /Tab indents/)
+  await step('S6', 'M7 the formula field describes its keys', 'focus report', focus, /Tab indenta/)
   await step('S7', 'A1 committing the formula announces the edit', `${LINE_END}, " * 1", Enter`, async () => {
     await press(LINE_END)
     await type(' * 1')
@@ -262,19 +262,19 @@ async function journey() {
     await press(LINE_END)
     await type(' + COUNT')
     await settle(1500)
-  }, /suggestions/i)
+  }, /sugerencias/i)
   await step('S14', 'M7 arrows say the active suggestion', 'ArrowDown', () => press('ArrowDown'), /COUNT/)
   await step('S15', 'M7 Tab inserts the suggestion and says so', '"R", Tab', async () => {
     await type('R')
     await settle(1000)
     await press('Tab')
     await settle(1000)
-  }, /Inserted COUNTROWS/)
+  }, /Se insertó COUNTROWS/)
   await step('S16', 'M7 a problem is part of the field description', '"Orders) * [Nope]", focus report', async () => {
     await type('Orders) * [Nope]')
     await settle(2500)
     await focus()
-  }, /Error at line|unknown/i)
+  }, /Error en la línea|unknown/i)
   await step('S17', 'M7 Ctrl+K Ctrl+I reads the description at the cursor', `ArrowLeft ×2, ${MOD}+k, ${MOD}+i`, async () => {
     await press('ArrowLeft')
     await press('ArrowLeft')
@@ -291,7 +291,7 @@ async function journey() {
   await step('S19', 'M7 Ctrl+M makes Tab move focus and says so', `${MOD}+m`, async () => {
     await press(`${MOD}+m`)
     await settle(1000)
-  }, /Tab now moves focus/)
+  }, /Tab ahora mueve el foco/)
   // Shift+Enter expanded the bar, so its button now says Collapse.
   await step('S20', 'M7 Tab then leaves the formula', 'Tab', () => press('Tab'), /(Expandir|Contraer) la barra de fórmulas/)
   await step('S21', 'M7 Shift+Tab comes back to the formula', 'Shift+Tab', () => press('Shift+Tab'), /Fórmula: Medida/)

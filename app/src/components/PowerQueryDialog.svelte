@@ -3,8 +3,8 @@
   import Icon from './Icon.svelte'
   import QueriesView from './views/QueriesView.svelte'
   import type { ModelTreeDto } from '../lib/bindings'
+  import { t } from '../lib/i18n'
   import { modal } from '../lib/modal'
-  import { NOT_AVAILABLE } from '../lib/shell'
 
   // Home → Transform data: a read-only stand-in for Desktop's Power Query Editor window — the
   // M queries, parameters and DAX expressions of the model with their code.
@@ -31,12 +31,12 @@
   }
 </script>
 
-<div class="pq" role="dialog" aria-modal="true" aria-label="Power Query Editor (read-only)" tabindex="-1" use:modal onkeydown={keydown}>
+<div class="pq" role="dialog" aria-modal="true" aria-label={t('editors.pq.ariaLabel')} tabindex="-1" use:modal onkeydown={keydown}>
   <header>
     <Icon name="transformData" size={18} />
-    <h2>Power Query Editor <span class="muted">— read-only</span></h2>
-    <span class="note">Queries are evaluated offline by DashCraft's M engine on Refresh; editing is {NOT_AVAILABLE.toLowerCase()}.</span>
-    <button class="close" onclick={onclose} title="Close (Esc)" aria-label="Close"><Icon name="close" size={16} /></button>
+    <h2>{t('editors.pq.title')} <span class="muted">{t('editors.pq.readOnly')}</span></h2>
+    <span class="note">{t('editors.pq.note', { state: t('editors.pq.notAvailable') })}</span>
+    <button class="close" onclick={onclose} title={t('editors.pq.closeTitle')} aria-label={t('editors.pq.close')}><Icon name="close" size={16} /></button>
   </header>
   <div class="body">
     <QueriesView {tree} {docId} {selected} onselect={(id) => (selected = id)} />

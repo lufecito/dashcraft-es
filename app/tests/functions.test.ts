@@ -9,18 +9,18 @@ const net = { name: 'Sales.Net', description: 'Net of an amount', expression: '(
 
 test('function names follow the DAX rules and are unique (any case) except for the function itself', () => {
   const list = [{ name: 'Sales.Net' }, { name: 'Twice' }]
-  assert.equal(functionNameError('  ', list, null), 'Enter a name')
+  assert.equal(functionNameError('  ', list, null), 'Escribe un nombre')
   assert.equal(functionNameError('Ratio', list, null), null)
   assert.equal(functionNameError('_Ratio.V2', list, null), null)
-  for (const bad of ['1st', 'Net Amount', 'Sales.', 'Sales..Net', 'Net-Amount']) assert.match(functionNameError(bad, list, null) ?? '', /letters, digits/, bad)
-  assert.equal(functionNameError('twice', list, null), "A function named 'twice' already exists")
+  for (const bad of ['1st', 'Net Amount', 'Sales.', 'Sales..Net', 'Net-Amount']) assert.match(functionNameError(bad, list, null) ?? '', /letras, dígitos/, bad)
+  assert.equal(functionNameError('twice', list, null), "Ya existe una función llamada 'twice'")
   assert.equal(functionNameError('SALES.NET', list, 'Sales.Net'), null)
-  assert.equal(functionNameError('Twice', list, 'Sales.Net'), "A function named 'Twice' already exists")
+  assert.equal(functionNameError('Twice', list, 'Sales.Net'), "Ya existe una función llamada 'Twice'")
 })
 
 test('a definition needs parameters and a body', () => {
-  assert.match(definitionError(' ') ?? '', /Enter a definition/)
-  assert.match(definitionError('x * 2') ?? '', /parameters and a body/)
+  assert.match(definitionError(' ') ?? '', /Escribe una definición/)
+  assert.match(definitionError('x * 2') ?? '', /parámetros y un cuerpo/)
   assert.equal(definitionError('() => 1'), null)
   assert.equal(definitionError('(x : SCALAR NUMERIC VAL) =>\n\tx * 2'), null)
 })
@@ -53,6 +53,6 @@ test('signature and callers summary', () => {
   assert.equal(signature({ name: 'Pi', parameters: [] }), 'Pi()')
   assert.equal(callersSummary([]), null)
   assert.equal(callersSummary(undefined), null)
-  assert.equal(callersSummary([{ location: "measure 'Sales'[Net]" }]), "measure 'Sales'[Net] calls it")
-  assert.equal(callersSummary([{ location: "measure 'Sales'[Net]" }, { location: "column 'Sales'[Half]" }]), "measure 'Sales'[Net] and 1 more call it")
+  assert.equal(callersSummary([{ location: "measure 'Sales'[Net]" }]), "measure 'Sales'[Net] la llama")
+  assert.equal(callersSummary([{ location: "measure 'Sales'[Net]" }, { location: "column 'Sales'[Half]" }]), "measure 'Sales'[Net] y 1 más la llaman")
 })

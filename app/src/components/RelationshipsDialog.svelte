@@ -4,6 +4,7 @@
   import Icon from './Icon.svelte'
   import Modal from './Modal.svelte'
   import type { RelationshipDto, TableDto } from '../lib/bindings'
+  import { t, type MessageKey } from '../lib/i18n'
   import { CARDINALITY, CROSS_FILTER, daxColumnRef } from '../lib/model'
   import {
     CARDINALITY_OPTIONS,
@@ -99,13 +100,30 @@
   /** The latest check: answers of older ones are dropped. */
   let checks = 0
   const chosen = $derived(relationships.find((r) => r.id === current) ?? null)
-  const tableNames = $derived(tables.map((t) => t.name))
+  const tableNames = $derived(tables.map((table) => table.name))
 
-  const TITLES: Record<Mode, string> = { create: 'Create relationship', edit: 'Edit relationship', delete: 'Delete relationship' }
+  const TITLES: Record<Mode, string> = {
+    create: t('dialogs.rel.title.create'),
+    edit: t('dialogs.rel.title.edit'),
+    delete: t('dialogs.rel.title.delete'),
+  }
   const ENDS = [
-    { side: 'from', legend: 'Many side (from)', table: 'From table', column: 'From column' },
-    { side: 'to', legend: 'One side (to)', table: 'To table', column: 'To column' },
+    { side: 'from', legend: t('dialogs.rel.legend.from'), table: t('dialogs.rel.fromTable'), column: t('dialogs.rel.fromColumn') },
+    { side: 'to', legend: t('dialogs.rel.legend.to'), table: t('dialogs.rel.toTable'), column: t('dialogs.rel.toColumn') },
   ] as const
+
+  const CARDINALITY_KEYS: Record<string, MessageKey> = {
+    manyToOne: 'dialogs.rel.card.manyToOne',
+    oneToOne: 'dialogs.rel.card.oneToOne',
+    oneToMany: 'dialogs.rel.card.oneToMany',
+    manyToMany: 'dialogs.rel.card.manyToMany',
+  }
+  const CROSS_FILTER_KEYS: Record<string, MessageKey> = {
+    single: 'dialogs.rel.cross.single',
+    both: 'dialogs.rel.cross.both',
+  }
+  const cardinalityLabel = (value: string) => (value in CARDINALITY_KEYS ? t(CARDINALITY_KEYS[value]) : value)
+  const crossFilterLabel = (value: string) => (value in CROSS_FILTER_KEYS ? t(CROSS_FILTER_KEYS[value]) : value)
 
   function open(mode: Mode) {
     const target = mode === 'create' ? null : chosen
@@ -128,8 +146,8 @@
   }
 
   function change(e: Editor): RelationshipChange | null | string {
-    if (e.mode === 'delete') return e.target ? deleteChange(e.target) : 'The relationship no longer exists.'
-    if (e.mode === 'edit') return e.target ? updateChange(e.target, e.draft) : 'The relationship no longer exists.'
+    if (e.mode === 'delete') return e.target ? deleteChange(e.target) : t('dialogs.rel.notExists')
+    if (e.mode === 'edit') return e.target ? updateChange(e.target, e.draft) : t('dialogs.rel.notExists')
     return draftProblem(e.draft) ?? createChange(e.draft)
   }
 
@@ -227,27 +245,27 @@
 
   const applyLabel = $derived.by(() => {
     const e = editor
-    if (!e) return 'OK'
-    if (e.mode === 'delete') return 'Delete'
+    if (!e) return t('dialogs.rel.ok')
+    if (e.mode === 'delete') return t('dialogs.rel.delete')
     const next = change(e)
-    return next && typeof next !== 'string' && e.confirmed === changeKey(next) ? 'Apply anyway' : 'OK'
+    return next && typeof next !== 'string' && e.confirmed === changeKey(next) ? t('dialogs.rel.applyAnyway') : t('dialogs.rel.ok')
   })
 </script>
 
-{#if !direct}<Modal title="Manage relationships" width={900} {onclose}>
+{#if !direct}<Modal title={t('dialogs.rel.manageTitle')} width={900} {onclose}>
   {#if relationships.length === 0}
-    <p class="muted">The model has no relationships.</p>
+    <p class="muted">{t('dialogs.rel.empty')}</p>
   {:else}
     <table>
       <thead>
-        <tr><th><span class="sr-only">Selected</span></th><th>Active</th><th>From: table (column)</th><th>To: table (column)</th><th>Cardinality</th><th>Cross-filter direction</th></tr>
+        <tr><th><span class="sr-only">{t('dialogs.rel.selected')}</span></th><th>{t('dialogs.rel.active')}</th><th>{t('dialogs.rel.fromHeader')}</th><th>{t('dialogs.rel.toHeader')}</th><th>{t('dialogs.rel.cardinality')}</th><th>{t('dialogs.rel.crossFilter')}</th></tr>
       </thead>
       <tbody>
         {#each relationships as r (r.id)}
           <tr class:selected={current === r.id} class:inactive={!r.active} ondblclick={() => ((current = r.id), open('edit'))}>
             <td><input type="radio" name="relationship" value={r.id} checked={current === r.id} onchange={() => (current = r.id)} aria-label={relationshipLabel(r)} /></td>
-            <td><span class="box" class:checked={r.active} role="img" aria-label={r.active ? 'Active' : 'Inactive'}>{#if r.active}<Icon name="check" size={10} />{/if}</span></td>
-            <td><button class="link" onclick={() => onselect(r.id)} title="Show in the Properties pane"><code>{daxColumnRef(r.fromTable, r.fromColumn)}</code></button></td>
+            <td><span class="box" class:checked={r.active} role="img" aria-label={r.active ? t('dialogs.rel.active') : t('dialogs.rel.inactive')}>{#if r.active}<Icon name="check" size={10} />{/if}</span></td>
+            <td><button class="link" onclick={() => onselect(r.id)} title={t('dialogs.rel.showProperties')}><code>{daxColumnRef(r.fromTable, r.fromColumn)}</code></button></td>
             <td><code>{daxColumnRef(r.toTable, r.toColumn)}</code></td>
             <td>{CARDINALITY[r.cardinality].long} ({CARDINALITY[r.cardinality].short})</td>
             <td>{CROSS_FILTER[r.crossFilter]}</td>
@@ -256,14 +274,14 @@
       </tbody>
     </table>
   {/if}
-  <p class="detected" role="status">{detecting ? 'Looking for relationships…' : detected}</p>
+  <p class="detected" role="status">{detecting ? t('dialogs.rel.detecting') : detected}</p>
   {#snippet footer()}
-    <button bind:this={newButton} disabled={!canEdit} title={canEdit ? 'Create a relationship' : 'This document cannot be edited: it has no local model.'} onclick={() => open('create')}>New relationship</button>
-    <button disabled={!canEdit || !chosen} title={chosen ? 'Edit the selected relationship' : 'Select a relationship first'} onclick={() => open('edit')}>Edit</button>
-    <button disabled={!canEdit || !chosen} title={chosen ? 'Delete the selected relationship' : 'Select a relationship first'} onclick={() => open('delete')}>Delete</button>
-    <button disabled={!canEdit || detecting} title={canEdit ? 'Create the relationships the loaded data suggests' : 'This document cannot be edited: it has no local model.'} onclick={() => void autodetect()}>Autodetect</button>
+    <button bind:this={newButton} disabled={!canEdit} title={canEdit ? t('dialogs.rel.createTitle') : t('dialogs.rel.readOnly')} onclick={() => open('create')}>{t('dialogs.rel.new')}</button>
+    <button disabled={!canEdit || !chosen} title={chosen ? t('dialogs.rel.editTitle') : t('dialogs.rel.selectFirst')} onclick={() => open('edit')}>{t('dialogs.rel.edit')}</button>
+    <button disabled={!canEdit || !chosen} title={chosen ? t('dialogs.rel.deleteTitle') : t('dialogs.rel.selectFirst')} onclick={() => open('delete')}>{t('dialogs.rel.delete')}</button>
+    <button disabled={!canEdit || detecting} title={canEdit ? t('dialogs.rel.autodetectTitle') : t('dialogs.rel.readOnly')} onclick={() => void autodetect()}>{t('dialogs.rel.autodetect')}</button>
     <span class="spacer"></span>
-    <button class="primary" onclick={onclose}>Close</button>
+    <button class="primary" onclick={onclose}>{t('dialogs.rel.close')}</button>
   {/snippet}
 </Modal>{/if}
 
@@ -279,10 +297,10 @@
       }}
     >
       {#if e.mode === 'delete' && e.target}
-        <p>Delete the relationship <code>{relationshipLabel(e.target)}</code>? Visuals and measures that use it may show different results. You can undo it.</p>
+        <p>{t('dialogs.rel.deleteConfirmBefore')}<code>{relationshipLabel(e.target)}</code>{t('dialogs.rel.deleteConfirmAfter')}</p>
         {#if dependents}
           {#if e.dependents === null}
-            <p class="muted">Looking for what uses it…</p>
+            <p class="muted">{t('dialogs.rel.lookingDependents')}</p>
           {:else if typeof e.dependents === 'string'}
             <p class="muted">{e.dependents}</p>
           {:else}
@@ -299,46 +317,46 @@
               <legend>{end.legend}</legend>
               <label for={`rel-${end.side}-table`}>{end.table}</label>
               <select id={`rel-${end.side}-table`} value={table} onchange={(ev) => setTable(end.side, ev.currentTarget.value)}>
-                <option value="" disabled>Select a table</option>
+                <option value="" disabled>{t('dialogs.rel.selectTable')}</option>
                 {#each tableNames as name (name)}<option value={name}>{name}</option>{/each}
               </select>
               <label for={`rel-${end.side}-column`}>{end.column}</label>
               <select id={`rel-${end.side}-column`} value={column} onchange={(ev) => setColumn(end.side, ev.currentTarget.value)}>
-                <option value="" disabled>Select a column</option>
+                <option value="" disabled>{t('dialogs.rel.selectColumn')}</option>
                 {#each joinableColumns(tables, table) as name (name)}<option value={name}>{name}</option>{/each}
               </select>
             </fieldset>
           {/each}
         </div>
-        {#if e.mode === 'edit'}<p class="muted hint">To join other columns, delete this relationship and create a new one.</p>{/if}
+        {#if e.mode === 'edit'}<p class="muted hint">{t('dialogs.rel.editHint')}</p>{/if}
         <div class="options">
-          <label for="rel-cardinality">Cardinality</label>
+          <label for="rel-cardinality">{t('dialogs.rel.cardinality')}</label>
           <select id="rel-cardinality" bind:value={e.draft.cardinality}>
-            {#each CARDINALITY_OPTIONS as o (o.value)}<option value={o.value}>{o.label}</option>{/each}
+            {#each CARDINALITY_OPTIONS as o (o.value)}<option value={o.value}>{cardinalityLabel(o.value)}</option>{/each}
           </select>
-          <label for="rel-cross-filter">Cross-filter direction</label>
+          <label for="rel-cross-filter">{t('dialogs.rel.crossFilter')}</label>
           <select id="rel-cross-filter" value={e.draft.crossFilter} onchange={(ev) => setCrossFilter(ev.currentTarget.value)}>
-            {#each CROSS_FILTER_OPTIONS as o (o.value)}<option value={o.value}>{o.label}</option>{/each}
+            {#each CROSS_FILTER_OPTIONS as o (o.value)}<option value={o.value}>{crossFilterLabel(o.value)}</option>{/each}
           </select>
           <span></span>
-          <label class="check"><input type="checkbox" bind:checked={e.draft.active} /> Make this relationship active</label>
+          <label class="check"><input type="checkbox" bind:checked={e.draft.active} /> {t('dialogs.rel.makeActive')}</label>
           <span></span>
-          <label class="check" class:off={e.draft.crossFilter !== 'both'} title={e.draft.crossFilter === 'both' ? undefined : 'Needs cross-filter direction Both'}>
+          <label class="check" class:off={e.draft.crossFilter !== 'both'} title={e.draft.crossFilter === 'both' ? undefined : t('dialogs.rel.needsBoth')}>
             <input id="rel-security" type="checkbox" bind:checked={e.draft.securityBoth} disabled={e.draft.crossFilter !== 'both'} />
-            Apply security filter in both directions
+            {t('dialogs.rel.securityBoth')}
           </label>
         </div>
       {/if}
       {#if e.error}<p class="error" role="alert">{e.error}</p>{/if}
       {#if e.validation && e.validation.errors.length > 0}
         <div class="issues errors" role="alert">
-          <p><strong>This change cannot be applied:</strong></p>
+          <p><strong>{t('dialogs.rel.cannotApply')}</strong></p>
           <ul>{#each e.validation.errors as message, i (i)}<li>{message}</li>{/each}</ul>
         </div>
       {/if}
       {#if e.validation && e.validation.errors.length === 0 && e.validation.warnings.length > 0}
         <div class="issues warnings" role="status">
-          <p><strong>Check before applying:</strong></p>
+          <p><strong>{t('dialogs.rel.checkBefore')}</strong></p>
           <ul>{#each e.validation.warnings as message, i (i)}<li>{message}</li>{/each}</ul>
         </div>
       {/if}
@@ -346,7 +364,7 @@
     {#snippet footer()}
       <span class="spacer"></span>
       <button type="submit" form="relationship-editor" class="primary" aria-disabled={e.busy}>{applyLabel}</button>
-      <button type="button" onclick={() => close(false)}>Cancel</button>
+      <button type="button" onclick={() => close(false)}>{t('dialogs.rel.cancel')}</button>
     {/snippet}
   </Modal>
 {/if}

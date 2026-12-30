@@ -3,8 +3,9 @@
 // with `node --test`.
 
 import type { ColumnDto, TableDto } from './bindings.ts'
-import { COLUMN_FIELD_NAMES, columnPatch, sortByOptions, type ColumnField, type Option } from './modeling.ts'
+import { columnPatch, sortByOptions, type ColumnField, type Option } from './modeling.ts'
 import type { EditOperation } from './ops.gen.ts'
+import { t, tCount, type MessageKey } from './i18n.ts'
 
 /** The grid column a header menu is for (`GridColumn` of the backend; `derived` = session only). */
 export interface MenuColumn {
@@ -60,7 +61,16 @@ export interface HeaderMenuContext {
   newMeasureBlocker: string | null
 }
 
-const READ_ONLY = 'This document cannot be edited: it has no local model.'
+const READ_ONLY = t('tables.readOnly')
+
+const FIELD_KEYS: Record<ColumnField, MessageKey> = {
+  dataType: 'tables.field.dataType',
+  isHidden: 'tables.field.isHidden',
+  sortByColumn: 'tables.field.sortByColumn',
+  summarizeBy: 'tables.field.summarizeBy',
+  dataCategory: 'tables.field.dataCategory',
+  isKey: 'tables.field.isKey',
+}
 
 /** Whether the SQL filter names `column` (quoted, `"Region"`, or as a plain word, `Region`). */
 export function filterMentions(filter: string, column: string): boolean {
@@ -82,10 +92,16 @@ export function headerMenu(column: MenuColumn, ctx: HeaderMenuContext): HeaderMe
   const sorted = ctx.sort?.column === column.name
   const filtered = ctx.filter !== ''
   const mentioned = filtered && filterMentions(ctx.filter, column.name)
-  const editBlocker = !model ? 'A derived column lives only in this session: it is not part of the model' : !ctx.canEdit ? READ_ONLY : null
+  const editBlocker = !model ? t('tables.blocker.derived') : !ctx.canEdit ? READ_ONLY : null
   const remote = ctx.table.kind === 'remote'
-  const refreshBlocker = remote ? 'A remote table has no data to refresh offline' : ctx.refreshing ? 'A refresh is running' : !ctx.canRefresh ? 'Nothing to refresh: the document has no local model' : null
-  const copyBlocker = ctx.loaded ? null : 'No data loaded: use Refresh first'
+  const refreshBlocker = remote
+    ? t('tables.blocker.remote')
+    : ctx.refreshing
+      ? t('tables.blocker.refreshing')
+      : !ctx.canRefresh
+        ? t('tables.blocker.nothingToRefresh')
+        : null
+  const copyBlocker = ctx.loaded ? null : t('tables.blocker.noData')
   const hidden = ctx.table.columns.filter((c) => c.hidden && c.kind !== 'rowNumber')
   const sortBy = model ? (ctx.table.columns.find((c) => c.id === column.id)?.sortByColumn ?? null) : null
   const entry = (action: HeaderAction, label: string, icon: MenuIcon, blocker: string | null, extra: { title?: string; checked?: boolean; submenu?: boolean } = {}): HeaderMenuEntry => ({
@@ -97,35 +113,42 @@ export function headerMenu(column: MenuColumn, ctx: HeaderMenuContext): HeaderMe
     title: blocker ?? extra.title,
   })
   const entries: HeaderMenuEntry[] = [
-    entry('sortAsc', 'Sort ascending', 'sortAsc', null, { checked: sorted && ctx.sort?.ascending === true }),
-    entry('sortDesc', 'Sort descending', 'sortDesc', null, { checked: sorted && ctx.sort?.ascending === false }),
-    entry('clearSort', 'Clear sort', 'close', sorted ? null : 'The rows are not sorted by this column'),
+    entry('sortAsc', t('tables.menu.sortAsc'), 'sortAsc', null, { checked: sorted && ctx.sort?.ascending === true }),
+    entry('sortDesc', t('tables.menu.sortDesc'), 'sortDesc', null, { checked: sorted && ctx.sort?.ascending === false }),
+    entry('clearSort', t('tables.menu.clearSort'), 'close', sorted ? null : t('tables.blocker.notSorted')),
     { separator: true },
-    entry('clearFilter', 'Clear filter', 'filter', mentioned ? null : 'The filter does not name this column', { title: 'Clear the SQL filter (it names this column)' }),
-    entry('clearAllFilters', 'Clear all filters', 'filter', filtered ? null : 'The rows are not filtered', { title: 'Clear the SQL filter' }),
-    { separator: true },
-    entry('copy', 'Copy', 'copy', copyBlocker, { title: "Copy this column's values (the rows shown, as sorted and filtered) as text" }),
-    entry('copyTable', 'Copy table', 'copy', copyBlocker, { title: 'Copy every column of the rows shown as tab-separated text' }),
-    { separator: true },
-    entry('newMeasure', 'New measure', 'newMeasure', ctx.newMeasureBlocker),
-    entry('newColumn', 'New column', 'newColumn', ctx.newColumnBlocker),
-    entry('refresh', 'Refresh data', 'refresh', refreshBlocker, { title: `Refresh '${ctx.table.name}' and what depends on it (offline)` }),
-    { separator: true },
-    entry('rename', 'Rename', 'tag', editBlocker, { title: 'Rename the column; DAX and report fields that use it follow' }),
-    entry('delete', 'Delete', 'close', editBlocker, { title: 'Delete the column (asks first, listing what uses it)' }),
-    entry('hide', column.hidden ? 'Unhide' : 'Hide in report view', column.hidden ? 'eye' : 'hidden', editBlocker, {
-      title: column.hidden ? 'Show the column in the report view' : 'Hide the column in the report view (it stays in the model)',
+    entry('clearFilter', t('tables.menu.clearFilter'), 'filter', mentioned ? null : t('tables.blocker.filterNotColumn'), {
+      title: t('tables.menu.clearFilterTitle'),
     }),
-    entry('unhideAll', 'Unhide all', 'eye', !ctx.canEdit ? READ_ONLY : hidden.length === 0 ? 'No column of this table is hidden' : null, {
-      title: `Show every hidden column of '${ctx.table.name}'`,
+    entry('clearAllFilters', t('tables.menu.clearAllFilters'), 'filter', filtered ? null : t('tables.blocker.notFiltered'), {
+      title: t('tables.menu.clearAllFiltersTitle'),
     }),
-    entry('sortBy', 'Sort by column', 'sortByColumn', editBlocker, { submenu: true, title: sortBy ? `Sorted by ${sortBy}` : 'Sort this column by the values of another column' }),
     { separator: true },
-    entry('stats', 'Column statistics', 'stats', null),
-    entry('filterOn', 'Filter on this column…', 'filter', null),
+    entry('copy', t('tables.menu.copy'), 'copy', copyBlocker, { title: t('tables.menu.copyTitle') }),
+    entry('copyTable', t('tables.menu.copyTable'), 'copy', copyBlocker, { title: t('tables.menu.copyTableTitle') }),
+    { separator: true },
+    entry('newMeasure', t('tables.menu.newMeasure'), 'newMeasure', ctx.newMeasureBlocker),
+    entry('newColumn', t('tables.menu.newColumn'), 'newColumn', ctx.newColumnBlocker),
+    entry('refresh', t('tables.menu.refresh'), 'refresh', refreshBlocker, { title: t('tables.menu.refreshTitle', { table: ctx.table.name }) }),
+    { separator: true },
+    entry('rename', t('tables.menu.rename'), 'tag', editBlocker, { title: t('tables.menu.renameTitle') }),
+    entry('delete', t('tables.menu.delete'), 'close', editBlocker, { title: t('tables.menu.deleteTitle') }),
+    entry('hide', column.hidden ? t('tables.menu.unhide') : t('tables.menu.hide'), column.hidden ? 'eye' : 'hidden', editBlocker, {
+      title: column.hidden ? t('tables.menu.unhideTitle') : t('tables.menu.hideTitle'),
+    }),
+    entry('unhideAll', t('tables.menu.unhideAll'), 'eye', !ctx.canEdit ? READ_ONLY : hidden.length === 0 ? t('tables.blocker.noHidden') : null, {
+      title: t('tables.menu.unhideAllTitle', { table: ctx.table.name }),
+    }),
+    entry('sortBy', t('tables.menu.sortBy'), 'sortByColumn', editBlocker, {
+      submenu: true,
+      title: sortBy ? t('tables.menu.sortedBy', { column: sortBy }) : t('tables.menu.sortByTitle'),
+    }),
+    { separator: true },
+    entry('stats', t('tables.menu.stats'), 'stats', null),
+    entry('filterOn', t('tables.menu.filterOn'), 'filter', null),
   ]
-  if (column.dataType === 'string' && column.kind !== 'derived') entries.push(entry('parsePeople', 'Parse people field…', 'people', null))
-  if (column.kind === 'derived') entries.push(entry('removeDerived', 'Remove derived column', 'close', null))
+  if (column.dataType === 'string' && column.kind !== 'derived') entries.push(entry('parsePeople', t('tables.menu.parsePeople'), 'people', null))
+  if (column.kind === 'derived') entries.push(entry('removeDerived', t('tables.menu.removeDerived'), 'close', null))
   return entries
 }
 
@@ -154,12 +177,10 @@ export type ColumnToolsField = ColumnField | 'formatString'
 /** The `updateColumn` edit and its undo label for a Column tools field. */
 export function columnToolsEdit(column: Pick<ColumnDto, 'id' | 'name'>, field: ColumnToolsField, value: string): { edit: EditOperation; label: string } {
   if (field === 'formatString') {
-    return { edit: { type: 'updateColumn', columnId: column.id, formatString: value === '' ? null : value }, label: `Change the format string of column '${column.name}'` }
+    return { edit: { type: 'updateColumn', columnId: column.id, formatString: value === '' ? null : value }, label: t('tables.undo.formatString', { column: column.name }) }
   }
-  return { edit: columnPatch(column.id, field, value), label: `Change the ${COLUMN_FIELD_NAMES[field]} of column '${column.name}'` }
+  return { edit: columnPatch(column.id, field, value), label: t('tables.undo.changeField', { field: t(FIELD_KEYS[field]), column: column.name }) }
 }
-
-const count = (n: number, one: string, many: string) => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`
 
 export interface TableStatusInfo {
   table: string
@@ -181,11 +202,15 @@ export interface TableStatusInfo {
 export function tableStatusText(info: TableStatusInfo): string {
   const rows = info.filtered
     ? info.tableRows != null
-      ? `${info.rows.toLocaleString('en-US')} of ${count(info.tableRows, 'row', 'rows')}`
-      : count(info.rows, 'matching row', 'matching rows')
-    : count(info.rows, 'row', 'rows')
-  const column = info.column ? `   Column: ${info.column}${info.distinct != null ? ` (${count(info.distinct, 'distinct value', 'distinct values')})` : ''}` : ''
-  return `Table: ${info.table} (${rows})${column}`
+      ? t('tables.status.ofRows', {
+          rows: info.rows.toLocaleString('es'),
+          total: tCount('tables.status.rowOne', 'tables.status.rowOther', info.tableRows),
+        })
+      : tCount('tables.status.matchingRowOne', 'tables.status.matchingRowOther', info.rows)
+    : tCount('tables.status.rowOne', 'tables.status.rowOther', info.rows)
+  const distinct = info.distinct != null ? ` (${tCount('tables.status.distinctOne', 'tables.status.distinctOther', info.distinct)})` : ''
+  const column = info.column ? t('tables.status.column', { column: `${info.column}${distinct}` }) : ''
+  return t('tables.status.table', { table: info.table, rows, column })
 }
 
 /** A cell as Excel reads tab-separated text: quoted when it holds a tab, a line break or a quote. */

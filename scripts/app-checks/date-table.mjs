@@ -19,7 +19,7 @@ const ribbonButton = (label) => `[...document.querySelectorAll('.ribbon .btn')].
 const tab = (label) => `[...document.querySelectorAll('[role="tab"]')].find((t) => t.textContent.trim() === ${js(label)})`
 const message = `(document.querySelector('.status-bar .message')?.textContent ?? '')`
 const qatUndo = `(document.querySelector('.qat button[aria-label="Deshacer"]')?.title ?? '')`
-const dialog = `document.querySelector('[role="dialog"][aria-label="Mark as date table"]')`
+const dialog = `document.querySelector('[role="dialog"][aria-label="Marcar como tabla de fechas"]')`
 const toggle = `${dialog}?.querySelector('input[role="switch"]')`
 const column = `${dialog}?.querySelector('#date-table-column')`
 const result = `(${dialog}?.querySelector('.result')?.textContent.trim() ?? '')`
@@ -44,9 +44,9 @@ try {
   const choose = (label) => evaluate(`${menuItem(label)}.click(), true`)
   const pick = async (name) => {
     await evaluate(`(() => { const s = ${column}; s.value = ${js(name)}; s.dispatchEvent(new Event('change', { bubbles: true })); return true })()`)
-    return waitFor(`!${dialog}.getAttribute('aria-busy')?.includes('true') && ${column}.value === ${js(name)} && ${result} && !${result}.startsWith('Validating') && ${result}`, 30000)
+    return waitFor(`!${dialog}.getAttribute('aria-busy')?.includes('true') && ${column}.value === ${js(name)} && ${result} && !${result}.startsWith('Validando') && ${result}`, 30000)
   }
-  const okEnabled = () => evaluate(`${button('OK')}?.disabled === false`)
+  const okEnabled = () => evaluate(`${button('Aceptar')}?.disabled === false`)
 
   check('the document opens', await waitFor(`${title}.includes('AcmeOutfitters')`, 60000))
   await waitFor(`!!${tableRow('Date')}`)
@@ -74,7 +74,7 @@ try {
   await evaluate(`${toggle}.click(), true`)
   check('the toggle turns off', await waitFor(`${toggle}.checked === false && !${column}`, 5000))
   check('OK is enabled to unmark', await okEnabled())
-  await evaluate(`${button('OK')}.click(), true`)
+  await evaluate(`${button('Aceptar')}.click(), true`)
   check('OK closes the dialog', await waitFor(`!${dialog}`, 15000))
   check('unmarking marks the title', await waitFor(`${title}.includes('*')`, 10000))
   check('the status bar names it', await waitFor(`${message}.includes("Unmark 'Date'")`, 5000), await evaluate(message))
@@ -94,7 +94,7 @@ try {
   await choose('Mark as date table')
   check('Mark as date table opens the dialog', await waitFor(`!!${dialog}`, 5000))
   check('Date is chosen and validates', await waitFor(`${column}?.value === 'Date' && ${result}.includes('Validated successfully')`, 30000), await evaluate(result))
-  await evaluate(`${button('OK')}.click(), true`)
+  await evaluate(`${button('Aceptar')}.click(), true`)
   check('OK marks it', await waitFor(`!${dialog}`, 15000))
   check('QAT Undo names the marking', (await evaluate(qatUndo)).includes('Mark as date table'), await evaluate(qatUndo))
   menu = await dateMenu('Date')

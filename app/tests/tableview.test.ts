@@ -49,29 +49,29 @@ const item = (entries: HeaderMenuEntry[], action: string) => {
 test("the header menu follows Desktop's order, then DashCraft's extras", () => {
   const labels = headerMenu(MONTH, ctx()).map((e) => (e.separator ? '—' : e.label))
   assert.deepEqual(labels, [
-    'Sort ascending',
-    'Sort descending',
-    'Clear sort',
+    'Orden ascendente',
+    'Orden descendente',
+    'Quitar orden',
     '—',
-    'Clear filter',
-    'Clear all filters',
+    'Quitar filtro',
+    'Quitar todos los filtros',
     '—',
-    'Copy',
-    'Copy table',
+    'Copiar',
+    'Copiar tabla',
     '—',
-    'New measure',
-    'New column',
-    'Refresh data',
+    'Nueva medida',
+    'Nueva columna',
+    'Actualizar datos',
     '—',
-    'Rename',
-    'Delete',
-    'Hide in report view',
-    'Unhide all',
-    'Sort by column',
+    'Cambiar nombre',
+    'Eliminar',
+    'Ocultar en la vista de informe',
+    'Mostrar todas',
+    'Ordenar por columna',
     '—',
-    'Column statistics',
-    'Filter on this column…',
-    'Parse people field…',
+    'Estadísticas de columna',
+    'Filtrar por esta columna…',
+    'Analizar campo de personas…',
   ])
 })
 
@@ -104,11 +104,11 @@ test('edits are disabled with the reason on a read-only model and for derived co
   for (const action of ['rename', 'delete', 'hide', 'unhideAll', 'sortBy']) {
     const it = item(readOnly, action)
     assert.equal(it.enabled, false, action)
-    assert.match(it.title ?? '', /cannot be edited/)
+    assert.match(it.title ?? '', /no se puede editar/)
   }
   const derived = headerMenu({ name: 'Owner (parsed)', id: null, kind: 'derived', dataType: 'string', hidden: false }, ctx())
   assert.equal(item(derived, 'rename').enabled, false)
-  assert.match(item(derived, 'rename').title ?? '', /session/)
+  assert.match(item(derived, 'rename').title ?? '', /sesión/)
   assert.equal(item(derived, 'unhideAll').enabled, true)
   assert.ok(derived.some((e) => !e.separator && e.action === 'removeDerived'))
   assert.ok(!derived.some((e) => !e.separator && e.action === 'parsePeople'))
@@ -119,7 +119,7 @@ test('Copy needs loaded rows; Refresh data and New column/measure carry their bl
   assert.equal(item(entries, 'copy').enabled, false)
   assert.equal(item(entries, 'copyTable').enabled, false)
   assert.equal(item(entries, 'refresh').enabled, false)
-  assert.equal(item(entries, 'refresh').title, 'A refresh is running')
+  assert.equal(item(entries, 'refresh').title, 'Hay una actualización en curso')
   assert.equal(item(entries, 'newColumn').enabled, false)
   assert.equal(item(entries, 'newColumn').title, 'Remote table')
   assert.equal(item(entries, 'newMeasure').enabled, true)
@@ -127,7 +127,7 @@ test('Copy needs loaded rows; Refresh data and New column/measure carry their bl
 
 test('a hidden column offers Unhide; Unhide all unhides every hidden column but the row number', () => {
   const hidden = headerMenu({ ...MONTH, name: 'Month Number', id: 3, hidden: true }, ctx())
-  assert.equal(item(hidden, 'hide').label, 'Unhide')
+  assert.equal(item(hidden, 'hide').label, 'Mostrar')
   assert.deepEqual(unhideAllEdits(DATE), [{ type: 'updateColumn', columnId: 3, isHidden: false }])
   const none = { ...(DATE as object), columns: [col(1, 'Date')] } as never
   assert.equal(item(headerMenu(MONTH, ctx({ table: none })), 'unhideAll').enabled, false)
@@ -143,21 +143,21 @@ test('sort by column lists the other columns with the current one checked', () =
       ['Month Number', true],
     ],
   )
-  assert.equal(item(headerMenu(MONTH, ctx()), 'sortBy').title, 'Sorted by Month Number')
+  assert.equal(item(headerMenu(MONTH, ctx()), 'sortBy').title, 'Ordenada por Month Number')
 })
 
 test('Column tools fields become one updateColumn edit with an undo label', () => {
   const month = { id: 2, name: 'Month' }
   assert.deepEqual(columnToolsEdit(month, 'formatString', '0.00'), {
     edit: { type: 'updateColumn', columnId: 2, formatString: '0.00' },
-    label: "Change the format string of column 'Month'",
+    label: "Cambiar la cadena de formato de la columna 'Month'",
   })
   assert.deepEqual(columnToolsEdit(month, 'formatString', '').edit, { type: 'updateColumn', columnId: 2, formatString: null })
   assert.deepEqual(columnToolsEdit(month, 'sortByColumn', 'Month Number'), {
     edit: { type: 'updateColumn', columnId: 2, sortByColumn: 'Month Number' },
-    label: "Change the sort by column of column 'Month'",
+    label: "Cambiar la columna de orden de la columna 'Month'",
   })
-  assert.equal(columnToolsEdit(month, 'dataType', 'int64').label, "Change the data type of column 'Month'")
+  assert.equal(columnToolsEdit(month, 'dataType', 'int64').label, "Cambiar el tipo de datos de la columna 'Month'")
 })
 
 test('data and calculated columns can change type; calculated-table columns cannot', () => {
@@ -169,13 +169,13 @@ test('data and calculated columns can change type; calculated-table columns cann
 })
 
 test('the status bar shows the filtered rows out of the table rows', () => {
-  assert.equal(tableStatusText({ table: 'Orders', rows: 5000, tableRows: 5000, filtered: false, column: null, distinct: null }), 'Table: Orders (5,000 rows)')
+  assert.equal(tableStatusText({ table: 'Orders', rows: 5000, tableRows: 5000, filtered: false, column: null, distinct: null }), `Tabla: Orders (${(5000).toLocaleString('es')} filas)`)
   assert.equal(
     tableStatusText({ table: 'Orders', rows: 1234, tableRows: 5000, filtered: true, column: 'Region', distinct: 3 }),
-    'Table: Orders (1,234 of 5,000 rows)   Column: Region (3 distinct values)',
+    `Tabla: Orders (${(1234).toLocaleString('es')} de ${(5000).toLocaleString('es')} filas)   Columna: Region (3 valores distintos)`,
   )
-  assert.equal(tableStatusText({ table: 'Orders', rows: 1, tableRows: null, filtered: true, column: 'Region', distinct: 1 }), 'Table: Orders (1 matching row)   Column: Region (1 distinct value)')
-  assert.equal(tableStatusText({ table: 'Orders', rows: 1, tableRows: 1, filtered: false, column: 'Region', distinct: null }), 'Table: Orders (1 row)   Column: Region')
+  assert.equal(tableStatusText({ table: 'Orders', rows: 1, tableRows: null, filtered: true, column: 'Region', distinct: 1 }), 'Tabla: Orders (1 fila coincidente)   Columna: Region (1 valor distinto)')
+  assert.equal(tableStatusText({ table: 'Orders', rows: 1, tableRows: 1, filtered: false, column: 'Region', distinct: null }), 'Tabla: Orders (1 fila)   Columna: Region')
 })
 
 test('Copy text is tab-separated with Excel quoting', () => {

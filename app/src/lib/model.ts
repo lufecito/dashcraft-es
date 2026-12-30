@@ -18,6 +18,7 @@ import type {
   TableDto,
 } from './bindings.ts'
 import { captionOf, displayFolderOf, type Translations } from './translations.ts'
+import { t } from './i18n.ts'
 
 /** A loaded document: the summary from `open_document` plus every pane's data. */
 export interface LoadedDocument {
@@ -169,14 +170,18 @@ export function treeTables(tree: ModelTreeDto, query: string, showHidden: boolea
 /** Tooltip text: the source name when it differs from the display name, then extra lines. */
 export function nameTooltip(name: string, source: string | null | undefined, ...extra: Array<string | null | undefined>): string {
   const lines: string[] = []
-  if (source && source !== name) lines.push(`Source: ${source}`)
+  if (source && source !== name) lines.push(t('model.tooltip.source', { source }))
   for (const e of extra) if (e) lines.push(e)
   return lines.join('\n')
 }
 
 /** Tooltip of a projected field: display name, model reference and role. */
 export function fieldTooltip(f: FieldDto): string {
-  return [`${f.role}: ${f.displayName}`, `Source: ${f.sourceName}`, f.aggregation ? `Aggregation: ${f.aggregation}` : '']
+  return [
+    `${f.role}: ${f.displayName}`,
+    t('model.tooltip.source', { source: f.sourceName }),
+    f.aggregation ? t('model.tooltip.aggregation', { aggregation: f.aggregation }) : '',
+  ]
     .filter(Boolean)
     .join('\n')
 }
@@ -210,18 +215,18 @@ export function findHierarchy(tree: ModelTreeDto, id: number): { table: TableDto
 }
 
 export const CARDINALITY: Record<RelationshipCardinality, { short: string; long: string }> = {
-  manyToOne: { short: '*:1', long: 'Many to one' },
-  oneToMany: { short: '1:*', long: 'One to many' },
-  oneToOne: { short: '1:1', long: 'One to one' },
-  manyToMany: { short: '*:*', long: 'Many to many' },
-  unknown: { short: '?', long: 'Unknown cardinality' },
+  manyToOne: { short: '*:1', long: t('model.cardinality.manyToOne') },
+  oneToMany: { short: '1:*', long: t('model.cardinality.oneToMany') },
+  oneToOne: { short: '1:1', long: t('model.cardinality.oneToOne') },
+  manyToMany: { short: '*:*', long: t('model.cardinality.manyToMany') },
+  unknown: { short: '?', long: t('model.cardinality.unknown') },
 }
 
 export const CROSS_FILTER: Record<CrossFilterDirection, string> = {
-  single: 'Single direction',
-  both: 'Both directions',
-  automatic: 'Automatic',
-  unknown: 'Unknown direction',
+  single: t('model.crossFilter.single'),
+  both: t('model.crossFilter.both'),
+  automatic: t('model.crossFilter.automatic'),
+  unknown: t('model.crossFilter.unknown'),
 }
 
 /** DAX table reference: `Orders`, `'Web Sessions'`. */
@@ -262,51 +267,56 @@ export function queryItems(tree: ModelTreeDto): QueryItem[] {
       name: e.name,
       section: e.isParameter ? 'Parameters' : e.language === 'm' ? 'M queries' : 'Other',
       subtitle: e.isParameter
-        ? `Parameter${e.parameterType ? ` · ${e.parameterType}` : ''}`
-        : `Shared ${e.language === 'm' ? 'M' : e.language.toUpperCase()} expression`,
+        ? `${t('queries.items.parameter')}${e.parameterType ? ` · ${e.parameterType}` : ''}`
+        : t('queries.items.sharedExpression', { language: e.language === 'm' ? 'M' : e.language.toUpperCase() }),
       language: e.language,
       code: e.expression,
     })
   }
-  for (const t of tree.tables) {
-    for (const p of t.partitions) {
+  for (const table of tree.tables) {
+    for (const p of table.partitions) {
       if (p.kind === 'calculated') continue
       items.push({
         id: p.id,
-        name: t.partitions.length > 1 ? `${t.name} · ${p.name}` : t.name,
+        name: table.partitions.length > 1 ? `${table.name} · ${p.name}` : table.name,
         section: p.kind === 'm' ? 'M queries' : 'Other',
-        subtitle: `${p.kind === 'm' ? 'M partition' : `${p.sourceType} partition`} of ${t.name} · ${p.mode}`,
+        subtitle:
+          p.kind === 'm'
+            ? t('queries.items.mPartition', { table: table.name, mode: p.mode })
+            : t('queries.items.sourcePartition', { sourceType: p.sourceType, table: table.name, mode: p.mode }),
         language: p.kind === 'm' ? 'm' : 'text',
         code: p.expression ?? '',
       })
     }
-    if (t.expression != null) {
+    if (table.expression != null) {
       items.push({
-        id: t.id,
-        name: t.name,
+        id: table.id,
+        name: table.name,
         section: 'Calculated tables (DAX)',
-        subtitle: 'Calculated table',
+        subtitle: t('queries.items.calculatedTable'),
         language: 'dax',
-        code: t.expression,
+        code: table.expression,
       })
     }
-    for (const m of t.measures) {
+    for (const m of table.measures) {
       items.push({
         id: m.id,
         name: m.name,
         section: 'Measures (DAX)',
-        subtitle: `Measure in ${t.name}${m.formatString ? ` · format ${m.formatString}` : ''}`,
+        subtitle: m.formatString
+          ? t('queries.items.measureInFormat', { table: table.name, format: m.formatString })
+          : t('queries.items.measureIn', { table: table.name }),
         language: 'dax',
         code: m.expression,
       })
     }
-    for (const c of t.columns) {
+    for (const c of table.columns) {
       if (c.kind !== 'calculated' || c.expression == null) continue
       items.push({
         id: c.id,
-        name: `${t.name}[${c.name}]`,
+        name: `${table.name}[${c.name}]`,
         section: 'Calculated columns (DAX)',
-        subtitle: `Calculated column · ${c.dataType}`,
+        subtitle: t('queries.items.calculatedColumn', { type: c.dataType }),
         language: 'dax',
         code: c.expression,
       })

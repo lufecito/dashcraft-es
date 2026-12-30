@@ -2,6 +2,7 @@
   import Icon from './Icon.svelte'
   import Modal from './Modal.svelte'
   import type { TableDto } from '../lib/bindings'
+  import { t } from '../lib/i18n'
   import { dateColumnOptions, dateTableChange, dateTableDraft, dateTableSummary, isDateTable, markedDateColumn, type DateTableDraft } from '../lib/modeling'
   import type { DateTableValidationOut } from '../lib/ops.gen'
 
@@ -79,7 +80,7 @@
   }
 </script>
 
-<Modal title="Mark as date table" width={520} {onclose}>
+<Modal title={t('dialogs.date.title')} width={520} {onclose}>
   <form
     id="date-table-form"
     aria-busy={busy || checking}
@@ -89,25 +90,24 @@
     }}
   >
     <p class="intro">
-      Choose the column that holds the dates of <strong>{table.name}</strong>. It must be a date or date/time column with one row per day: no blanks, no repeated dates, no missing
-      days between its first and last date, and the same time of day on every row.
+      {t('dialogs.date.introBefore')}<strong>{table.name}</strong>{t('dialogs.date.introAfter')}
     </p>
     <label class="switch">
       <input type="checkbox" role="switch" bind:checked={draft.mark} aria-describedby="date-table-state" />
-      <span>Mark as date table</span>
-      <span id="date-table-state" class="muted">{draft.mark ? 'On' : 'Off'}</span>
+      <span>{t('dialogs.date.mark')}</span>
+      <span id="date-table-state" class="muted">{draft.mark ? t('dialogs.date.on') : t('dialogs.date.off')}</span>
     </label>
     {#if draft.mark}
       <div class="field">
-        <label for="date-table-column">Choose a date column</label>
+        <label for="date-table-column">{t('dialogs.date.chooseColumn')}</label>
         <select id="date-table-column" bind:value={draft.column}>
-          <option value="" disabled>Select a column</option>
-          {#each options as name (name)}<option value={name}>{name}{name === current ? ' (current)' : ''}</option>{/each}
+          <option value="" disabled>{t('dialogs.date.selectColumn')}</option>
+          {#each options as name (name)}<option value={name}>{name}{name === current ? t('dialogs.date.currentSuffix') : ''}</option>{/each}
         </select>
       </div>
       <div class="result" aria-live="polite">
         {#if checking}
-          <p class="muted">Validating…</p>
+          <p class="muted">{t('dialogs.date.validating')}</p>
         {:else if typeof shown === 'string'}
           <p class="invalid" role="alert"><Icon name="error" size={14} /> {shown}</p>
         {:else if shown && shown.valid}
@@ -119,16 +119,16 @@
         {/if}
       </div>
     {:else if isDateTable(table)}
-      <p class="muted">OK unmarks <strong>{table.name}</strong>: it is no longer the model's date table{current ? ` and ${current} is no longer its key` : ''}.</p>
+      <p class="muted">{t('dialogs.date.unmarkBefore')}<strong>{table.name}</strong>{t('dialogs.date.unmarkAfter')}{current ? t('dialogs.date.unmarkKey', { column: current }) : ''}.</p>
     {:else}
-      <p class="muted">{table.name} is not marked as a date table.</p>
+      <p class="muted">{t('dialogs.date.notMarked', { table: table.name })}</p>
     {/if}
     {#if error}<p class="error" role="alert">{error}</p>{/if}
   </form>
   {#snippet footer()}
     <span class="spacer"></span>
-    <button type="submit" form="date-table-form" class="primary" disabled={!ready} title={ready ? undefined : 'Choose a date column that validates first'}>OK</button>
-    <button type="button" onclick={onclose}>Cancel</button>
+    <button type="submit" form="date-table-form" class="primary" disabled={!ready} title={ready ? undefined : t('dialogs.date.validateFirst')}>{t('dialogs.date.ok')}</button>
+    <button type="button" onclick={onclose}>{t('dialogs.date.cancel')}</button>
   {/snippet}
 </Modal>
 

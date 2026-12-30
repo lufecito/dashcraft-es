@@ -7,6 +7,7 @@
 import type { RelationshipDto } from './bindings.ts'
 import type { DiagramOperation, DiagramOut, ModelDiagramOut, TablePlacement } from './ops.gen.ts'
 import type { RelationshipDraft } from './modeling.ts'
+import { t } from './i18n.ts'
 
 /** Power BI Desktop's card width and the card parts' heights, in pixels at 100% zoom. */
 export const CARD_W = 234
@@ -197,10 +198,10 @@ export function addTablesOperation(layout: DiagramOut, tables: string[]): Diagra
 /** Why `name` cannot name a layout (`except`: the layout being renamed), or `null`. */
 export function layoutNameProblem(name: string, layouts: DiagramOut[], except: string | null = null): string | null {
   const n = name.trim()
-  if (n === '') return 'A layout needs a name.'
-  if (n.length > MAX_LAYOUT_NAME) return `A layout name has at most ${MAX_LAYOUT_NAME} characters.`
+  if (n === '') return t('model.layout.nameRequired')
+  if (n.length > MAX_LAYOUT_NAME) return t('model.layout.nameTooLong', { max: MAX_LAYOUT_NAME })
   const other = layouts.find((l) => lower(l.name) === lower(n) && (except === null || lower(l.name) !== lower(except)))
-  return other ? `A layout named '${other.name}' already exists.` : null
+  return other ? t('model.layout.nameExists', { name: other.name }) : null
 }
 
 /** A dragged or dropped column of a card. */

@@ -63,7 +63,7 @@ try {
 
   // Tab indents, Ctrl+M makes it move focus (and back), announced and described.
   await setText(T, line4)
-  check('the editor describes what Tab does', /Tab indents; Ctrl\+M makes Tab move focus/.test(await evaluate(description)), await evaluate(description))
+  check('the editor describes what Tab does', /Tab indenta; Ctrl\+M hace que Tab mueva el foco/.test(await evaluate(description)), await evaluate(description))
   await key('Tab', 'Tab', 9)
   s = await state()
   check('Tab indents to the next tab stop', s.text === `${T.slice(0, line4)}    x` && s.start === line4 + 4, show(s))
@@ -71,15 +71,15 @@ try {
   s = await state()
   check('Shift+Tab outdents', s.text === T && s.start === line4, show(s))
   await key('m', 'KeyM', 77, CTRL)
-  check('Ctrl+M is announced', await waitFor(`${statusText}.includes('Tab now moves focus')`, 3000), await evaluate(statusText))
-  check('the description follows Ctrl+M', /Tab moves focus; Ctrl\+M makes Tab indent/.test(await evaluate(description)), await evaluate(description))
+  check('Ctrl+M is announced', await waitFor(`${statusText}.includes('Tab ahora mueve el foco')`, 3000), await evaluate(statusText))
+  check('the description follows Ctrl+M', /Tab mueve el foco; Ctrl\+M hace que Tab indente/.test(await evaluate(description)), await evaluate(description))
   await key('Tab', 'Tab', 9)
   await sleep(100)
   const away = await evaluate(`({ left: document.activeElement !== ${bar}, to: document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.tagName, text: ${bar}.value })`)
   check('after Ctrl+M, Tab moves focus and leaves the text alone', away.left && away.text === T, show(away))
   await evaluate(`${bar}.focus(), true`)
   await key('m', 'KeyM', 77, CTRL)
-  check('Ctrl+M again brings Tab back to indenting', await waitFor(`${statusText}.includes('Tab now inserts indentation')`, 3000))
+  check('Ctrl+M again brings Tab back to indenting', await waitFor(`${statusText}.includes('Tab ahora inserta sangría')`, 3000))
 
   // Ctrl+] and Ctrl+[ indent and outdent the selected lines.
   await setText(T, line2 + 2, line3 + 2)

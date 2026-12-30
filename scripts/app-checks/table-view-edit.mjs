@@ -63,9 +63,9 @@ try {
   await waitFor(`!!${tableRow('Stores')}`)
   await evaluate(`${tableRow('Stores')}.querySelector('.label').click(), true`)
   check('Table view shows Stores', await waitFor(`!!${header('Region')} && ${cells('Region')}?.[0] != null`, 15000))
-  const plain = await waitFor(`/^Table: Stores \\([\\d,]+ rows?\\)/.test(${statusText}) && ${statusText}`, 10000)
+  const plain = await waitFor(`/^Tabla: Stores \\([\\d.]+ filas?\\)/.test(${statusText}) && ${statusText}`, 10000)
   check('the status bar counts the rows', plain, await evaluate(statusText))
-  const total = Number((plain || '').match(/\(([\d,]+) row/)?.[1]?.replaceAll(',', '') ?? NaN)
+  const total = Number((plain || '').match(/\(([\d.]+) fila/)?.[1]?.replaceAll('.', '') ?? NaN)
 
   // Header menu: sort.
   check('the header menu opens', await openMenu('Region'))
@@ -81,12 +81,12 @@ try {
 
   // Header menu: hide and unhide.
   await openMenu('Region')
-  check('a shown column offers "Hide in report view"', (await evaluate(`${action('hide')}.textContent.trim()`)) === 'Hide in report view')
+  check('a shown column offers "Hide in report view"', (await evaluate(`${action('hide')}.textContent.trim()`)) === 'Ocultar en la vista de informe')
   await evaluate(`${action('hide')}.click(), true`)
   check('Hide marks the column hidden', await waitFor(`${header('Region')}?.classList.contains('hidden-col')`, 10000))
   check('the document is modified', (await evaluate(title)).includes('*'))
   await openMenu('Region')
-  check('a hidden column offers Unhide', (await evaluate(`${action('hide')}.textContent.trim()`)) === 'Unhide')
+  check('a hidden column offers Unhide', (await evaluate(`${action('hide')}.textContent.trim()`)) === 'Mostrar')
   await evaluate(`${action('hide')}.click(), true`)
   check('Unhide shows it again', await waitFor(`${header('Region')} && !${header('Region')}.classList.contains('hidden-col')`, 10000))
 
@@ -125,19 +125,19 @@ try {
   await evaluate(`${menuItem('Store ID')}.click(), true`)
   const sorted = await waitFor(`${ribbonButton('Ordenar por columna')}?.title.startsWith('Ordenado por Store ID') && ${ribbonButton('Ordenar por columna')}.title`, 10000)
   check('Store Name is sorted by Store ID', sorted, await evaluate(`${ribbonButton('Ordenar por columna')}?.title`))
-  await undo('sort by column')
+  await undo('columna de orden')
   check('Undo removes the sort-by column', await waitFor(`!${ribbonButton('Ordenar por columna')}?.title.startsWith('Ordenado por')`, 10000))
 
   // Statistics of the filtered rows.
   await evaluate(`(() => { const i = document.querySelector('.table-view .filter-bar input'); i.focus(); i.value = ${js(`"Region" = 'West'`)}; i.dispatchEvent(new Event('input', { bubbles: true })); return true })()`)
   await key('Enter', 'Enter', 13)
   // The counts change once the filtered rows arrive (never "n of n" while they load).
-  const filtered = await waitFor(`(() => { const m = ${statusText}.match(/^Table: Stores \\(([\\d,]+) of ([\\d,]+) rows\\)/); return m && Number(m[1].replaceAll(',', '')) < Number(m[2].replaceAll(',', '')) && ${statusText} })()`, 10000)
-  const [kept, of] = (filtered || '').match(/\(([\d,]+) of ([\d,]+) rows\)/)?.slice(1).map((n) => Number(n.replaceAll(',', ''))) ?? []
+  const filtered = await waitFor(`(() => { const m = ${statusText}.match(/^Tabla: Stores \\(([\\d.]+) de ([\\d.]+) filas\\)/); return m && Number(m[1].replaceAll('.', '')) < Number(m[2].replaceAll('.', '')) && ${statusText} })()`, 10000)
+  const [kept, of] = (filtered || '').match(/\(([\d.]+) de ([\d.]+) filas\)/)?.slice(1).map((n) => Number(n.replaceAll('.', ''))) ?? []
   check('the status bar counts the filtered rows of all rows', filtered && kept < of && of === total, filtered || (await evaluate(statusText)))
   await selectColumn('Region')
-  const distinct = await waitFor(`${statusText}.includes('Column: Region (') && ${statusText}`, 10000)
-  check('the distinct values are those of the filtered rows', distinct?.includes('Column: Region (1 distinct value)'), distinct)
+  const distinct = await waitFor(`${statusText}.includes('Columna: Region (') && ${statusText}`, 10000)
+  check('the distinct values are those of the filtered rows', distinct?.includes('Columna: Region (1 valor distinto)'), distinct)
   await openMenu('Region')
   check('Clear filter is enabled on a column the filter names', await evaluate(`${action('clearFilter')}.disabled === false`))
   await evaluate(`${action('clearFilter')}.click(), true`)
@@ -168,7 +168,7 @@ try {
   for (let i = start + 1; start >= 0 && i < lines.length && lines[i].startsWith('\t\t'); i++) body.push(lines[i])
   check('Stores.tmdl has the new data type', body.includes('\t\tdataType: string'), body.join(' | '))
 
-  await undo("data type of column 'Square Feet'")
+  await undo("tipo de datos de la columna 'Square Feet'")
   check('Undo restores the number column', await waitFor(`${header('Square Feet')}?.classList.contains('num') && ${ribbonSelect('Tipo de datos')}?.value === 'int64'`, 15000), await evaluate(message))
   const restored = await evaluate(cells('Square Feet'))
   check('and its values', JSON.stringify(restored) === JSON.stringify(before), `${JSON.stringify(before?.slice(0, 3))} / ${JSON.stringify(restored?.slice(0, 3))}`)

@@ -4,6 +4,7 @@
   import Menu from './shell/Menu.svelte'
   import type { MenuItem } from '../lib/shell'
   import type { EnterDataTypeParam } from '../lib/ops.gen'
+  import { t, type MessageKey } from '../lib/i18n'
   import {
     TYPE_OPTIONS,
     addColumn,
@@ -20,7 +21,6 @@
     renameColumn,
     setCell,
     setColumnType,
-    typeLabel,
     type EnterDataGrid,
     type Move,
   } from '../lib/enterData'
@@ -61,6 +61,19 @@
   let busy = $state(false)
   let menu = $state<{ items: MenuItem[]; x: number; y: number } | null>(null)
   let body = $state<HTMLDivElement | null>(null)
+
+  const TYPE_KEYS: Record<EnterDataTypeParam, MessageKey> = {
+    text: 'dialogs.type.text',
+    wholeNumber: 'dialogs.type.wholeNumber',
+    decimalNumber: 'dialogs.type.decimalNumber',
+    fixedDecimalNumber: 'dialogs.type.fixedDecimalNumber',
+    percentage: 'dialogs.type.percentage',
+    dateTime: 'dialogs.type.dateTime',
+    date: 'dialogs.type.date',
+    time: 'dialogs.type.time',
+    trueFalse: 'dialogs.type.trueFalse',
+  }
+  const typeLabel = (type: EnterDataTypeParam) => t(TYPE_KEYS[type])
 
   async function focusCell(row: number, column: number) {
     await tick()
@@ -127,15 +140,15 @@
     const items: MenuItem[] = []
     if (column !== null) {
       const label = grid.columns[column]?.name ?? ''
-      items.push({ label: `Rename column '${label}'`, onclick: () => void startRename(column) })
+      items.push({ label: t('dialogs.enterData.renameColumn', { column: label }), onclick: () => void startRename(column) })
       items.push({
-        label: `Delete column '${label}'`,
+        label: t('dialogs.enterData.deleteColumn', { column: label }),
         enabled: grid.columns.length > 1,
-        title: grid.columns.length > 1 ? undefined : 'A table needs at least one column',
+        title: grid.columns.length > 1 ? undefined : t('dialogs.enterData.needColumn'),
         onclick: () => edit(deleteColumn(grid, column)),
       })
     }
-    if (row !== null) items.push({ label: `Delete row ${row + 1}`, onclick: () => edit(deleteRow(grid, row)) })
+    if (row !== null) items.push({ label: t('dialogs.enterData.deleteRow', { row: row + 1 }), onclick: () => edit(deleteRow(grid, row)) })
     menu = { items, x: event.clientX, y: event.clientY }
   }
 
@@ -162,16 +175,16 @@
 <Modal {title} width={820} {onclose}>
   <div class="content" bind:this={body}>
     <div class="scroller">
-      <table aria-label="Table data">
+      <table aria-label={t('dialogs.enterData.tableLabel')}>
         <thead>
           <tr>
-            <th class="corner" scope="col"><span class="sr-only">Row</span></th>
+            <th class="corner" scope="col"><span class="sr-only">{t('dialogs.enterData.row')}</span></th>
             {#each grid.columns as column, ci (ci)}
               <th scope="col" class="column" oncontextmenu={(e) => openMenu(e, null, ci)}>
                 {#if renaming === ci}
                   <input
                     class="header-name"
-                    aria-label="Column name"
+                    aria-label={t('dialogs.enterData.columnName')}
                     value={column.name}
                     onkeydown={(e) => {
                       if (e.key === 'Enter') {
@@ -187,15 +200,15 @@
                     onblur={(e) => finishRename(ci, e.currentTarget.value)}
                   />
                 {:else}
-                  <button class="header" title="Double-click to rename; right-click for more" ondblclick={() => void startRename(ci)} onkeydown={(e) => e.key === 'F2' && void startRename(ci)}>{column.name}</button>
+                  <button class="header" title={t('dialogs.enterData.headerTitle')} ondblclick={() => void startRename(ci)} onkeydown={(e) => e.key === 'F2' && void startRename(ci)}>{column.name}</button>
                 {/if}
-                <select aria-label={`Data type of ${column.name}`} value={column.type ?? ''} onchange={(e) => chooseType(ci, e.currentTarget.value)}>
-                  <option value="">Auto: {typeLabel(columnType(grid, ci))}</option>
-                  {#each TYPE_OPTIONS as o (o.value)}<option value={o.value}>{o.label}</option>{/each}
+                <select aria-label={t('dialogs.enterData.dataTypeOf', { column: column.name })} value={column.type ?? ''} onchange={(e) => chooseType(ci, e.currentTarget.value)}>
+                  <option value="">{t('dialogs.enterData.autoType', { type: typeLabel(columnType(grid, ci)) })}</option>
+                  {#each TYPE_OPTIONS as o (o.value)}<option value={o.value}>{typeLabel(o.value)}</option>{/each}
                 </select>
               </th>
             {/each}
-            <th class="add" scope="col"><button title="Add a column" aria-label="Add a column" onclick={newColumn}>*</button></th>
+            <th class="add" scope="col"><button title={t('dialogs.enterData.addColumn')} aria-label={t('dialogs.enterData.addColumn')} onclick={newColumn}>*</button></th>
           </tr>
         </thead>
         <tbody>
@@ -207,7 +220,7 @@
                   <input
                     data-row={ri}
                     data-col={ci}
-                    aria-label={`Row ${ri + 1}, ${grid.columns[ci]?.name ?? ''}`}
+                    aria-label={t('dialogs.enterData.cellLabel', { row: ri + 1, column: grid.columns[ci]?.name ?? '' })}
                     value={cell}
                     oninput={(e) => edit(setCell(grid, ri, ci, e.currentTarget.value))}
                     onkeydown={(e) => keydown(e, ri, ci)}
@@ -219,28 +232,28 @@
             </tr>
           {/each}
           <tr>
-            <th scope="row" class="number"><button title="Add a row" aria-label="Add a row" onclick={newRow}>*</button></th>
+            <th scope="row" class="number"><button title={t('dialogs.enterData.addRow')} aria-label={t('dialogs.enterData.addRow')} onclick={newRow}>*</button></th>
             <td class="filler" colspan={grid.columns.length + 1}></td>
           </tr>
         </tbody>
       </table>
     </div>
     <div class="name">
-      <label for="enter-data-name">Name:</label>
-      <input id="enter-data-name" bind:value={name} disabled={!nameEditable} title={nameEditable ? undefined : 'Rename the table in the Data pane'} />
+      <label for="enter-data-name">{t('dialogs.enterData.name')}</label>
+      <input id="enter-data-name" bind:value={name} disabled={!nameEditable} title={nameEditable ? undefined : t('dialogs.enterData.renameInDataPane')} />
       <span class="spacer"></span>
-      <button class="secondary" title="The first row becomes the column names" onclick={() => edit(promoteHeaders(grid))}>Use first row as headers</button>
+      <button class="secondary" title={t('dialogs.enterData.useFirstRow')} onclick={() => edit(promoteHeaders(grid))}>{t('dialogs.enterData.useFirstRow')}</button>
     </div>
     {#if error}<p class="error" role="alert">{error}</p>{/if}
   </div>
   {#snippet footer()}
-    <button class="primary" onclick={() => void submit()} aria-disabled={busy}>{busy ? 'Loading…' : 'Load'}</button>
-    <button onclick={onclose}>Cancel</button>
+    <button class="primary" onclick={() => void submit()} aria-disabled={busy}>{busy ? t('dialogs.enterData.loading') : t('dialogs.enterData.load')}</button>
+    <button onclick={onclose}>{t('dialogs.enterData.cancel')}</button>
   {/snippet}
 </Modal>
 
 {#if menu}
-  <Menu items={menu.items} x={menu.x} y={menu.y} label="Grid" onclose={() => (menu = null)} />
+  <Menu items={menu.items} x={menu.x} y={menu.y} label={t('dialogs.enterData.gridMenu')} onclose={() => (menu = null)} />
 {/if}
 
 <style>

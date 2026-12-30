@@ -7,6 +7,7 @@
   import { onMount, tick, untrack } from 'svelte'
   import Icon from './Icon.svelte'
   import Markdown from './ai/Markdown.svelte'
+  import { t, type MessageKey } from '../lib/i18n'
   import type { IconName } from '../lib/icons'
   import type { DaxCompletionItemOut, DaxCompletionKind, DaxSignatureOut } from '../lib/ops.gen'
   import {
@@ -130,10 +131,15 @@
   const problemText = $derived.by(() => {
     if (!problem) return ''
     const { line, column } = lineColumn(value, problem.start, 1)
-    const more = problems.length > 1 ? ` (${problems.length} problems)` : ''
-    return `${problem.severity === 'error' ? 'Error' : 'Warning'} at line ${line + 1}, column ${column + 1}: ${problem.message}${more}`
+    const more = problems.length > 1 ? t('editors.problem.more', { count: problems.length }) : ''
+    return t(problem.severity === 'error' ? 'editors.problem.error' : 'editors.problem.warning', {
+      line: line + 1,
+      column: column + 1,
+      message: problem.message,
+      more,
+    })
   })
-  const keysText = $derived(readonly ? '' : tabMovesFocus ? 'Tab moves focus; Ctrl+M makes Tab indent.' : 'Tab indents; Ctrl+M makes Tab move focus.')
+  const keysText = $derived(readonly ? '' : tabMovesFocus ? t('editors.keys.tabFocus') : t('editors.keys.tabIndent'))
   const describedBy = $derived([describedby, problemText ? problemId : null, signature ? signatureId : null, tip ? tipId : null, keysText ? keysId : null].filter(Boolean).join(' ') || undefined)
 
   const KIND_ICONS: Record<DaxCompletionKind, IconName> = {
@@ -286,13 +292,13 @@
     if (!out || current() !== text) return
     if (out.items.length === 0) {
       completion = null
-      if (explicit) status = 'No suggestions'
+      if (explicit) status = t('editors.status.noSuggestions')
       return
     }
     const opening = completion === null
     completion = { start: out.start.utf16Offset + at, end: out.end.utf16Offset + at, items: out.items }
     active = 0
-    if (opening) status = `${out.items.length}${out.incomplete ? '+' : ''} suggestions: Up and Down to choose, Enter or Tab to insert`
+    if (opening) status = t('editors.status.suggestions', { count: `${out.items.length}${out.incomplete ? '+' : ''}` })
   }
 
   async function requestSignature() {
@@ -326,7 +332,7 @@
     }
     if (!markdown && here.length === 0) {
       tip = null
-      if (!point) status = 'Nothing to describe here'
+      if (!point) status = t('editors.status.nothingToDescribe')
       return
     }
     const p = point ?? pointOf(offset)
@@ -395,7 +401,7 @@
     replace(edit.from, edit.to, edit.text)
     editor.setSelectionRange(edit.caret, edit.caret)
     caret = edit.caret
-    status = `Inserted ${item.label}`
+    status = t('editors.status.inserted', { label: item.label })
     if (item.insertText.endsWith('(')) void requestSignature()
   }
 
@@ -404,24 +410,24 @@
     const text = current()
     const at = exprStart(text)
     if (at == null) {
-      status = 'Write the formula as Name = expression to format it.'
+      status = t('editors.status.formatNeedsName')
       return
     }
     const out = await service.format(text.slice(at))
     if (current() !== text) return
     if (!out.ok) {
-      status = `Not formatted: ${out.error}`
+      status = t('editors.status.notFormatted', { error: out.error })
       return
     }
     const next = withFormatted(text, at, out.text)
     if (next === text) {
-      status = 'Already formatted'
+      status = t('editors.status.alreadyFormatted')
       return
     }
     replace(0, text.length, next)
     editor.setSelectionRange(0, 0)
     editor.scrollTop = 0
-    status = 'Formatted'
+    status = t('editors.status.formatted')
     onformat?.()
   }
 
@@ -446,7 +452,7 @@
         return true
       case 'toggleTabFocus':
         tabMovesFocus = tabFocus.on = !tabMovesFocus
-        status = tabMovesFocus ? 'Tab now moves focus' : 'Tab now inserts indentation'
+        status = tabMovesFocus ? t('editors.status.tabNowFocus') : t('editors.status.tabNowIndent')
         return true
       case 'tab':
       case 'shiftTab':
@@ -658,6 +664,13 @@
     chord = false
     closePopups()
   }
+
+  const KIND_LABELS: Record<string, MessageKey> = {
+    function: 'editors.kind.function',
+    userFunction: 'editors.kind.userFunction',
+    keyword: 'editors.kind.keyword',
+  }
+  const kindLabel = (kind: string) => (kind in KIND_LABELS ? t(KIND_LABELS[kind]) : kind)
 </script>
 
 <div class="editor" class:invalid>
@@ -699,12 +712,12 @@
 {#if completion}
   {@const p = pointOf(completion.start)}
   <div class="suggest" style:left={`${Math.max(4, p.x - 26)}px`} style:top={`${p.y + LINE + 2}px`}>
-    <ul id={listId} role="listbox" aria-label="Suggestions" tabindex="-1" onmousedown={listPointer}>
+    <ul id={listId} role="listbox" aria-label={t('editors.suggestions.label')} tabindex="-1" onmousedown={listPointer}>
       {#each completion.items as item, i (i)}
         <li id={`${listId}-${i}`} role="option" aria-selected={i === active} class:active={i === active} data-index={i}>
           <Icon name={KIND_ICONS[item.kind]} size={14} />
           <span class="label">{item.label}</span>
-          <span class="detail">{item.kind === 'function' || item.kind === 'userFunction' || item.kind === 'keyword' ? item.kind : (item.table ?? item.detail)}</span>
+          <span class="detail">{item.kind === 'function' || item.kind === 'userFunction' || item.kind === 'keyword' ? kindLabel(item.kind) : (item.table ?? item.detail)}</span>
         </li>
       {/each}
     </ul>
@@ -721,7 +734,7 @@
   <div class="signature" id={signatureId} role="tooltip" style:left={`${Math.max(4, signature.x - 26)}px`} style:top={`${signature.y - 4}px`}>
     <div class="sig-label">{sigParts[0]}<strong>{sigParts[1]}</strong>{sigParts[2]}</div>
     {#if signature.sig.description}<div class="sig-doc">{signature.sig.description}</div>{/if}
-    {#if !signature.sig.supported}<div class="sig-doc">DashCraft cannot evaluate {signature.sig.function} yet.</div>{/if}
+    {#if !signature.sig.supported}<div class="sig-doc">{t('editors.signature.unsupported', { function: signature.sig.function })}</div>{/if}
   </div>
 {/if}
 

@@ -56,7 +56,8 @@ app/
     lib/i18n.ts        Spanish interface lookup (`t`, `tCount`, `translateMessage`): static Spanish default,
                        English source fallback, `{name}` interpolation; plain records, no DOM
     lib/i18n/          surface message files (`opening.ts`, `shell.ts`, `ribbon.ts`, `status.ts`,
-                       `report.ts`, `panes.ts`), merged by `catalog.ts`; see "Spanish interface (i18n)" below
+                       `report.ts`, `panes.ts`, `tables.ts`, `model.ts`, `queries.ts`, `dialogs.ts`,
+                       `editors.ts`, `functions.ts`), merged by `catalog.ts`; see "Spanish interface (i18n)" below
   scripts/gen-ops.mjs  runs the ops.gen.ts generator (a pbi-ai test) with or without --write
   tests/markdown.test.ts  the Markdown renderer's escaping tests (`node --test`, part of `npm run check`)
   tests/editing.test.ts   the editing helpers' tests (same runner)
@@ -538,11 +539,17 @@ pluralization in `lib/format.ts`. The report viewer and panes slice covers `Repo
 names), all panes (Bookmarks, Data, Filters, Format, Model explorer, Selection, Visualizations),
 `PropertiesPane` and `PropertyField`, the visual gallery and kind names, drill actions, slicer
 periods and formatting controls (`lib/visuals.ts`, `lib/drillthrough.ts`, `lib/slicerRange.ts`,
-`lib/formatPane.ts`, `lib/formatString.ts`). Tables, model and query views, dialogs, editors, AI
-surfaces and backend diagnostics remain pending in later slices; helper- or backend-provided
-labels (format catalog property and section names, data type labels, table tooltips, undo labels
-outside the formatting controls, backend errors and diagnostics) still come from English domain
-sources.
+`lib/formatPane.ts`, `lib/formatString.ts`). The tables, model, query views and core dialogs slice
+covers `TableView`, `DataGrid`, `ColumnStatsPanel`, `PeopleDialog`, `ModelView`, `DaxQueryView`,
+`MeasuresPanel`, `TmdlView`, `MPreviewPanel`, `QueriesView`, `DaxEditor`, `PowerQueryDialog`,
+`CsvDialog`, `EnterDataDialog`, `RelationshipsDialog` and `DateTableDialog` (labels, tooltips,
+empty and error states and accessible names), plus their helpers (`lib/tableview.ts`,
+`lib/data.ts`, `lib/model.ts`, `lib/diagram.ts`, `lib/powerQuery.ts`, `lib/functions.ts`).
+Advanced editors, AI surfaces and backend diagnostics remain pending in later slices; helper- or
+backend-provided labels still come from English domain sources (data-table, relationship-option
+and dependents helpers in `lib/modeling.ts`, `lib/enterData.ts` and `lib/deletion.ts`,
+`App.svelte` context menus and dialog titles, backend validation/error messages and diagnostics;
+the default layout name `All tables` stays as model data).
 
 ## Architecture: an adapter over the command registry
 

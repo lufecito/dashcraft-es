@@ -3,6 +3,7 @@
   import MPreviewPanel from './MPreviewPanel.svelte'
   import Icon, { type IconName } from '../Icon.svelte'
   import type { ModelTreeDto } from '../../lib/bindings'
+  import { t, type MessageKey } from '../../lib/i18n'
   import { QUERY_SECTIONS, queryItems, type QueryItem, type SelectedId } from '../../lib/model'
 
   // Read-only M queries, parameters and DAX expressions. M evaluation (pbi-m) arrives in M2.
@@ -32,21 +33,29 @@
     'Calculated tables (DAX)': 'calcTable',
     Other: 'queries',
   }
+  const SECTION_LABELS: Record<QueryItem['section'], MessageKey> = {
+    'M queries': 'queries.section.mQueries',
+    Parameters: 'queries.section.parameters',
+    'Measures (DAX)': 'queries.section.measures',
+    'Calculated columns (DAX)': 'queries.section.calculatedColumns',
+    'Calculated tables (DAX)': 'queries.section.calculatedTables',
+    Other: 'queries.section.other',
+  }
 </script>
 
 <div class="queries-view">
-  <nav class="query-list" aria-label="Queries and expressions">
+  <nav class="query-list" aria-label={t('queries.view.navLabel')}>
     <label class="search">
       <Icon name="search" size={14} />
-      <input type="search" placeholder="Filter by name or text" bind:value={filter} aria-label="Filter queries" />
+      <input type="search" placeholder={t('queries.search.filterByText')} bind:value={filter} aria-label={t('queries.view.filterQueries')} />
     </label>
     {#if items.length === 0}
-      <p class="empty-hint">{tree ? 'No M queries or DAX expressions.' : 'Open a file to see its queries.'}</p>
+      <p class="empty-hint">{tree ? t('queries.view.empty') : t('queries.view.openFile')}</p>
     {/if}
     {#each sections as { section, items: sectionItems } (section)}
       {@const shown = sectionItems.filter(visible)}
       {#if shown.length > 0}
-        <h3>{section} <span class="muted">[{shown.length}]</span></h3>
+        <h3>{t(SECTION_LABELS[section])} <span class="muted">[{shown.length}]</span></h3>
         {#each shown as item (item.id)}
           <button class:active={current?.id === item.id} onclick={() => onselect(item.id)} title={item.subtitle}>
             <Icon name={ICONS[item.section]} size={14} />
@@ -72,7 +81,7 @@
         {/key}
       </div>
     {:else}
-      <p class="empty-hint">Nothing selected.</p>
+      <p class="empty-hint">{t('queries.view.nothingSelected')}</p>
     {/if}
   </section>
 </div>

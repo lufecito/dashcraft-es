@@ -38,7 +38,7 @@ try {
   check('typing a name lists suggestions', typed?.includes('COUNTROWS'), typed?.slice(0, 5).join(', '))
   check('the editor points at the active suggestion', await evaluate(`(() => { const t = ${bar}; const id = t.getAttribute('aria-activedescendant'); return !!id && document.getElementById(id)?.getAttribute('aria-selected') === 'true' && t.getAttribute('aria-controls') === document.querySelector('.formula-bar [role="listbox"]').id })()`))
   const status = await evaluate(`[...document.querySelectorAll('.formula-bar [role="status"]')].map((s) => s.textContent).join(' ')`)
-  check('a screen reader hears how many suggestions there are', /suggestions/.test(status), status)
+  check('a screen reader hears how many suggestions there are', /sugerencias/.test(status), status)
 
   const index = await evaluate(`${options}.indexOf('COUNTROWS')`)
   for (let i = 0; i < index; i++) await key('ArrowDown', 'ArrowDown', 40)
@@ -64,7 +64,7 @@ try {
   await typeEach('[Nope]')
   const squiggle = await waitFor(`(() => { const s = [...document.querySelectorAll('.formula-bar .highlight .error')].map((s) => s.textContent).join(''); return s.includes('Nope') && s })()`, 10000)
   check('an unknown measure is squiggled', squiggle === '[Nope]', `${JSON.stringify(squiggle)} in ${JSON.stringify(await evaluate(`${bar}.value`))}`)
-  const described = await waitFor(`(() => { const t = ${bar}; const ids = (t.getAttribute('aria-describedby') ?? '').split(' '); const text = ids.map((id) => document.getElementById(id)?.textContent ?? '').join(' '); return t.getAttribute('aria-invalid') === 'true' && text.includes('Error at line 1, column 62: unknown measure or column') && text })()`, 5000)
+  const described = await waitFor(`(() => { const t = ${bar}; const ids = (t.getAttribute('aria-describedby') ?? '').split(' '); const text = ids.map((id) => document.getElementById(id)?.textContent ?? '').join(' '); return t.getAttribute('aria-invalid') === 'true' && text.includes('Error en la línea 1, columna 62: unknown measure or column') && text })()`, 5000)
   check('the problem is part of the accessible description', described, described || 'not described')
 
   await caretAt(`${bar}.value.indexOf('SUM(') + 1`)

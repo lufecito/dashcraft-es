@@ -1,5 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte'
+  import { t } from '../../lib/i18n'
   import { hasBackend, ops, type MPreviewOut } from '../../lib/ops'
   import {
     buildCellErrorLookup,
@@ -74,7 +75,7 @@
   <div class="toolbar">
     <div class="formula-bar" title={preview?.formula ?? ''}>
       <span class="fx">fx</span>
-      <code class="formula-text">{preview ? preview.formula : 'Select a query step to inspect its formula'}</code>
+      <code class="formula-text">{preview ? preview.formula : t('queries.preview.selectStep')}</code>
     </div>
     <div class="toolbar-actions">
       <button
@@ -83,7 +84,7 @@
         class:active={showSource}
         onclick={() => (showSource = !showSource)}
       >
-        {showSource ? 'Preview' : 'M Script'}
+        {showSource ? t('queries.preview.preview') : t('queries.preview.mScript')}
       </button>
     </div>
   </div>
@@ -91,7 +92,7 @@
   {#if showSource || !hasBackend}
     <div class="source-wrap">
       {#if !hasBackend}
-        <p class="backend-note">Start the app with a live backend to evaluate step previews.</p>
+        <p class="backend-note">{t('queries.preview.backendNote')}</p>
       {/if}
       <CodeView text={code} language="m" />
     </div>
@@ -99,17 +100,17 @@
     <div class="workspace">
       <div class="preview-pane">
         {#if loading && !preview}
-          <p class="status-msg" role="status">Evaluating M step…</p>
+          <p class="status-msg" role="status">{t('queries.preview.evaluating')}</p>
         {:else if previewError}
           <div class="error-banner" role="alert">
-            <strong>Step evaluation failed</strong>
+            <strong>{t('queries.preview.failed')}</strong>
             <p>{previewError}</p>
           </div>
         {:else if preview}
           <div class="status-strip" role="status">
             <span>{previewStatusText(preview)}</span>
             {#if loading}
-              <span class="muted">Updating…</span>
+              <span class="muted">{t('queries.preview.updating')}</span>
             {/if}
           </div>
 
@@ -117,11 +118,11 @@
             {@const cols = preview.columns ?? []}
             {@const tableRows = preview.rows ?? []}
             <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-            <div class="grid-scroll" role="region" aria-label="Step data preview" tabindex="0">
-              <table class="preview-table" aria-label={`Data of step ${steps.find((s) => s.index === activeStepIndex)?.name ?? 'result'}`}>
+            <div class="grid-scroll" role="region" aria-label={t('queries.preview.stepDataLabel')} tabindex="0">
+              <table class="preview-table" aria-label={t('queries.preview.stepAria', { step: steps.find((s) => s.index === activeStepIndex)?.name ?? t('queries.preview.resultFallback') })}>
                 <thead>
                   <tr>
-                    <th class="row-num" scope="col" aria-label="Row number">#</th>
+                    <th class="row-num" scope="col" aria-label={t('queries.preview.rowNumber')}>#</th>
                     {#each cols as col}
                       <th scope="col">
                         <div class="col-head">
@@ -140,8 +141,8 @@
                         {@const cellErr = cellErrorAt(errorLookup, rIdx, col.name)}
                         {#if cellErr}
                           <td class="cell-error" title={`${cellErr.reason}: ${cellErr.message}`}>
-                            <span class="error-pill" aria-hidden="true">Error</span>
-                            <span class="visually-hidden">Error. {cellErr.reason}: {cellErr.message}</span>
+                            <span class="error-pill" aria-hidden="true">{t('queries.measures.error')}</span>
+                            <span class="visually-hidden">{t('queries.preview.cellErrorHidden', { reason: cellErr.reason, message: cellErr.message })}</span>
                           </td>
                         {:else}
                           {@const val = row[cIdx]}
@@ -155,7 +156,7 @@
                 </tbody>
               </table>
               {#if tableRows.length === 0}
-                <p class="empty-rows">This table has {cols.length} column(s) and 0 rows.</p>
+                <p class="empty-rows">{t('queries.preview.emptyTable', { count: cols.length })}</p>
               {/if}
             </div>
           {:else if preview.resultKind === 'record'}
@@ -175,7 +176,7 @@
             </ol>
           {:else if preview.resultKind === 'scalar'}
             <div class="scalar-card">
-              <span class="muted">Scalar result</span>
+              <span class="muted">{t('queries.preview.scalarResult')}</span>
               <code class="scalar-val">{formatPreviewCell(preview.scalar)}</code>
             </div>
           {:else}
@@ -187,13 +188,13 @@
         {/if}
       </div>
 
-      <aside class="steps-rail" aria-label="Applied steps">
+      <aside class="steps-rail" aria-label={t('queries.preview.stepsLabel')}>
         <div class="steps-head">
-          <h4>Applied Steps</h4>
+          <h4>{t('queries.preview.stepsHeading')}</h4>
           <span class="step-count">{steps.length}</span>
         </div>
         {#if steps.length === 0}
-          <p class="steps-empty">No steps parsed yet.</p>
+          <p class="steps-empty">{t('queries.preview.noSteps')}</p>
         {:else}
           <ul class="steps-list">
             {#each steps as step}

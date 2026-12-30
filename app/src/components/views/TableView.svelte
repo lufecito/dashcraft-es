@@ -18,6 +18,7 @@
   import PeopleDialog from './PeopleDialog.svelte'
   import * as backend from '../../lib/backend'
   import type { Cell, Sort, TableDto, TableStatus } from '../../lib/backend'
+  import { t, type MessageKey } from '../../lib/i18n'
   import { csvFallback, quoteIdent, statusHint, statusMessage } from '../../lib/data'
   import { nameTooltip, type SelectedId } from '../../lib/model'
   import * as modeling from '../../lib/modeling'
@@ -210,8 +211,8 @@
   }
 
   function runMenu(action: HeaderAction, c: GridColumn) {
-    const t = table
-    if (!t) return
+    const tbl = table
+    if (!tbl) return
     switch (action) {
       case 'sortAsc':
         sort = { column: c.name, ascending: true }
@@ -233,13 +234,13 @@
         void copyRows(null)
         break
       case 'newMeasure':
-        onnewmeasure(t)
+        onnewmeasure(tbl)
         break
       case 'newColumn':
-        onnewcolumn(t)
+        onnewcolumn(tbl)
         break
       case 'refresh':
-        onrefresh(t.name)
+        onrefresh(tbl.name)
         break
       case 'rename':
         startRename(c)
@@ -249,11 +250,16 @@
         break
       case 'hide': {
         const hidden = menuColumn(c).hidden
-        if (c.id != null) void edit([modeling.columnPatch(c.id, 'isHidden', String(!hidden))], hidden ? `Unhide column '${c.name}'` : `Hide column '${c.name}' in report view`)
+        if (c.id != null) {
+          void edit(
+            [modeling.columnPatch(c.id, 'isHidden', String(!hidden))],
+            hidden ? t('tables.undo.unhideColumn', { column: c.name }) : t('tables.undo.hideColumn', { column: c.name }),
+          )
+        }
         break
       }
       case 'unhideAll':
-        void edit(unhideAllEdits(t), `Unhide all columns of '${t.name}'`)
+        void edit(unhideAllEdits(tbl), t('tables.undo.unhideAll', { table: tbl.name }))
         break
       case 'sortBy':
         // A submenu: the menu stays open.
@@ -280,7 +286,7 @@
 
   function setSortBy(c: GridColumn, value: string) {
     menu = null
-    if (c.id != null) void edit([modeling.columnPatch(c.id, 'sortByColumn', value)], `Change the sort by column of column '${c.name}'`)
+    if (c.id != null) void edit([modeling.columnPatch(c.id, 'sortByColumn', value)], t('tables.undo.sortByColumn', { column: c.name }))
   }
 
   // Copy / Copy table: the rows shown (sorted and filtered), at most COPY_LIMIT of them.
@@ -308,7 +314,7 @@
         headers = only ? [only.name] : p.columns.map((x) => x.name)
         index = only ? p.columns.findIndex((x) => x.name === only.name) : -1
         if (only && index < 0) {
-          onerror(`Column '${only.name}' is not in the table any more`)
+          onerror(t('tables.copy.columnMissing', { column: only.name }))
           return
         }
       }
@@ -318,12 +324,18 @@
     try {
       await navigator.clipboard.writeText(toTsv(headers, rows))
     } catch (e) {
-      onerror(`Could not copy to the clipboard: ${e instanceof Error ? e.message : String(e)}`)
+      onerror(t('tables.copy.failed', { error: e instanceof Error ? e.message : String(e) }))
       return
     }
     const what = only ? `'${only.name}'` : `'${name}'`
-    const n = (x: number) => x.toLocaleString('en-US')
-    onmessage(rows.length < total ? `Copied ${what}: the first ${n(rows.length)} of ${n(total)} rows` : `Copied ${what}: ${n(rows.length)} ${rows.length === 1 ? 'row' : 'rows'}`)
+    const n = (x: number) => x.toLocaleString('es')
+    onmessage(
+      rows.length < total
+        ? t('tables.copy.copiedFirst', { what, rows: n(rows.length), total: n(total) })
+        : rows.length === 1
+          ? t('tables.copy.copiedOne', { what })
+          : t('tables.copy.copiedOther', { what, count: n(rows.length) }),
+    )
   }
 
   // Rename: an input over the column header (Enter or leaving it commits, Esc cancels).
@@ -390,45 +402,46 @@
     if (event instanceof KeyboardEvent ? event.key === 'Escape' : !(event.target as Element | null)?.closest('.column-menu')) menu = null
   }
 
-  const KIND: Record<string, string> = {
-    data: 'Data',
-    calculated: 'Calculated (DAX)',
-    calculatedTableColumn: 'Calculated table',
-    rowNumber: 'Row number',
+  const KIND: Record<string, MessageKey> = {
+    data: 'tables.kind.data',
+    calculated: 'tables.kind.calculated',
+    calculatedTableColumn: 'tables.kind.calculatedTable',
+    rowNumber: 'tables.kind.rowNumber',
   }
+  const kindLabel = (kind: string) => (kind in KIND ? t(KIND[kind]) : kind)
 </script>
 
 <svelte:window onmousedown={closeMenu} onkeydown={closeMenu} />
 
 <div class="table-view">
   {#if !table}
-    <p class="empty-hint">{tables.length === 0 ? 'No tables to show.' : 'Select a table in the Data pane.'}</p>
+    <p class="empty-hint">{tables.length === 0 ? t('tables.empty.noTables') : t('tables.empty.selectTable')}</p>
   {:else}
     {#if table.kind === 'remote'}
-      <p class="banner warn"><Icon name="remote" size={14} /> <span>Remote table: its data lives in the Power BI service and is not available offline.</span></p>
+      <p class="banner warn"><Icon name="remote" size={14} /> <span>{t('tables.banner.remote')}</span></p>
     {:else if lastStatus && lastStatus.state !== 'ok'}
       <div class="banner" class:error={lastStatus.state === 'error'} class:warn={lastStatus.state === 'skipped'} role="status">
         <Icon name={lastStatus.state === 'error' ? 'error' : 'warning'} size={14} />
         <span class="banner-text">
-          <strong>{lastStatus.state === 'error' ? 'Refresh failed' : 'Not refreshed'}:</strong>
+          <strong>{lastStatus.state === 'error' ? t('tables.banner.refreshFailed') : t('tables.banner.notRefreshed')}:</strong>
           {statusMessage(lastStatus)}
           {#if statusHint(lastStatus)}<span class="hint">{statusHint(lastStatus)}</span>{/if}
-          {#if status?.loaded}<span class="hint">Showing the data loaded earlier.</span>{/if}
+          {#if status?.loaded}<span class="hint">{t('tables.banner.previousData')}</span>{/if}
         </span>
         {#if csvFallback(lastStatus) && table}
           {@const name = table.name}
-          <button class="tool" onclick={() => onloadcsv(name, statusMessage(lastStatus))} disabled={refreshing}><Icon name="csv" size={14} /> Load CSV manually…</button>
+          <button class="tool" onclick={() => onloadcsv(name, statusMessage(lastStatus))} disabled={refreshing}><Icon name="csv" size={14} /> {t('tables.banner.loadCsv')}</button>
         {/if}
       </div>
     {:else if status && !status.loaded}
       <p class="banner">
         <Icon name="info" size={14} />
-        <span>No data loaded yet. Use <strong>Refresh</strong> to run the table's queries{status.canLoadCsv ? ', or load a CSV' : ''}.</span>
+        <span>{t('tables.noData.before')}<strong>{t('tables.noData.refresh')}</strong>{status.canLoadCsv ? t('tables.noData.afterCsv') : t('tables.noData.after')}.</span>
       </p>
     {/if}
 
     {#if mode === 'grid'}
-      <div class="filter-bar" title="DashCraft: filter the rows with a SQL WHERE expression">
+      <div class="filter-bar" title={t('tables.filter.title')}>
         <Icon name="filter" size={14} />
         <input
           class="filter mono"
@@ -436,30 +449,30 @@
           type="text"
           spellcheck="false"
           autocomplete="off"
-          placeholder={'SQL filter, e.g. "Region" = \'West\''}
+          placeholder={t('tables.filter.placeholder')}
           bind:value={filterInput}
           onkeydown={filterKey}
-          aria-label="SQL filter (WHERE expression)"
+          aria-label={t('tables.filter.label')}
           aria-describedby="filter-help"
         />
-        <button class="tool" onclick={applyFilter} disabled={filterInput.trim() === appliedFilter} title="Apply the filter (Enter)">Apply</button>
+        <button class="tool" onclick={applyFilter} disabled={filterInput.trim() === appliedFilter} title={t('tables.filter.applyTitle')}>{t('tables.filter.apply')}</button>
         {#if appliedFilter || filterInput}
-          <button class="icon-btn" onclick={clearFilter} title="Clear the filter (Esc)" aria-label="Clear the filter"><Icon name="close" size={12} /></button>
+          <button class="icon-btn" onclick={clearFilter} title={t('tables.filter.clearTitle')} aria-label={t('tables.filter.clear')}><Icon name="close" size={12} /></button>
         {/if}
-        <button class="icon-btn" class:active={helpOpen} onclick={() => (helpOpen = !helpOpen)} title="Filter syntax" aria-label="Filter syntax" aria-expanded={helpOpen}>
+        <button class="icon-btn" class:active={helpOpen} onclick={() => (helpOpen = !helpOpen)} title={t('tables.filter.syntax')} aria-label={t('tables.filter.syntax')} aria-expanded={helpOpen}>
           <Icon name="info" size={14} />
         </button>
         <span class="count muted" aria-live="polite">
           {#if info.loading}<span class="spinner" aria-hidden="true"></span>{/if}
-          {info.totalRows.toLocaleString()} {appliedFilter ? 'matching rows' : 'rows'}
+          {info.totalRows.toLocaleString()} {appliedFilter ? t('tables.filter.matchingRows') : t('tables.filter.rows')}
         </span>
       </div>
       <p id="filter-help" class="help" class:open={helpOpen}>
         {#if helpOpen}
-          A SQL <code>WHERE</code> expression over this table's columns. Quote column names in double quotes
-          (<code>"Product Name"</code>), text in single quotes (<code>'West'</code>). Examples:
+          {t('tables.filter.helpBefore')}<code>WHERE</code>{t('tables.filter.helpAfter')}
+          (<code>"Product Name"</code>){t('tables.filter.helpExamples')}(<code>'West'</code>){t('tables.filter.helpExamplesEnd')}
           <code>"Amount" &gt; 100</code> · <code>"Product Name" LIKE 'A%'</code> · <code>"Owner" IS NULL</code> ·
-          <code>lower("Status") = 'done' AND "Year" IN (2025, 2026)</code>. Insert a column:
+          <code>lower("Status") = 'done' AND "Year" IN (2025, 2026)</code>. {t('tables.filter.helpInsert')}
           {#each info.columns as c (c.name)}
             <button class="col-chip" onclick={() => insertColumn(c.name)}>{c.name}</button>
           {/each}
@@ -500,13 +513,13 @@
         <table class="schema">
           <thead>
             <tr>
-              <th scope="col">Column</th>
-              <th scope="col">Data type</th>
-              <th scope="col">Kind</th>
-              <th scope="col">Source column</th>
-              <th scope="col">Format</th>
-              <th scope="col">Summarize by</th>
-              <th scope="col">Hidden</th>
+              <th scope="col">{t('tables.schema.column')}</th>
+              <th scope="col">{t('tables.schema.dataType')}</th>
+              <th scope="col">{t('tables.schema.kind')}</th>
+              <th scope="col">{t('tables.schema.sourceColumn')}</th>
+              <th scope="col">{t('tables.schema.format')}</th>
+              <th scope="col">{t('tables.schema.summarizeBy')}</th>
+              <th scope="col">{t('tables.schema.hidden')}</th>
             </tr>
           </thead>
           <tbody>
@@ -518,19 +531,19 @@
                   </button>
                 </td>
                 <td class="mono">{c.dataType}</td>
-                <td>{KIND[c.kind] ?? c.kind}</td>
+                <td>{kindLabel(c.kind)}</td>
                 <td class="mono" class:differs={c.sourceColumn != null && c.sourceColumn !== c.name}>{c.sourceColumn ?? ''}</td>
                 <td class="mono">{c.formatString ?? ''}</td>
                 <td class="mono">{c.summarizeBy ?? ''}</td>
-                <td>{c.hidden ? 'Yes' : ''}</td>
+                <td>{c.hidden ? t('tables.schema.yes') : ''}</td>
               </tr>
             {/each}
             {#each status?.derivedColumns ?? [] as name (name)}
               <tr class="derived-row">
                 <td><strong>{name}</strong></td>
                 <td class="mono">string</td>
-                <td>Derived (session only)</td>
-                <td colspan="4" class="muted">Parse people field</td>
+                <td>{t('tables.kind.derivedShort')}</td>
+                <td colspan="4" class="muted">{t('tables.schema.parsedPeople')}</td>
               </tr>
             {/each}
           </tbody>
@@ -546,7 +559,7 @@
   <div
     class="column-menu"
     role="menu"
-    aria-label={`Column ${c.name}`}
+    aria-label={t('tables.menu.columnLabel', { column: c.name })}
     bind:offsetHeight={menuHeight}
     style:left={`${Math.max(4, Math.min(menu.x, window.innerWidth - 250))}px`}
     style:top={`${Math.max(4, Math.min(menu.y, window.innerHeight - menuHeight - 4))}px`}
@@ -571,7 +584,7 @@
           {#if e.submenu}<Icon name={sortByOpen ? 'chevronUp' : 'chevronDown'} size={10} />{/if}
         </button>
         {#if e.action === 'sortBy' && sortByOpen && c.id != null}
-          <div class="submenu" role="menu" aria-label="Sort by column">
+          <div class="submenu" role="menu" aria-label={t('tables.menu.sortByAria')}>
             {#each sortByChoices(table, { id: c.id }) as o (o.value)}
               <button role="menuitemradio" aria-checked={o.checked} data-sort-by={o.value} onclick={() => setSortBy(c, o.value)}>
                 <span class="check">{#if o.checked}<Icon name="check" size={12} />{/if}</span>
@@ -593,7 +606,7 @@
       type="text"
       spellcheck="false"
       autocomplete="off"
-      aria-label={`Rename column ${r.name}`}
+      aria-label={t('tables.rename.label', { column: r.name })}
       aria-invalid={r.error != null}
       readonly={r.busy}
       value={r.value}

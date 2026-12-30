@@ -4,6 +4,7 @@
 import type { ColumnFilter, GridColumn, RefreshReport, TableStatus } from './backend'
 import { daxColumnRef } from './model'
 import type { DiagnosticOut } from './ops'
+import { t, type MessageKey } from './i18n.ts'
 
 /** Data state of a table, for chips and icons. */
 export type TableState = 'notLoaded' | 'ok' | 'partial' | 'error' | 'skipped'
@@ -45,15 +46,15 @@ export type RefreshEvent =
   | { event: 'finished'; durationMs: number; ok: number; failed: number; skipped: number }
 
 /** What to do about an offline blob source, in the app's words (as in the progress events). */
-export const OFFLINE_HINT = 'offline: configure a blob map or Load CSV manually…'
+export const OFFLINE_HINT = t('tables.refresh.offlineHint')
 
 export const REFRESH_KIND_LABEL: Record<string, string> = {
   m: 'Power Query (M)',
-  calculated: 'Calculated (DAX)',
-  pbix: 'Embedded data (PBIX)',
-  cache: 'Local data cache (cache.abf)',
-  manual: 'Loaded from CSV',
-  skipped: 'Skipped',
+  calculated: t('tables.refresh.kind.calculated'),
+  pbix: t('tables.refresh.kind.pbix'),
+  cache: t('tables.refresh.kind.cache'),
+  manual: t('tables.refresh.kind.manual'),
+  skipped: t('tables.refresh.kind.skipped'),
 }
 
 export function kindLabel(kind: string): string {
@@ -97,23 +98,31 @@ export function compactCount(n: number): string {
 }
 
 /** Tooltip of a table status chip. */
-export function tableTooltip(t: TableStatus): string {
-  const lines = [`${t.name}: ${t.loaded ? `${t.rows.toLocaleString()} rows, ${t.columns} columns` : 'no data loaded'}`]
-  const r = t.lastRefresh
+export function tableTooltip(status: TableStatus): string {
+  const lines = [
+    status.loaded
+      ? t('tables.tooltip.tableLoaded', {
+          name: status.name,
+          rows: status.rows.toLocaleString('es'),
+          columns: status.columns,
+        })
+      : t('tables.tooltip.tableNoData', { name: status.name }),
+  ]
+  const r = status.lastRefresh
   if (r) {
-    lines.push(`Last refresh: ${kindLabel(r.kind)}, ${r.durationMs.toLocaleString()} ms`)
+    lines.push(t('tables.tooltip.lastRefresh', { kind: kindLabel(r.kind), ms: r.durationMs.toLocaleString('es') }))
     const message = statusMessage(r.status)
-    if (message) lines.push(`${r.status.state === 'error' ? 'Error' : 'Skipped'}: ${message}`)
+    if (message) lines.push(`${r.status.state === 'error' ? 'Error' : t('tables.refresh.skipped')}: ${message}`)
     const hint = statusHint(r.status)
-    if (hint) lines.push(`Hint: ${hint}`)
+    if (hint) lines.push(t('tables.tooltip.hint', { hint }))
     for (const c of r.columns) {
       const m = statusMessage(c.status)
-      if (m) lines.push(`Column [${c.name}]: ${m}`)
+      if (m) lines.push(t('tables.tooltip.column', { column: c.name, message: m }))
     }
-  } else if (!t.loaded) {
-    lines.push('Refresh to load the data.')
+  } else if (!status.loaded) {
+    lines.push(t('tables.tooltip.refreshToLoad'))
   }
-  if (t.derivedColumns.length > 0) lines.push(`Derived (session only): ${t.derivedColumns.join(', ')}`)
+  if (status.derivedColumns.length > 0) lines.push(t('tables.tooltip.derived', { columns: status.derivedColumns.join(', ') }))
   return lines.join('\n')
 }
 
@@ -123,24 +132,24 @@ export function quoteIdent(name: string): string {
 }
 
 const GRID_KIND_LABEL: Record<GridColumn['kind'], string> = {
-  data: 'Column',
-  calculated: 'Calculated column (DAX)',
-  calculatedTableColumn: 'Calculated table column',
-  rowNumber: 'Row number',
-  derived: 'Derived column (session only)',
-  other: 'Column (not in the model)',
+  data: t('tables.grid.kind.data'),
+  calculated: t('tables.grid.kind.calculated'),
+  calculatedTableColumn: t('tables.grid.kind.calculatedTableColumn'),
+  rowNumber: t('tables.grid.kind.rowNumber'),
+  derived: t('tables.grid.kind.derived'),
+  other: t('tables.grid.kind.other'),
 }
 
 /** Grid header tooltip: kind, source name, data type, format. */
 export function columnTooltip(c: GridColumn): string {
   return [
     `${c.name} — ${GRID_KIND_LABEL[c.kind]}`,
-    c.sourceName && c.sourceName !== c.name ? `Source: ${c.sourceName}` : null,
-    `Type: ${c.dataType}`,
-    c.formatString ? `Format: ${c.formatString}` : null,
-    c.expression ? `Expression: ${c.expression}` : null,
+    c.sourceName && c.sourceName !== c.name ? t('tables.tooltip.source', { source: c.sourceName }) : null,
+    t('tables.tooltip.type', { type: c.dataType }),
+    c.formatString ? t('tables.tooltip.format', { format: c.formatString }) : null,
+    c.expression ? t('tables.tooltip.expression', { expression: c.expression }) : null,
     c.description,
-    'Click to sort · right-click for more',
+    t('tables.tooltip.sortHint'),
   ]
     .filter(Boolean)
     .join('\n')
@@ -154,15 +163,16 @@ export function filterSummary(f: ColumnFilter): string {
 
 /** Display text of a column type (`int64` → `Whole number`). */
 export function dataTypeLabel(dataType: string): string {
-  const labels: Record<string, string> = {
-    string: 'Text',
-    int64: 'Whole number',
-    double: 'Decimal number',
-    decimal: 'Fixed decimal',
-    dateTime: 'Date/time',
-    boolean: 'True/false',
+  const labels: Record<string, MessageKey> = {
+    string: 'tables.datatype.string',
+    int64: 'tables.datatype.int64',
+    double: 'tables.datatype.double',
+    decimal: 'tables.datatype.decimal',
+    dateTime: 'tables.datatype.dateTime',
+    boolean: 'tables.datatype.boolean',
   }
-  return labels[dataType] ?? dataType
+  const key = labels[dataType]
+  return key ? t(key) : dataType
 }
 
 // ---------------------------------------------------------------------------
