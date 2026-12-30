@@ -18,6 +18,8 @@
   <img alt="Status: viewer, early editing" src="https://img.shields.io/badge/status-viewer%2C%20early%20editing-d69e2e?style=flat-square">
 </p>
 
+> **Versión en español.** Este repositorio es la localización al español neutro de la interfaz de DashCraft, derivada de [Jxck-S/dashcraft](https://github.com/Jxck-S/dashcraft). El contenido de los reportes, modelos, expresiones y nombres persistidos no se traducen; las licencias y créditos originales se conservan ([NOTICE](NOTICE)). Instaladores para Windows, Linux y macOS en [Releases](https://github.com/lufecito/dashcraft-es/releases).
+
 <br>
 
 <p align="center">

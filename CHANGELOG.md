@@ -4,6 +4,8 @@ All notable changes to DashCraft (named pbiview before [ADR-0009](docs/adr/0009-
 
 ## [Unreleased]
 
+## [0.7.0-es.1] — 2026-12-30 — Spanish localization
+
 ### Added
 - Spanish interface foundation (opening experience): the desktop app now defaults to neutral Spanish (`<html lang="es">`) for the welcome empty state, Backstage Home and Open, recent files, opening feedback, report empty states and their accessible labels, through a small typed catalog (`app/src/lib/i18n.ts`, `app/src/lib/i18n/opening.ts`) with English source fallback; the DashCraft name, notices, licenses, model culture, report content and command ids are unchanged.
 - Spanish shell and navigation: the title bar and Quick Access Toolbar/search, ribbon tabs, groups, buttons, tooltips and menus, view rail, page tabs, pane chrome, formula bar labels, status bar and data state, the remaining Backstage pages (New/Get data/Import/Publish/Save/Export/Compare/Options/About/Close), DropOverlay, toasts and global status messages now use the neutral Spanish catalog (`app/src/lib/i18n/{shell,ribbon,status}.ts`, `lib/shell.ts`, `lib/ribbon.ts`), with Spanish pluralization in `lib/format.ts`; the DashCraft name, licenses and notices, model culture, report content, format strings and command ids are unchanged.
