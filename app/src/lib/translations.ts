@@ -4,6 +4,7 @@
 // are unit-tested with `node --test`.
 
 import type { CultureOut, TranslatableObjectOut, TranslationKindOut, TranslationOut, TranslationSetParams, ViewAsOut } from './ops.gen.ts'
+import { t } from './i18n.ts'
 
 /** A translated property, as the dialog's grid columns list them. */
 export type TranslationProperty = 'caption' | 'description' | 'displayFolder'
@@ -51,14 +52,14 @@ export function displayFolderOf(translations: Translations | null | undefined, k
 
 /** "Name: Total Sales" for the tooltip of an object shown with its caption (null without one). */
 export function captionTooltip(name: string, caption: string | null): string | null {
-  return caption && caption !== name ? `Name: ${name}` : null
+  return caption && caption !== name ? t('advanced.translations.tooltipName', { name }) : null
 }
 
 /** How the dialog names an object: `Model`, `'Orders'`, `'Orders'[Total Sales]`, `'Date'[Calendar] › Year`. */
 export function objectLabel(o: TranslationRef): string {
   switch (o.kind) {
     case 'model':
-      return 'Model'
+      return t('advanced.translations.kind.model')
     case 'table':
       return `'${o.name}'`
     case 'level':
@@ -70,7 +71,14 @@ export function objectLabel(o: TranslationRef): string {
 
 /** The kind as the dialog shows it. */
 export function kindLabel(kind: TranslationKindOut): string {
-  return { model: 'Model', table: 'Table', column: 'Column', measure: 'Measure', hierarchy: 'Hierarchy', level: 'Level' }[kind]
+  return {
+    model: t('advanced.translations.kind.model'),
+    table: t('advanced.translations.kind.table'),
+    column: t('advanced.translations.kind.column'),
+    measure: t('advanced.translations.kind.measure'),
+    hierarchy: t('advanced.translations.kind.hierarchy'),
+    level: t('advanced.translations.kind.level'),
+  }[kind]
 }
 
 /** The properties an object can have translated (a display folder only for columns, measures and hierarchies). */
@@ -80,7 +88,11 @@ export function propertiesOf(o: Pick<TranslatableObjectOut, 'hasDisplayFolder'>)
 
 /** The property as the grid's column header names it. */
 export function propertyLabel(property: TranslationProperty): string {
-  return { caption: 'Caption', description: 'Description', displayFolder: 'Display folder' }[property]
+  return {
+    caption: t('advanced.translations.prop.caption'),
+    description: t('advanced.translations.prop.description'),
+    displayFolder: t('advanced.translations.prop.displayFolder'),
+  }[property]
 }
 
 /** The translated `property` of `o` in `translations` (`''` when untranslated). */
@@ -150,8 +162,8 @@ export function captionCount(culture: Pick<CultureOut, 'translations'>, objects:
 /** Why `name` cannot be a new culture's name (null when it can): a language tag such as `pt-PT`, not taken. */
 export function cultureNameError(name: string, cultures: readonly Pick<CultureOut, 'name'>[]): string | null {
   const n = name.trim()
-  if (n === '') return 'Enter a culture such as pt-PT'
-  if (!/^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$/.test(n) || n.length > 85) return `'${n}' is not a culture name such as pt-PT or de-DE`
-  if (cultures.some((c) => same(c.name, n))) return `The model already has the culture '${n}'`
+  if (n === '') return t('advanced.translations.enterCulture')
+  if (!/^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$/.test(n) || n.length > 85) return t('advanced.translations.invalidCulture', { name: n })
+  if (cultures.some((c) => same(c.name, n))) return t('advanced.translations.cultureExists', { name: n })
   return null
 }

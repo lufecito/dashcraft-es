@@ -7,13 +7,14 @@
 import { isTauri } from '@tauri-apps/api/core'
 import { commands, events, type Json, type OpErrorDto, type OpsProgress } from './bindings'
 import { makeOps, type OpErrorCode, type OpsId, type OpsOutput, type OpsParams, type OpsResult } from './ops.gen'
+import { t } from './i18n'
 
 export type * from './ops.gen'
 export type { OpsProgress } from './bindings'
 
 export const hasBackend: boolean = isTauri()
 
-export const NO_BACKEND = 'No Rust backend: start the app with `npm run tauri dev`.'
+export const NO_BACKEND = t('ops.noBackend')
 
 /** Error kinds of a registry command, plus `backend` for IPC/framework failures. */
 export type OpsErrorKind = OpErrorCode | 'backend'
@@ -34,24 +35,24 @@ export function describeOpError(error: OpErrorDto): string {
   const m = error.message
   switch (error.code as OpErrorCode) {
     case 'invalidParams':
-      return `Invalid request: ${m}`
+      return t('ops.error.invalidParams', { message: m })
     case 'notFound':
-      return `Not found: ${m}`
+      return t('ops.error.notFound', { message: m })
     case 'unsupported':
-      return `Not supported: ${m}`
+      return t('ops.error.unsupported', { message: m })
     case 'pathDenied':
-      return `Access denied: ${m}`
+      return t('ops.error.pathDenied', { message: m })
     case 'io':
-      return `I/O error: ${m}`
+      return t('ops.error.io', { message: m })
     case 'cancelled':
-      return `Cancelled: ${m}`
+      return t('ops.error.cancelled', { message: m })
     case 'busy':
-      return `Busy: ${m}`
+      return t('ops.error.busy', { message: m })
     case 'conflict':
-      return `Changed on disk: ${m}`
+      return t('ops.error.conflict', { message: m })
     case 'unknownCommand':
     case 'internal':
-      return `Internal error: ${m}`
+      return t('ops.error.internal', { message: m })
     case 'noDocument':
     case 'query':
       return m

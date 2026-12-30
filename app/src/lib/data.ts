@@ -112,7 +112,7 @@ export function tableTooltip(status: TableStatus): string {
   if (r) {
     lines.push(t('tables.tooltip.lastRefresh', { kind: kindLabel(r.kind), ms: r.durationMs.toLocaleString('es') }))
     const message = statusMessage(r.status)
-    if (message) lines.push(`${r.status.state === 'error' ? 'Error' : t('tables.refresh.skipped')}: ${message}`)
+    if (message) lines.push(r.status.state === 'error' ? t('tables.tooltip.error', { message }) : t('tables.tooltip.skipped', { message }))
     const hint = statusHint(r.status)
     if (hint) lines.push(t('tables.tooltip.hint', { hint }))
     for (const c of r.columns) {

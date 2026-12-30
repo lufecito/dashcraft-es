@@ -502,3 +502,55 @@ test('the advanced modeling, options, diagnostics and AI surfaces use the catalo
     assert.match(text, /from '[^']*i18n(\.ts)?'/, `${file} should import the catalog`)
   }
 })
+
+test('shared dialog chrome, registry errors and translation helpers have Spanish messages', () => {
+  assert.equal(t('modal.close'), 'Cerrar')
+  assert.equal(t('modal.closeTitle'), 'Cerrar (Esc)')
+  assert.equal(t('ops.noBackend'), 'Sin backend de Rust: inicia la aplicación con `npm run tauri dev`.')
+  assert.equal(t('ops.error.invalidParams', { message: 'x' }), 'Solicitud no válida: x')
+  assert.equal(t('ops.error.notFound', { message: 'x' }), 'No encontrado: x')
+  assert.equal(t('ops.error.unsupported', { message: 'x' }), 'No compatible: x')
+  assert.equal(t('ops.error.pathDenied', { message: 'x' }), 'Acceso denegado: x')
+  assert.equal(t('ops.error.io', { message: 'x' }), 'Error de E/S: x')
+  assert.equal(t('ops.error.cancelled', { message: 'x' }), 'Cancelada: x')
+  assert.equal(t('ops.error.busy', { message: 'x' }), 'Ocupado: x')
+  assert.equal(t('ops.error.conflict', { message: 'x' }), 'Cambió en el disco: x')
+  assert.equal(t('ops.error.internal', { message: 'x' }), 'Error interno: x')
+  assert.equal(t('tables.tooltip.error', { message: 'x' }), 'Con error: x')
+  assert.equal(t('tables.tooltip.skipped', { message: 'x' }), 'Omitida: x')
+  assert.equal(t('advanced.modeling.hierarchy.hide', { name: 'Fecha' }), "Ocultar la jerarquía 'Fecha'")
+  assert.equal(t('advanced.modeling.hierarchy.unhide', { name: 'Fecha' }), "Mostrar la jerarquía 'Fecha'")
+  assert.equal(t('advanced.translations.tooltipName', { name: 'Ventas' }), 'Nombre: Ventas')
+})
+
+test('the shared modal, registry errors and translation helpers use the catalog instead of inline English', () => {
+  const strip = (text: string) =>
+    text.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '')
+  const files = ['components/Modal.svelte', 'lib/ops.ts', 'lib/translations.ts', 'lib/data.ts']
+  const source = files.map((file) => strip(readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8'))).join('\n')
+  for (const english of [
+    'Close (Esc)',
+    'aria-label="Close"',
+    'No Rust backend:',
+    'Invalid request:',
+    'Not found:',
+    'Not supported:',
+    'Access denied:',
+    'I/O error:',
+    'Cancelled:',
+    'Changed on disk:',
+    'Internal error:',
+    'Name: ${name}',
+    "'Model'",
+    'Enter a culture such as',
+    'is not a culture name',
+    'already has the culture',
+    "? 'Error' :",
+  ]) {
+    assert.ok(!source.includes(english), `inline English copy remains: ${english}`)
+  }
+  for (const file of ['components/Modal.svelte', 'lib/ops.ts', 'lib/translations.ts']) {
+    const text = strip(readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8'))
+    assert.match(text, /from '[^']*i18n(\.ts)?'/, `${file} should import the catalog`)
+  }
+})

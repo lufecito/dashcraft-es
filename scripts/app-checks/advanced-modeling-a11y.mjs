@@ -114,7 +114,7 @@ try {
     await tabCycle(name, scope)
     await named(name, scope)
     await checker(name, scope)
-    const lines = tree([name, 'Close'])
+    const lines = tree([name, 'Cerrar'])
     check(`A3 UI Automation exposes ${name} as a window`, lines.some((l) => l.includes(`${name}\tControlType.Window`)))
     await contrast(name, `${scope} h2, ${scope} h3, ${scope} label, ${scope} span, ${scope} p, ${scope} button, ${scope} th, ${scope} legend, ${scope} code`)
     await borders(name, `${scope} input[type="text"], ${scope} input[type="search"], ${scope} input:not([type]), ${scope} textarea, ${scope} select`)

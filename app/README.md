@@ -557,13 +557,17 @@ context menus, confirmation dialogs, slideshow and web-link dialog (`lib/modelin
 `lib/ols.ts`, `lib/perspectives.ts`, `lib/whatIf.ts`, `lib/fieldParameters.ts`,
 `lib/synonyms.ts`, `lib/modelSettings.ts`, `lib/autoDate.ts`, `lib/kpi.ts`, `lib/editing.ts`,
 `lib/problems.ts`, `lib/ai.ts`, `lib/backend.ts`; catalogs `advanced.ts`, `system.ts`, `ai.ts`).
-Remaining English UI text is backend- or helper-provided where no code mapping exists: translation
-helper labels in `lib/translations.ts`, backend object-detail property labels, diagnostics and
-validation messages, command undo labels, and the shared modal close label
-(`components/Modal.svelte`); persisted names and identifiers (model object default names such as
-`Column`, `Measure`, `Table`, `Parameter`, `Untitled`, `Calculation item`, `Other`,
-`Category (groups)`, `Category (bins)`, KPI graphic names and the layout name `All tables`) stay
-as model data.
+The integration slice finishes the shared `Modal.svelte` close button, command-registry errors
+and the no-backend message (`lib/ops.ts`), table status tooltips (`lib/data.ts`), hierarchy
+hide/unhide undo labels in `App.svelte`, and the translation helper labels and culture-name
+errors (`lib/translations.ts`); the catalog has 2,727 keys. Remaining English UI text is
+backend-origin or matched against backend contracts: Rust property labels in
+`app/src-tauri/src/mapping.rs` and `views.rs` (matched by `PropertiesPane.svelte` and
+`lib/modeling.ts`), `pbi-ops` command metadata, validation, diagnostic and undo text, and the
+`consent required` blocker prefix matched in `ConsentDialog.svelte`. Persisted names and
+identifiers (model object default names such as `Column`, `Measure`, `Table`, `Parameter`,
+`Untitled`, `Calculation item`, `Other`, `Category (groups)`, `Category (bins)`, KPI graphic
+names, `Power Query (M)` and the layout name `All tables`) stay as model data.
 
 ## Architecture: an adapter over the command registry
 

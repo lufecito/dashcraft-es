@@ -57,10 +57,10 @@ try {
     await session.key('Tab', 'Tab', 9)
     order.push(await session.evaluate(name))
   }
-  const want = 'Close, Restaurar AcmeOutfitters.pbip, Abrir guardado AcmeOutfitters.pbip, Descartar los cambios sin guardar de AcmeOutfitters.pbip, Decidir más tarde'
+  const want = 'Cerrar, Restaurar AcmeOutfitters.pbip, Abrir guardado AcmeOutfitters.pbip, Descartar los cambios sin guardar de AcmeOutfitters.pbip, Decidir más tarde'
   check('A1 Tab goes Close, Restore, Open saved, Discard, Decide later', order.join(', ') === want, order.join(', '))
   await session.key('Tab', 'Tab', 9)
-  check('A1 and wraps inside the dialog (no way out behind it)', (await session.evaluate(name)) === 'Close', await session.evaluate(name))
+  check('A1 and wraps inside the dialog (no way out behind it)', (await session.evaluate(name)) === 'Cerrar', await session.evaluate(name))
   if (existsSync(aceJs)) {
     await installChecker(session)
     const issues = await session.evaluate(`__a11y.check('[role="dialog"][aria-label="Recuperación de documentos"]')`)

@@ -13,8 +13,10 @@ import {
   captionOf,
   captionTooltip,
   cultureNameError,
+  kindLabel,
   objectLabel,
   propertiesOf,
+  propertyLabel,
   translatedValue,
   translationIndex,
   translationParams,
@@ -50,7 +52,7 @@ test('captions are found by object, ignoring case, and only non-blank ones count
   assert.equal(captionOf(index, 'column', 'Orders', 'Total Sales'), null)
   assert.equal(captionOf(index, 'column', 'Orders', 'Amount'), null)
   assert.equal(captionOf(null, 'table', null, 'Orders'), null)
-  assert.equal(captionTooltip('Region', 'Região'), 'Name: Region')
+  assert.equal(captionTooltip('Region', 'Região'), 'Nombre: Region')
   assert.equal(captionTooltip('Region', null), null)
 })
 
@@ -72,6 +74,16 @@ test('an edit sets one property of the object it is about, blank clearing it', (
   assert.deepEqual(propertiesOf(objects[4]), ['caption', 'description', 'displayFolder'])
   assert.equal(objectLabel(level), "'Date'[Calendar] › Year")
   assert.equal(objectLabel(objects[4]), "'Orders'[Total Sales]")
+  assert.equal(objectLabel(objects[0]), 'Modelo')
+  assert.equal(kindLabel('model'), 'Modelo')
+  assert.equal(kindLabel('table'), 'Tabla')
+  assert.equal(kindLabel('column'), 'Columna')
+  assert.equal(kindLabel('measure'), 'Medida')
+  assert.equal(kindLabel('hierarchy'), 'Jerarquía')
+  assert.equal(kindLabel('level'), 'Nivel')
+  assert.equal(propertyLabel('caption'), 'Título')
+  assert.equal(propertyLabel('description'), 'Descripción')
+  assert.equal(propertyLabel('displayFolder'), 'Carpeta de presentación')
 })
 
 test('the grid lists the objects matching the search, untranslated ones or hidden ones on request', () => {
@@ -92,10 +104,10 @@ test('a new culture needs a language tag the model does not have', () => {
   const cultures = [{ name: 'pt-PT' }]
   assert.equal(cultureNameError('de-DE', cultures), null)
   assert.equal(cultureNameError('zh-Hans-CN', cultures), null)
-  assert.match(cultureNameError('PT-pt', cultures) ?? '', /already has/)
-  assert.match(cultureNameError('', cultures) ?? '', /Enter/)
-  assert.match(cultureNameError('Portuguese (Portugal)', cultures) ?? '', /not a culture name/)
-  assert.match(cultureNameError('p-PT', cultures) ?? '', /not a culture name/)
+  assert.equal(cultureNameError('PT-pt', cultures), "El modelo ya tiene la referencia cultural 'PT-pt'")
+  assert.equal(cultureNameError('', cultures), 'Escribe una referencia cultural como pt-PT')
+  assert.match(cultureNameError('Portuguese (Portugal)', cultures) ?? '', /no es un nombre de referencia cultural/)
+  assert.match(cultureNameError('p-PT', cultures) ?? '', /no es un nombre de referencia cultural/)
 })
 
 test('the Data pane sorts and searches by caption and uses translated display folders', () => {

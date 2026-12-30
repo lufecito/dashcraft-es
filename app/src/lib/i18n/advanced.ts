@@ -243,7 +243,7 @@ export const advancedEnglish = {
   'advanced.perspectives.showsObject': "Perspective '{perspective}' shows {object}",
   'advanced.perspectives.leavesObject': "Perspective '{perspective}' leaves out {object}",
 
-  // Translations dialog (helper labels remain in lib/translations.ts)
+  // Translations dialog
   'advanced.translations.title': 'Translations',
   'advanced.translations.intro': "A culture holds translated captions, descriptions and display folders of the model's objects (Power BI shows them to report readers in that language). View as a culture shows its captions in the Data pane and the visuals. Power BI Desktop has no translation editor; DashCraft adds one. Each change can be undone.",
   'advanced.translations.cultures': 'Cultures',
@@ -279,6 +279,7 @@ export const advancedEnglish = {
   'advanced.translations.kind.measure': 'Measure',
   'advanced.translations.kind.hierarchy': 'Hierarchy',
   'advanced.translations.kind.level': 'Level',
+  'advanced.translations.tooltipName': 'Name: {name}',
   'advanced.translations.what': '{property} of {object}',
   'advanced.translations.cellLabel': '{property} of {kind} {label} in {culture}',
   'advanced.translations.nothingChanged': 'Nothing changed',
@@ -519,6 +520,8 @@ export const advancedEnglish = {
   'advanced.modeling.hierarchy.down': 'down',
   'advanced.modeling.hierarchy.renameLevel': "Rename level '{from}' to '{to}'",
   'advanced.modeling.hierarchy.rename': "Rename hierarchy '{from}' to '{to}'",
+  'advanced.modeling.hierarchy.hide': "Hide hierarchy '{name}'",
+  'advanced.modeling.hierarchy.unhide': "Unhide hierarchy '{name}'",
   'advanced.modeling.hierarchy.alreadyLevel': "'{column}' is already a level of '{hierarchy}'",
   'advanced.modeling.addLevel.choose': 'Choose a column…',
   'advanced.modeling.addLevel.none': 'No other columns',
@@ -847,6 +850,7 @@ export const advancedSpanish = {
   'advanced.translations.kind.measure': 'Medida',
   'advanced.translations.kind.hierarchy': 'Jerarquía',
   'advanced.translations.kind.level': 'Nivel',
+  'advanced.translations.tooltipName': 'Nombre: {name}',
   'advanced.translations.what': '{property} de {object}',
   'advanced.translations.cellLabel': '{property} de {kind} {label} en {culture}',
   'advanced.translations.nothingChanged': 'Nada cambió',
@@ -1082,6 +1086,8 @@ export const advancedSpanish = {
   'advanced.modeling.hierarchy.down': 'abajo',
   'advanced.modeling.hierarchy.renameLevel': "Cambiar el nombre del nivel '{from}' a '{to}'",
   'advanced.modeling.hierarchy.rename': "Cambiar el nombre de la jerarquía '{from}' a '{to}'",
+  'advanced.modeling.hierarchy.hide': "Ocultar la jerarquía '{name}'",
+  'advanced.modeling.hierarchy.unhide': "Mostrar la jerarquía '{name}'",
   'advanced.modeling.hierarchy.alreadyLevel': "'{column}' ya es un nivel de '{hierarchy}'",
   'advanced.modeling.addLevel.choose': 'Elige una columna…',
   'advanced.modeling.addLevel.none': 'No hay otras columnas',

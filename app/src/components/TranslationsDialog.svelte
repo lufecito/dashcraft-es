@@ -58,11 +58,7 @@
   const kindLabel = (k: TranslatableObjectOut['kind']) => KIND_LABEL[k]
   const objLabel = (o: TranslatableObjectOut) => (o.kind === 'model' ? KIND_LABEL.model : objectLabel(o))
   function cultureProblem(name: string): string | null {
-    const error = cultureNameError(name, cultures)
-    if (!error) return null
-    if (error.startsWith('Enter a culture')) return t('advanced.translations.enterCulture')
-    if (error.startsWith("'")) return t('advanced.translations.invalidCulture', { name: name.trim() })
-    return t('advanced.translations.cultureExists', { name: name.trim() })
+    return cultureNameError(name, cultures)
   }
 
   const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase()

@@ -2,6 +2,7 @@
   import type { Snippet } from 'svelte'
   import Icon from './Icon.svelte'
   import { modal } from '../lib/modal'
+  import { t } from '../lib/i18n'
 
   // Minimal modal dialog: backdrop, title bar, body and footer; Esc or the close button closes.
   let {
@@ -39,7 +40,7 @@
   >
     <header>
       <h2>{title}</h2>
-      <button class="close" onclick={onclose} title="Close (Esc)" aria-label="Close"><Icon name="close" size={14} /></button>
+      <button class="close" onclick={onclose} title={t('modal.closeTitle')} aria-label={t('modal.close')}><Icon name="close" size={14} /></button>
     </header>
     <div class="body">
       {@render children()}

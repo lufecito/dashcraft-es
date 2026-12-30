@@ -452,7 +452,7 @@
         levels: h.levels.map((l) => ({ id: l.id, name: l.name, column: l.column })),
         columnOptions: modeling.levelColumnOptions(table, h),
         rename: (name) => named(name, () => applyHierarchyChange(modeling.renameHierarchyChange(h, name))),
-        setHidden: (hidden) => (hidden === h.hidden ? Promise.resolve(null) : applyEdits([{ type: 'updateHierarchy', hierarchyId: h.id, isHidden: hidden }], `${hidden ? 'Hide' : 'Unhide'} hierarchy '${h.name}'`)),
+        setHidden: (hidden) => (hidden === h.hidden ? Promise.resolve(null) : applyEdits([{ type: 'updateHierarchy', hierarchyId: h.id, isHidden: hidden }], t(hidden ? 'advanced.modeling.hierarchy.hide' : 'advanced.modeling.hierarchy.unhide', { name: h.name }))),
         renameLevel: (levelId, name) => named(name, () => applyHierarchyChange(modeling.renameLevelChange(h, levelId, name))),
         moveLevel: (levelId, delta) => applyHierarchyChange(modeling.moveLevelChange(h, levelId, delta)),
         removeLevel: (levelId) => applyHierarchyChange(modeling.removeLevelChange(h, levelId)),
