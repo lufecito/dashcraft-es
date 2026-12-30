@@ -21,7 +21,7 @@ const message = `(document.querySelector('.status-bar .message')?.textContent ??
 const tab = (label) => `[...document.querySelectorAll('[role="tab"]')].find((t) => t.textContent.trim() === ${js(label)})`
 const ribbonButton = (label) => `[...document.querySelectorAll('.ribbon .btn')].find((b) => b.querySelector('.label')?.textContent.trim() === ${js(label)})`
 const menuItem = (label) => `[...document.querySelectorAll('.menu [role="menuitem"]')].find((b) => b.querySelector('.text')?.textContent === ${js(label)})`
-const items = (group) => `[...(document.querySelector(${js(`ol[aria-label="Calculation items of ${group}"]`)})?.querySelectorAll('.item-row .item-name span') ?? [])].map((s) => s.textContent)`
+const items = (group) => `[...(document.querySelector(${js(`ol[aria-label="Elementos de cálculo de ${group}"]`)})?.querySelectorAll('.item-row .item-name span') ?? [])].map((s) => s.textContent)`
 const itemButton = (label) => `document.querySelector(${js(`button[aria-label="${label}"]`)})`
 const newItem = `document.querySelector('.properties .new-item')`
 const precedence = `document.querySelector('#prop-precedence')`
@@ -85,23 +85,23 @@ try {
   await evaluate(`${newItem}.click(), true`)
   check('New calculation item adds one', await waitFor(`${items('Calculation group')}.join('|') === 'Doubled|Calculation item'`, 10000), JSON.stringify(await evaluate(items('Calculation group'))))
   check('and selects it in the formula bar', await waitFor(`${barValue} === 'Calculation item = SELECTEDMEASURE()'`, 5000), js(await evaluate(barValue)))
-  await evaluate(`${itemButton('Move Calculation item up')}.click(), true`)
+  await evaluate(`${itemButton('Subir Calculation item')}.click(), true`)
   check('Move up reorders the items', await waitFor(`${items('Calculation group')}.join('|') === 'Calculation item|Doubled'`, 10000), JSON.stringify(await evaluate(items('Calculation group'))))
   check('QAT Undo names the move', (await evaluate(qatUndo)).includes('Move calculation item'), await evaluate(qatUndo))
   await undoKey('z', 'KeyZ', 90)
   check('Ctrl+Z undoes the move', await waitFor(`${items('Calculation group')}.join('|') === 'Doubled|Calculation item'`, 10000), JSON.stringify(await evaluate(items('Calculation group'))))
   await undoKey('y', 'KeyY', 89)
   check('Ctrl+Y redoes it', await waitFor(`${items('Calculation group')}.join('|') === 'Calculation item|Doubled'`, 10000), JSON.stringify(await evaluate(items('Calculation group'))))
-  await evaluate(`${itemButton('Delete Calculation item')}.click(), true`)
+  await evaluate(`${itemButton('Eliminar Calculation item')}.click(), true`)
   check('Delete removes the item', await waitFor(`${items('Calculation group')}.join('|') === 'Doubled'`, 10000), JSON.stringify(await evaluate(items('Calculation group'))))
   await setField(`document.querySelector('#prop-no-selection')`, 'SELECTEDMEASURE()', CTRL)
   check('the no-selection expression is set', await waitFor(`${qatUndo}.includes('Edit calculation group') && ${message}.includes('no selection expression')`, 10000), `${await evaluate(qatUndo)} / ${await evaluate(message)}`)
 
   // The Model explorer selects Time Calc's items into the formula bar.
-  await waitFor(`!!${section('Calculation groups')}`, 10000)
-  await evaluate(`(() => { const s = ${section('Calculation groups')}; if (s.parentElement.getAttribute('aria-expanded') !== 'true') s.click(); return true })()`)
-  await waitFor(`!!document.querySelector('.explorer button[aria-label="Expand Time Calc"], .explorer button[aria-label="Collapse Time Calc"]')`, 5000)
-  await evaluate(`document.querySelector('.explorer button[aria-label="Expand Time Calc"]')?.click(), true`)
+  await waitFor(`!!${section('Grupos de cálculo')}`, 10000)
+  await evaluate(`(() => { const s = ${section('Grupos de cálculo')}; if (s.parentElement.getAttribute('aria-expanded') !== 'true') s.click(); return true })()`)
+  await waitFor(`!!document.querySelector('.explorer button[aria-label="Expandir Time Calc"], .explorer button[aria-label="Contraer Time Calc"]')`, 5000)
+  await evaluate(`document.querySelector('.explorer button[aria-label="Expandir Time Calc"]')?.click(), true`)
   check('Time Calc lists its items', await waitFor(`!!${explorerChild('YTD')} && !${explorerChild('YTD')}.disabled`, 5000))
   await evaluate(`${explorerChild('YTD')}.click(), true`)
   check('selecting YTD puts it in the formula bar', await waitFor(`${barValue}?.startsWith('YTD = CALCULATE(SELECTEDMEASURE()')`, 10000), js(await evaluate(barValue)))

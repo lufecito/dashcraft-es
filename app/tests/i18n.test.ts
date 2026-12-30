@@ -149,3 +149,86 @@ test('the opening surfaces use the catalog instead of inline English copy', () =
   assert.match(source, /from '\.\/lib\/i18n'/)
   assert.match(source, /from '\.\.\/\.\.\/lib\/i18n'/)
 })
+
+test('the report viewer and panes surfaces have Spanish messages', () => {
+  assert.equal(t('report.view.visual'), 'Objeto visual')
+  assert.equal(t('report.visual.stackedBarChart'), 'Gráfico de barras apiladas')
+  assert.equal(t('report.visual.slicer'), 'Segmentación de datos')
+  assert.equal(t('report.drill.through'), 'Desglosar')
+  assert.equal(t('report.period.minutes'), 'Minutos')
+  assert.equal(t('report.canvas.clearSelections'), 'Borrar selecciones')
+  assert.equal(t('report.canvas.exportTruncated', { rows: 10, name: 'Ventas' }), 'Se exportaron las primeras 10 filas de Ventas; el resto se cortó al alcanzar el límite de filas.')
+  assert.equal(t('panes.bookmarks.empty'), 'Este informe no tiene marcadores.')
+  assert.equal(t('panes.filters.onVisual'), 'Filtros de este objeto visual')
+  assert.equal(t('panes.filters.andMore', { list: 'a, b, c', count: 2 }), 'a, b, c y 2 más')
+  assert.equal(t('panes.model.treeLabel'), 'Explorador del modelo')
+  assert.equal(t('panes.format.kind.wholeNumber'), 'Número entero')
+  assert.equal(t('panes.format.unknown', { value: 'x' }), "Formato desconocido: 'x'")
+  assert.equal(t('panes.props.newCalcItem'), 'Nuevo elemento de cálculo')
+  assert.equal(t('panes.field.inputTitle', { label: 'Nombre' }), 'Nombre: Enter o salir del campo para aplicar; Esc para revertir')
+})
+
+test('the report viewer and panes surfaces use the catalog instead of inline English copy', () => {
+  const files = [
+    'components/views/ReportView.svelte',
+    'components/views/ReportCanvas.svelte',
+    'components/panes/BookmarksPane.svelte',
+    'components/panes/DataPane.svelte',
+    'components/panes/FiltersPane.svelte',
+    'components/panes/FormatPane.svelte',
+    'components/panes/ModelExplorer.svelte',
+    'components/panes/SelectionPane.svelte',
+    'components/panes/VisualizationsPane.svelte',
+    'components/PropertiesPane.svelte',
+    'components/PropertyField.svelte',
+    'lib/visuals.ts',
+    'lib/drillthrough.ts',
+    'lib/slicerRange.ts',
+    'lib/formatPane.ts',
+    'lib/formatString.ts',
+  ]
+  const strip = (text: string) =>
+    text.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '')
+  const source = files.map((file) => strip(readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8'))).join('\n')
+  for (const english of [
+    'Stacked bar chart',
+    'Drill through',
+    'Drill down',
+    'Build visual',
+    'Format visual',
+    'Filters on this visual',
+    'Layer order',
+    'Tab order',
+    'This report has no bookmarks.',
+    'Search the model',
+    'Multiple fields',
+    'Explain with AI',
+    'Delete from model',
+    'Back to report',
+    'Clear selections',
+    'Add data fields here',
+    'Reset to default',
+    'Not drawn yet',
+    'No matching settings.',
+    'Filter type',
+    'Page name',
+    'Sort by column',
+    'Key column',
+    'Decimal places',
+    'Date/time format',
+    'Other formatting (read-only)',
+    'New calculation item',
+    'Unknown format',
+    'Change the format of',
+    'not listed',
+    'Visual types',
+    'Search tables and fields',
+    'Show as a table',
+  ]) {
+    assert.ok(!source.includes(english), `inline English copy remains: ${english}`)
+  }
+  for (const file of files) {
+    const text = strip(readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8'))
+    assert.match(text, /from '[^']*i18n(\.ts)?'/, `${file} should import the catalog`)
+  }
+})

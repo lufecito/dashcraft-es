@@ -38,7 +38,7 @@ try {
     await waitFor(`!!${tableRow(table)}`)
     await evaluate(`(() => { const t = ${tableRow(table)}.querySelector('.twisty'); if (!t.classList.contains('open')) t.click(); return true })()`)
   }
-  const openFolder = (table, name) => evaluate(`(() => { const t = ${tableItem(table)}.querySelector(${js(`button[aria-label="Expand folder ${name}"]`)}); t?.click(); return true })()`)
+  const openFolder = (table, name) => evaluate(`(() => { const t = ${tableItem(table)}.querySelector(${js(`button[aria-label="Expandir carpeta ${name}"]`)}); t?.click(); return true })()`)
   const contextMenu = async (row, label) => {
     await key('Escape', 'Escape', 27)
     await evaluate(`(() => { const r = ${row}; const b = r.getBoundingClientRect(); r.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: b.left + 20, clientY: b.top + 5 })); return true })()`)
@@ -97,7 +97,7 @@ try {
 
   // A measure: the dependents, then the delete; the linter finds the broken reference.
   await expand('Orders')
-  await waitFor(`!!${tableItem('Orders')}?.querySelector('button[aria-label="Expand folder Sales"]')`, 5000)
+  await waitFor(`!!${tableItem('Orders')}?.querySelector('button[aria-label="Expandir carpeta Sales"]')`, 5000)
   await openFolder('Orders', 'Sales')
   await waitFor(`!!${fieldRow('Orders', 'Total Cost')}`, 5000)
   await contextMenu(fieldRow('Orders', 'Total Cost'), 'Delete from model')

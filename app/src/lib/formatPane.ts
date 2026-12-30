@@ -3,6 +3,7 @@
 // the value an editor shows.
 
 import type { FormatCatalogOut, FormatPropertyOut, JsonValue, ThemeColorOut } from './ops.gen.ts'
+import { t } from './i18n.ts'
 
 /** The `objects` entries the editable catalog of one visual covers. */
 export interface FormatCoverage {
@@ -89,7 +90,7 @@ export function enumIndex(p: FormatPropertyOut, value: JsonValue | undefined): n
 
 /** The placeholder of an enum list whose value is not one of its options: `Auto`, or the stored value. */
 export function enumPlaceholder(value: JsonValue | undefined): string {
-  return value == null ? 'Auto' : `${typeof value === 'string' ? value : JSON.stringify(value)} (not listed)`
+  return value == null ? t('panes.format.auto') : t('panes.format.notListed', { value: typeof value === 'string' ? value : JSON.stringify(value) })
 }
 
 export interface FormatSection {

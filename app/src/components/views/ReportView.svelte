@@ -147,7 +147,7 @@
     <div class="outline-scroll">
       <table class="outline">
         <thead>
-          <tr><th>Visual</th><th>Position</th><th>Fields</th><th>Filters</th></tr>
+          <tr><th>{t('report.view.visual')}</th><th>{t('report.view.position')}</th><th>{t('report.view.fields')}</th><th>{t('report.view.filters')}</th></tr>
         </thead>
         <tbody>
           {#each outline as v (v.id)}
@@ -157,8 +157,8 @@
                   <Icon name={visualKind(v.visualType).icon} size={14} />
                   {label(v)}
                 </button>
-                {#if v.hidden}<Icon name="hidden" size={12} title="Hidden" />{/if}
-                <span class="sub mono">{v.visualType}{v.parentGroup ? ' · grouped' : ''}</span>
+                {#if v.hidden}<Icon name="hidden" size={12} title={t('report.view.hidden')} />{/if}
+                <span class="sub mono">{v.visualType}{v.parentGroup ? ` · ${t('report.view.grouped')}` : ''}</span>
               </td>
               <td class="mono nowrap">
                 {Math.round(v.position.x)}, {Math.round(v.position.y)}

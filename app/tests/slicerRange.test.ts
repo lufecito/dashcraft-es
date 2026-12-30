@@ -46,7 +46,7 @@ test('relative periods follow the anchor and the time mode', () => {
   assert.equal(relativePeriods('last', false).length, 7)
   assert.deepEqual(
     relativePeriods('next', true).map((p) => p.label),
-    ['Minutes', 'Hours'],
+    ['Minutos', 'Horas'],
   )
   assert.equal(periodFor('this', false, 'calendarMonths'), 'months')
   assert.equal(periodFor('last', false, 'calendarMonths'), 'calendarMonths')

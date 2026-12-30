@@ -2,6 +2,7 @@
   import Icon, { type IconName } from '../Icon.svelte'
   import FunctionDialog from '../FunctionDialog.svelte'
   import { ops, type FunctionEditOut, type ModelExplorerOut } from '../../lib/ops'
+  import { t, type MessageKey } from '../../lib/i18n'
 
   // The Data pane's Model tab in the Model view (Power BI Desktop's Model explorer): the semantic
   // model's calculation groups, cultures, expressions, functions, measures, perspectives,
@@ -100,23 +101,40 @@
   function itemKey(section: string, name: string): string {
     return `${section}/${name}`
   }
+
+  const SECTION_LABELS: Record<string, MessageKey> = {
+    calculationGroups: 'panes.model.section.calculationGroups',
+    cultures: 'panes.model.section.cultures',
+    expressions: 'panes.model.section.expressions',
+    functions: 'panes.model.section.functions',
+    measures: 'panes.model.section.measures',
+    perspectives: 'panes.model.section.perspectives',
+    relationships: 'panes.model.section.relationships',
+    roles: 'panes.model.section.roles',
+    tables: 'panes.model.section.tables',
+  }
+
+  function sectionLabel(kind: string, fallback: string): string {
+    const key = SECTION_LABELS[kind]
+    return key ? t(key) : fallback
+  }
 </script>
 
 <div class="explorer">
   <label class="search">
     <Icon name="search" size={14} />
-    <input type="search" placeholder="Search" aria-label="Search the model" bind:value={search} />
+    <input type="search" placeholder={t('panes.search')} aria-label={t('panes.model.searchLabel')} bind:value={search} />
   </label>
   {#if error}
     <p class="message error" role="alert">{error}</p>
   {:else if !explorer}
-    <p class="message">Loading…</p>
+    <p class="message">{t('panes.loading')}</p>
   {:else}
     {@const modelId = explorer.id}
-    <button class="model-name" class:selected={selected === modelId} title="Semantic model: show its properties" onclick={() => onselect(modelId)}>
-      <Icon name="model" size={16} /><span class="name">{explorer.name || 'Semantic model'}</span>
+    <button class="model-name" class:selected={selected === modelId} title={t('panes.model.semanticModelTitle')} onclick={() => onselect(modelId)}>
+      <Icon name="model" size={16} /><span class="name">{explorer.name || t('panes.model.semanticModel')}</span>
     </button>
-    <ul class="tree" role="tree" aria-label="Model explorer">
+    <ul class="tree" role="tree" aria-label={t('panes.model.treeLabel')}>
       {#each sections as s (s.kind)}
         {@const expanded = query ? s.shown.length > 0 : (open[s.kind] ?? false)}
         {@const editsFunctions = s.kind === 'functions' && onfunctionschanged != null}
@@ -125,11 +143,11 @@
             <button class="section" onclick={() => (open = { ...open, [s.kind]: !expanded })} disabled={s.items.length === 0}>
               <Icon name={expanded ? 'chevronDown' : 'chevron'} size={10} />
               <Icon name={ICONS[s.kind] ?? 'data'} size={16} />
-              <span class="name">{s.label}</span>
+              <span class="name">{sectionLabel(s.kind, s.label)}</span>
               <span class="count">{s.items.length}</span>
             </button>
             {#if editsFunctions}
-              <button class="action" onclick={() => (functionDialog = '')} title="New function: a user-defined DAX function" aria-label="New function">
+              <button class="action" onclick={() => (functionDialog = '')} title={t('panes.model.newFunctionTitle')} aria-label={t('panes.model.newFunction')}>
                 <Icon name="add" size={14} />
               </button>
             {/if}
@@ -143,7 +161,7 @@
                 <li role="treeitem" aria-expanded={children.length > 0 ? itemOpen : undefined} aria-selected={item.id != null && selected === item.id}>
                   <div class="row" class:selected={item.id != null && selected === item.id}>
                     {#if children.length > 0}
-                      <button class="twisty" onclick={() => (openItems = { ...openItems, [key]: !itemOpen })} aria-label={itemOpen ? `Collapse ${item.name}` : `Expand ${item.name}`}>
+                      <button class="twisty" onclick={() => (openItems = { ...openItems, [key]: !itemOpen })} aria-label={t(itemOpen ? 'panes.model.collapseItem' : 'panes.model.expandItem', { name: item.name })}>
                         <Icon name={itemOpen ? 'chevronDown' : 'chevron'} size={10} />
                       </button>
                     {:else}
@@ -160,10 +178,10 @@
                       <Icon name={ICONS[item.kind] ?? 'data'} size={14} />
                       <span class="name">{item.name}</span>
                       {#if item.detail}<span class="detail">{item.detail}</span>{/if}
-                      {#if item.hidden}<Icon name="hidden" size={12} title="Hidden" />{/if}
+                      {#if item.hidden}<Icon name="hidden" size={12} title={t('panes.hidden')} />{/if}
                     </button>
                     {#if editsFunctions && item.kind === 'function'}
-                      <button class="action" onclick={() => (functionDialog = item.name)} title={`Edit function '${item.name}' (or delete it)`} aria-label={`Edit function ${item.name}`}>
+                      <button class="action" onclick={() => (functionDialog = item.name)} title={t('panes.model.editFunctionTitle', { name: item.name })} aria-label={t('panes.model.editFunction', { name: item.name })}>
                         <Icon name="more" size={14} />
                       </button>
                     {/if}
@@ -180,11 +198,11 @@
                             class:hidden-item={c.hidden}
                             disabled={c.id == null && calcItem == null}
                             onclick={() => (c.id != null ? onselect(c.id) : calcItem != null && onselectitem?.(calcItem, c.name))}
-                            title={calcItem != null ? `${c.name}: edit its expression in the formula bar, its properties in the Properties pane` : c.name}
+                            title={calcItem != null ? t('panes.model.calcItemTitle', { name: c.name }) : c.name}
                           >
                             <Icon name={ICONS[c.kind] ?? 'data'} size={14} />
                             <span class="name">{c.name}</span>
-                            {#if c.hidden}<Icon name="hidden" size={12} title="Hidden" />{/if}
+                            {#if c.hidden}<Icon name="hidden" size={12} title={t('panes.hidden')} />{/if}
                           </button>
                         </li>
                       {/each}

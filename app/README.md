@@ -55,8 +55,8 @@ app/
     lib/data.ts        UI helpers over the data results: table states, refresh runs, tooltips, SQL quoting
     lib/i18n.ts        Spanish interface lookup (`t`, `tCount`, `translateMessage`): static Spanish default,
                        English source fallback, `{name}` interpolation; plain records, no DOM
-    lib/i18n/          surface message files (`opening.ts`, `shell.ts`, `ribbon.ts`, `status.ts`),
-                       merged by `catalog.ts`; see "Spanish interface (i18n)" below
+    lib/i18n/          surface message files (`opening.ts`, `shell.ts`, `ribbon.ts`, `status.ts`,
+                       `report.ts`, `panes.ts`), merged by `catalog.ts`; see "Spanish interface (i18n)" below
   scripts/gen-ops.mjs  runs the ops.gen.ts generator (a pbi-ai test) with or without --write
   tests/markdown.test.ts  the Markdown renderer's escaping tests (`node --test`, part of `npm run check`)
   tests/editing.test.ts   the editing helpers' tests (same runner)
@@ -533,8 +533,16 @@ the title bar and Quick Access Toolbar, Quick Access search, ribbon tabs/groups/
 and its menus, view rail, page tabs, pane chrome, formula bar labels, status bar and data state,
 the remaining Backstage pages (New/Get data/Import/Publish/Save/Export/Compare/Options/About/
 Close and their accessible names), DropOverlay, toasts and global status messages, and Spanish
-pluralization in `lib/format.ts`. Report viewer, panes' content, tables, model and query views,
-dialogs, editors, AI surfaces and backend diagnostics remain pending in later slices.
+pluralization in `lib/format.ts`. The report viewer and panes slice covers `ReportView` and
+`ReportCanvas` (outline, context and header menus, slicer controls, tooltips and accessible
+names), all panes (Bookmarks, Data, Filters, Format, Model explorer, Selection, Visualizations),
+`PropertiesPane` and `PropertyField`, the visual gallery and kind names, drill actions, slicer
+periods and formatting controls (`lib/visuals.ts`, `lib/drillthrough.ts`, `lib/slicerRange.ts`,
+`lib/formatPane.ts`, `lib/formatString.ts`). Tables, model and query views, dialogs, editors, AI
+surfaces and backend diagnostics remain pending in later slices; helper- or backend-provided
+labels (format catalog property and section names, data type labels, table tooltips, undo labels
+outside the formatting controls, backend errors and diagnostics) still come from English domain
+sources.
 
 ## Architecture: an adapter over the command registry
 

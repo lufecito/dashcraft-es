@@ -13,13 +13,13 @@ test('a data point lists its drillthrough pages under a Drill through header', (
   assert.deepEqual(
     items.map((i) => [i.label, i.header ?? false]),
     [
-      ['Drill through', true],
+      ['Desglosar', true],
       ['Details', false],
       ['Stores', false],
     ],
   )
-  assert.match(items[1].title ?? '', /Sales\.Region, keeping/)
-  assert.doesNotMatch(items[2].title ?? '', /keeping/)
+  assert.match(items[1].title ?? '', /Sales\.Region, conservando/)
+  assert.doesNotMatch(items[2].title ?? '', /conservando/)
   items[2].onclick?.()
   assert.deepEqual(picked, ['stores'])
 })
@@ -33,7 +33,7 @@ test('without drillthrough pages the item is disabled', () => {
 test('a cross-report drillthrough page names its report', () => {
   const items = drillthroughMenu([{ ...target('detail', 'Store Detail'), report: 'Stores' }], () => {})
   assert.equal(items[1].label, 'Store Detail (Stores)')
-  assert.match(items[1].title ?? '', /^In the report Stores\. Filtered on Sales\.Region/)
+  assert.match(items[1].title ?? '', /^En el informe Stores\. Filtrado por Sales\.Region/)
 })
 
 const drill = (first: number, last: number, levels = ['Year', 'Quarter', 'Month']) => ({
@@ -52,10 +52,10 @@ test('a drillable visual lists the drill commands, enabled by its level', () => 
   assert.deepEqual(
     items.map((i) => [i.label, i.enabled]),
     [
-      ['Drill down', true],
-      ['Drill up', true],
-      ['Show next level', true],
-      ['Expand to next level', true],
+      ['Explorar hacia abajo', true],
+      ['Explorar hacia arriba', true],
+      ['Mostrar siguiente nivel', true],
+      ['Expandir hasta el siguiente nivel', true],
     ],
   )
   items[1].onclick?.()

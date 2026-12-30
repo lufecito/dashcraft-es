@@ -7,6 +7,13 @@ the [CHANGELOG](../CHANGELOG.md) and the docs. New entries name their commit by 
 
 ## 2026-12-29
 
+### Spanish interface, T3: report viewer, filters and panes
+
+- **What**: neutral Spanish catalog for the report viewer and panes slice: ReportView and ReportCanvas labels, messages, context and visual-header actions, slicer controls, tooltips and accessible names; all panes (Bookmarks, Data, Filters, Format, Model explorer, Selection, Visualizations); PropertiesPane and PropertyField; helpers for visual gallery/kind names, drill actions, relative slicer periods, enum placeholders and formatting labels/errors/undo labels (`lib/visuals.ts`, `lib/drillthrough.ts`, `lib/slicerRange.ts`, `lib/formatPane.ts`, `lib/formatString.ts`). New catalogs `app/src/lib/i18n/{report,panes}.ts` (126 + 293 keys; 1,020 total). Updated app-check selectors and helper test expectations for the changed accessible names and Spanish labels; docs and changelog updated.
+- **Why**: ODD spec S1, T3 report viewer/filters/panes slice under `odd/tasks/dashcraft-es.md`.
+- **Numbers**: 1,020 catalog keys total (419 new); `node --test tests/i18n.test.ts` RED (missing Spanish keys and inline English copy) → GREEN 11/11; helper tests updated and 25/25; `npm test` 253/253; `bun test` 253/253; `npm run check` 0 errors; `npm run build` 0; `bun lint` passed with the pre-existing generated-file warning; `git diff --check` clean. Static review only: no rendered/desktop run here; scripts/app-checks are Windows-only and updated statically.
+- **Open**: T4–T6 surfaces (tables, model/query views, dialogs, editors, AI, diagnostics); backend- and helper-provided labels still in English (format catalog property/section names from Rust, `dataTypeLabel` and table/variation tooltips from `lib/data.ts`/`lib/autoDate.ts`, context-menu actions built in `App.svelte`, backend errors and diagnostics).
+
 ### Spanish interface, T2: shell and navigation
 
 - **What**: neutral Spanish catalog for the shell slice: title bar and Quick Access Toolbar/search, ribbon tabs/groups/buttons/tooltips/menus (`lib/ribbon.ts`), view rail, page tabs, pane chrome, formula bar labels and kind names, status bar and data state, remaining Backstage sections (New/Get data/Import/Publish/Save/Export/Compare/Options/About/Close and their pages), DropOverlay, toasts, global status messages and shell bars in `App.svelte`; `NOT_AVAILABLE` and Spanish pluralization (`lib/format.ts`, `es` dates) wired through the catalog. New catalogs: `app/src/lib/i18n/{shell,ribbon,status}.ts` (147 + 247 + 161 keys; 601 total with opening). Updated app-check selectors/messages for the changed accessible names, status text and ribbon labels; docs and changelog updated.

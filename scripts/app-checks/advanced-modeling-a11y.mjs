@@ -238,10 +238,10 @@ try {
   await focus('.properties .new-item')
   await enter()
   check('A1 Enter on New calculation item adds one', await waitFor(`document.querySelectorAll(${js(`${levels} .item-row`)}).length === 2`, 10000))
-  await focus(`${levels} button[aria-label="Move Calculation item 2 up"]`)
+  await focus(`${levels} button[aria-label="Subir Calculation item 2"]`)
   await enter()
   check('A1 Enter on Move up reorders the items', await waitFor(`document.querySelector(${js(`${levels} .item-row .item-name span`)})?.textContent === 'Calculation item 2'`, 10000))
-  check('A2 focus goes to the item\'s Move down when Move up is disabled by the move', await waitFor(`document.activeElement?.getAttribute('aria-label') === 'Move Calculation item 2 down'`, 3000), (await focused())?.name)
+  check('A2 focus goes to the item\'s Move down when Move up is disabled by the move', await waitFor(`document.activeElement?.getAttribute('aria-label') === 'Bajar Calculation item 2'`, 3000), (await focused())?.name)
   // Tab order from Precedence through the item list.
   await focus('#prop-precedence')
   const order = []
@@ -249,16 +249,23 @@ try {
     await tab()
     const f = await focused()
     order.push(f)
-    if (f?.name?.includes('New calculation item')) break
+    if (f?.name?.includes('Nuevo elemento de cálculo')) break
   }
   const orderNames = order.map((f) => f?.name).join(', ')
-  check('A2 Tab goes from Precedence through the selection expressions and the items to New calculation item', order.at(-1)?.name?.includes('New calculation item') && order.some((f) => f?.name?.startsWith('Move ')), orderNames)
+  check(
+    'A2 Tab goes from Precedence through the selection expressions and the items to New calculation item',
+    order.at(-1)?.name?.includes('Nuevo elemento de cálculo') && order.some((f) => f?.name?.startsWith('Subir ') || f?.name?.startsWith('Bajar ')),
+    orderNames,
+  )
   const weak = order.filter((f) => f && (!f.ok || f.ratio < 3))
   check('A2 focus rings at least 2 px and 3:1', order.length > 0 && weak.length === 0, weak.map((f) => `${f.name}: ${f.outline}, ${f.ratio}:1`).join('; '))
   await named('calculation group', `.properties .field:has(#prop-precedence), ${levels}`)
   await checker('calculation group', '.properties')
-  const uiaGroup = tree(['Precedence', 'New calculation item', 'Move Calculation item down'])
-  check('A3 UI Automation exposes Precedence as an edit and the item actions as buttons', !uiaGroup.some((l) => l.startsWith('MISSING')) && uiaGroup.some((l) => l.includes('Precedence\tControlType.Edit')) && uiaGroup.some((l) => l.includes('New calculation item\tControlType.Button')))
+  const uiaGroup = tree(['Precedencia', 'Nuevo elemento de cálculo', 'Bajar Calculation item'])
+  check(
+    'A3 UI Automation exposes Precedence as an edit and the item actions as buttons',
+    !uiaGroup.some((l) => l.startsWith('MISSING')) && uiaGroup.some((l) => l.includes('Precedencia\tControlType.Edit')) && uiaGroup.some((l) => l.includes('Nuevo elemento de cálculo\tControlType.Button')),
+  )
   await contrast('calculation group', `.properties .field:has(#prop-precedence) label, ${levels} legend, ${levels} span, ${levels} button`)
   await borders('calculation group', '#prop-precedence')
   await still('calculation group', '.properties')

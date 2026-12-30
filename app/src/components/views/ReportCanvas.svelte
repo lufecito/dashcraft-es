@@ -10,6 +10,7 @@
   import type { DrillActionParam } from '../../lib/ops'
   import type { IconName } from '../../lib/icons'
   import type { MenuItem } from '../../lib/shell'
+  import { t } from '../../lib/i18n'
   import { visualKind } from '../../lib/visuals'
   import { applyMoveDelta, applyResizeDelta, headerShown, keyboardEdit, nudgeDeltaForKey, type ResizeHandle, type VisualRect } from '../../lib/canvasEdit'
   import { handleX, parseRangeInput, periodFor, rangeBound, rangeText, relativePeriods, snap, step, valueAt } from '../../lib/slicerRange'
@@ -264,7 +265,7 @@
       host.replaceChildren(el)
     } else {
       host.replaceChildren()
-      if (text) failure = 'The renderer returned an unreadable SVG.'
+      if (text) failure = t('report.canvas.unreadableSvg')
     }
   }
 
@@ -284,7 +285,7 @@
     insertFrame = 0
     const dto = rendered
     update('page', svgHost, dto?.svg ?? null, `${report.name} › ${page.displayName}`)
-    update('overlay', overlayHost, dto?.overlaySvg ?? null, 'Slicer dropdown')
+    update('overlay', overlayHost, dto?.overlaySvg ?? null, t('report.canvas.slicerDropdown'))
   }
 
   $effect(() => {
@@ -377,7 +378,7 @@
     const at = { x: event.clientX, y: event.clientY }
     const drillItems: MenuItem[] = drillMenu(levels, onPoint, (a) => void drillAct(reportId, pageId, hit.visual, a, onPoint ? hit.id : null))
     if (!onPoint) {
-      menu = { ...at, label: 'Visual', items: sections(drillItems, options) }
+      menu = { ...at, label: t('report.canvas.menuVisual'), items: sections(drillItems, options) }
       return
     }
     const [targets, copy] = await Promise.all([
@@ -386,12 +387,12 @@
     ])
     if (!targets || report.id !== reportId || page.id !== pageId) return
     const copyItems: MenuItem[] = [
-      { label: 'Copy value', icon: 'copy', enabled: copy?.copyValue != null, onclick: () => void copyText(copy?.copyValue) },
-      { label: 'Copy selection', enabled: copy?.copySelection != null, onclick: () => void copyText(copy?.copySelection) },
+      { label: t('report.canvas.copyValue'), icon: 'copy', enabled: copy?.copyValue != null, onclick: () => void copyText(copy?.copyValue) },
+      { label: t('report.canvas.copySelection'), enabled: copy?.copySelection != null, onclick: () => void copyText(copy?.copySelection) },
     ]
     menu = {
       ...at,
-      label: 'Data point',
+      label: t('report.canvas.dataPoint'),
       items: sections(
         copyItems,
         drillItems,
@@ -406,7 +407,7 @@
     try {
       await navigator.clipboard.writeText(text)
     } catch (e) {
-      onerror?.(`Copy failed: ${e instanceof Error ? e.message : String(e)}`)
+      onerror?.(t('report.canvas.copyFailed', { error: e instanceof Error ? e.message : String(e) }))
     }
   }
 
@@ -430,12 +431,12 @@
     const tableShown = focus?.visual === visual && focus.showAsTable
     const items: MenuItem[] = [
       {
-        label: tableShown ? 'Show as a visual' : 'Show as a table',
+        label: tableShown ? t('report.canvas.showAsVisual') : t('report.canvas.showAsTable'),
         icon: 'table',
         onclick: () => void pageOp(() => backend.focusVisual(reportId, pageId, visual, !tableShown)),
       },
       {
-        label: 'Spotlight',
+        label: t('report.canvas.spotlight'),
         checked: rendered.spotlight === visual,
         onclick: () => void pageOp(() => backend.setSpotlight(reportId, pageId, rendered?.spotlight === visual ? null : visual)),
       },
@@ -445,16 +446,16 @@
       const current = sort.current[0]
       items.push(
         SEPARATOR,
-        { label: 'Sort axis', header: true },
+        { label: t('report.canvas.sortAxis'), header: true },
         {
-          label: 'Sort descending',
+          label: t('report.canvas.sortDescending'),
           icon: 'sortDesc',
           checked: current?.direction === 'descending',
           enabled: !!current,
           onclick: () => void pageOp(() => backend.sortVisual(reportId, pageId, visual, null, 'descending')),
         },
         {
-          label: 'Sort ascending',
+          label: t('report.canvas.sortAscending'),
           icon: 'sortAsc',
           checked: current?.direction === 'ascending',
           enabled: !!current,
@@ -468,12 +469,12 @@
           }),
         ),
       )
-      if (sort.changed) items.push({ label: 'Reset to saved sort', onclick: () => void pageOp(() => backend.sortVisual(reportId, pageId, visual, null, null)) })
+      if (sort.changed) items.push({ label: t('report.canvas.resetSort'), onclick: () => void pageOp(() => backend.sortVisual(reportId, pageId, visual, null, null)) })
     }
     items.push(
       SEPARATOR,
-      { label: 'Export data (summarized)', icon: 'export', onclick: () => void exportData(visual, 'summarized') },
-      { label: 'Export data (underlying)', onclick: () => void exportData(visual, 'underlying') },
+      { label: t('report.canvas.exportSummarized'), icon: 'export', onclick: () => void exportData(visual, 'summarized') },
+      { label: t('report.canvas.exportUnderlying'), onclick: () => void exportData(visual, 'underlying') },
     )
     return items
   }
@@ -488,17 +489,17 @@
     const { id: reportId } = report
     const { id: pageId } = page
     const name = visualInfo.get(visual)?.title || visual
-    const path = await backend.pickSavePath('Export data', `${name.replace(/[\\/:*?"<>|]/g, '_')}.csv`, [{ name: 'CSV', extensions: ['csv'] }])
+    const path = await backend.pickSavePath(t('report.canvas.exportTitle'), `${name.replace(/[\\/:*?"<>|]/g, '_')}.csv`, [{ name: 'CSV', extensions: ['csv'] }])
     if (!path) return
     const out = await run(() => backend.exportVisualData(reportId, pageId, visual, mode, path))
-    if (out?.truncated) onerror?.(`Exported the first ${out.rows} rows of ${name}; the rest was cut at the row limit.`)
+    if (out?.truncated) onerror?.(t('report.canvas.exportTruncated', { rows: out.rows, name }))
   }
 
   function openOptions(event: MouseEvent, visual: string) {
     event.stopPropagation()
     const r = (event.currentTarget as HTMLElement).getBoundingClientRect()
     tip = null
-    menu = { x: r.left, y: r.bottom, label: 'More options', items: visualOptions(visual) }
+    menu = { x: r.left, y: r.bottom, label: t('report.canvas.moreOptions'), items: visualOptions(visual) }
   }
 
   function toggleFocus(visual: string) {
@@ -538,8 +539,8 @@
   })
 
   const DRILL_BUTTONS: { action: DrillActionParam | 'mode'; icon: IconName; label: string }[] = [
-    { action: 'up', icon: 'chevronUp', label: 'Drill up' },
-    { action: 'mode', icon: 'chevronDown', label: 'Drill mode: a click on a data point drills down' },
+    { action: 'up', icon: 'chevronUp', label: t('report.drill.up') },
+    { action: 'mode', icon: 'chevronDown', label: t('report.canvas.drillMode') },
     { action: 'next', icon: 'chevronDoubleRight', label: DRILL_COMMANDS[2].label },
     { action: 'expand', icon: 'hierarchy', label: DRILL_COMMANDS[3].label },
   ]
@@ -657,7 +658,7 @@
       return { lines: [], text: cut >= 0 ? full.slice(0, cut) : full, code: cut >= 0 ? full.slice(cut + 2) : null, warn: true }
     }
     if (hit.kind === 'button' && info.tooltip) return { lines: [], text: info.tooltip, code: null, warn: false }
-    if (info.truncated && hit.kind === 'visual') return { lines: [], text: 'Not all data is shown: the query was cut at the row limit.', code: null, warn: false }
+    if (info.truncated && hit.kind === 'visual') return { lines: [], text: t('report.canvas.truncated'), code: null, warn: false }
     return null
   }
 
@@ -733,7 +734,7 @@
     if (el) {
       el.setAttribute('width', '100%')
       el.setAttribute('height', '100%')
-      el.setAttribute('aria-label', `Tooltip: ${p.displayName}`)
+      el.setAttribute('aria-label', t('report.canvas.tooltipLabel', { name: p.displayName }))
       el.setAttribute('role', 'img')
     }
     tipPageHost.replaceChildren(...(el ? [el] : []))
@@ -1060,7 +1061,7 @@
         </div>
       {/if}
       {#if canEdit}
-        <span id={editHelpId} class="visually-hidden">Arrow keys move the visual, Alt+arrow keys resize it, add Shift for 10 pixel steps, Delete removes it.</span>
+        <span id={editHelpId} class="visually-hidden">{t('report.canvas.editHelp')}</span>
       {/if}
       {#each focusables as { info, dto } (info.name)}
         {#if info.rect}
@@ -1068,7 +1069,7 @@
             class="focus-target"
             tabindex="0"
             role="button"
-            aria-label={`${info.title ?? visualKind(info.visualType).label} (${visualKind(info.visualType).label})${info.error ? ' — error' : ''}`}
+            aria-label={`${info.title ?? visualKind(info.visualType).label} (${visualKind(info.visualType).label})${info.error ? t('report.canvas.errorSuffix') : ''}`}
             aria-keyshortcuts={canEdit ? 'ArrowLeft ArrowRight ArrowUp ArrowDown Alt+ArrowLeft Alt+ArrowRight Alt+ArrowUp Alt+ArrowDown Delete' : undefined}
             aria-describedby={canEdit ? editHelpId : undefined}
             style:left={px(info.rect.x)}
@@ -1084,8 +1085,8 @@
           class="chrome-control eraser"
           style:left={px(eraser.x)}
           style:top={px(eraser.y)}
-          title="Clear selections"
-          aria-label="Clear selections"
+          title={t('report.canvas.clearSelections')}
+          aria-label={t('report.canvas.clearSelections')}
           onclick={(e) => {
             e.stopPropagation()
             void clearSlicer(eraser.visual)
@@ -1099,13 +1100,13 @@
           class="chrome-control apply-slicer"
           style:left={px(b.x)}
           style:top={px(b.y)}
-          title="Apply the pending selection"
+          title={t('report.canvas.applyPending')}
           onclick={(e) => {
             e.stopPropagation()
             void applySlicer(b.visual)
           }}
         >
-          Apply
+          {t('report.canvas.apply')}
         </button>
       {/each}
       {#if header}
@@ -1114,7 +1115,7 @@
         <div
           class="chrome-control drill-header"
           role="toolbar"
-          aria-label="Visual header"
+          aria-label={t('report.canvas.visualHeader')}
           style:left={px(h.x)}
           style:top={px(h.y)}
           style:--header-bg={h.background}
@@ -1144,8 +1145,8 @@
           <button
             class="drill-button"
             class:on={focused}
-            title={focused ? 'Back to report' : 'Focus mode'}
-            aria-label={focused ? 'Back to report' : 'Focus mode'}
+            title={focused ? t('report.canvas.backToReport') : t('report.canvas.focusMode')}
+            aria-label={focused ? t('report.canvas.backToReport') : t('report.canvas.focusMode')}
             aria-pressed={focused}
             onclick={(e) => {
               e.stopPropagation()
@@ -1154,7 +1155,7 @@
           >
             <Icon name="fitPage" size={12} />
           </button>
-          <button class="drill-button" title="More options" aria-label="More options" aria-haspopup="menu" onclick={(e) => openOptions(e, h.visual)}>
+          <button class="drill-button" title={t('report.canvas.moreOptions')} aria-label={t('report.canvas.moreOptions')} aria-haspopup="menu" onclick={(e) => openOptions(e, h.visual)}>
             <Icon name="more" size={12} />
           </button>
         </div>
@@ -1169,7 +1170,7 @@
             void pageOp(() => backend.focusVisual(report.id, page.id, null))
           }}
         >
-          <Icon name="back" size={12} /> Back to report
+          <Icon name="back" size={12} /> {t('report.canvas.backToReport')}
         </button>
       {/if}
       {#if searchEdit && searchRect}
@@ -1177,8 +1178,8 @@
           class="chrome-control slicer-search"
           bind:this={searchInput}
           type="search"
-          placeholder="Search"
-          aria-label="Search the slicer"
+          placeholder={t('report.canvas.search')}
+          aria-label={t('report.canvas.searchSlicer')}
           style:left={px(searchRect.x)}
           style:top={px(searchRect.y)}
           style:width={px(searchRect.width)}
@@ -1198,7 +1199,7 @@
             <input
               class="chrome-control range-box"
               type="text"
-              aria-label={r.single ? 'Value' : which === 'low' ? 'Start of the range' : 'End of the range'}
+              aria-label={r.single ? t('report.canvas.value') : which === 'low' ? t('report.canvas.rangeStartBox') : t('report.canvas.rangeEndBox')}
               style:left={px(box.x)}
               style:top={px(box.y)}
               style:width={px(box.width)}
@@ -1210,20 +1211,20 @@
               }}
               onclick={(e) => e.stopPropagation()}
             />
-            {@const t = r.track}
-            {#if t && v != null && r.min != null && r.max != null}
+            {@const track = r.track}
+            {#if track && v != null && r.min != null && r.max != null}
               <div
                 class="chrome-control range-handle"
                 class:dragging={drag?.visual === visual && drag.which === which}
                 role="slider"
                 tabindex="0"
-                aria-label={r.single ? 'Value' : which === 'low' ? 'Range start' : 'Range end'}
+                aria-label={r.single ? t('report.canvas.value') : which === 'low' ? t('report.canvas.rangeStart') : t('report.canvas.rangeEnd')}
                 aria-valuemin={r.min}
                 aria-valuemax={r.max}
                 aria-valuenow={v}
                 aria-valuetext={rangeText(r, v)}
                 style:left={px(handleX(r, v) - 7)}
-                style:top={px(t.y + t.height / 2 - 7)}
+                style:top={px(track.y + track.height / 2 - 7)}
                 onpointerdown={(e) => handleDown(e, visual, which, r)}
                 onpointermove={(e) => handleMove(e, r)}
                 onpointerup={(e) => handleUp(e, r)}
@@ -1238,7 +1239,7 @@
       {#each relativeSlicers as { visual, rel } (visual)}
         <select
           class="chrome-control relative-box"
-          aria-label="Relative date anchor"
+          aria-label={t('report.canvas.relativeAnchor')}
           style:left={px(rel.anchorBox.x)}
           style:top={px(rel.anchorBox.y)}
           style:width={px(rel.anchorBox.width)}
@@ -1247,9 +1248,9 @@
           onchange={(e) => void setRelative(visual, rel, { anchor: (e.currentTarget as HTMLSelectElement).value as RelativeAnchorArg })}
           onclick={(e) => e.stopPropagation()}
         >
-          <option value="last">Last</option>
-          <option value="next">Next</option>
-          <option value="this">This</option>
+          <option value="last">{t('report.canvas.anchorLast')}</option>
+          <option value="next">{t('report.canvas.anchorNext')}</option>
+          <option value="this">{t('report.canvas.anchorThis')}</option>
         </select>
         {#if rel.durationBox}
           <input
@@ -1257,7 +1258,7 @@
             type="number"
             min="1"
             max="100000"
-            aria-label="Number of periods"
+            aria-label={t('report.canvas.periodCount')}
             style:left={px(rel.durationBox.x)}
             style:top={px(rel.durationBox.y)}
             style:width={px(rel.durationBox.width)}
@@ -1272,7 +1273,7 @@
         {/if}
         <select
           class="chrome-control relative-box"
-          aria-label="Relative date period"
+          aria-label={t('report.canvas.relativePeriod')}
           style:left={px(rel.periodBox.x)}
           style:top={px(rel.periodBox.y)}
           style:width={px(rel.periodBox.width)}
@@ -1297,13 +1298,13 @@
     {#if failure && !rendered}
       <div class="failure" role="alert">
         <Icon name="warning" size={20} />
-        <p>The page could not be rendered.</p>
+        <p>{t('report.canvas.renderFailed')}</p>
         <p class="detail">{failure}</p>
         <button
           onclick={(e) => {
             e.stopPropagation()
             void load(report.id, page.id)
-          }}>Try again</button
+          }}>{t('report.canvas.tryAgain')}</button
         >
       </div>
     {/if}

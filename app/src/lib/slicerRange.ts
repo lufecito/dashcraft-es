@@ -2,6 +2,7 @@
 // check` tests them in Node). Date values are OADate day numbers, as `canvas.render` returns them.
 
 import type { RangeBound, RangeOut, RelativeAnchorArg, RelativePeriodArg } from './ops.gen.ts'
+import { t } from './i18n.ts'
 
 const DAY_MS = 86_400_000
 /** 1899-12-30 (OADate day 0) in Unix milliseconds. */
@@ -108,30 +109,30 @@ export function relativePeriods(anchor: RelativeAnchorArg, time: boolean): Perio
   if (time) {
     return anchor === 'this'
       ? [
-          { value: 'minutes', label: 'Minute' },
-          { value: 'hours', label: 'Hour' },
+          { value: 'minutes', label: t('report.period.minute') },
+          { value: 'hours', label: t('report.period.hour') },
         ]
       : [
-          { value: 'minutes', label: 'Minutes' },
-          { value: 'hours', label: 'Hours' },
+          { value: 'minutes', label: t('report.period.minutes') },
+          { value: 'hours', label: t('report.period.hours') },
         ]
   }
   if (anchor === 'this') {
     return [
-      { value: 'days', label: 'Day' },
-      { value: 'weeks', label: 'Week' },
-      { value: 'months', label: 'Month' },
-      { value: 'years', label: 'Year' },
+      { value: 'days', label: t('report.period.day') },
+      { value: 'weeks', label: t('report.period.week') },
+      { value: 'months', label: t('report.period.month') },
+      { value: 'years', label: t('report.period.year') },
     ]
   }
   return [
-    { value: 'days', label: 'Days' },
-    { value: 'weeks', label: 'Weeks' },
-    { value: 'calendarWeeks', label: 'Weeks (Calendar)' },
-    { value: 'months', label: 'Months' },
-    { value: 'calendarMonths', label: 'Months (Calendar)' },
-    { value: 'years', label: 'Years' },
-    { value: 'calendarYears', label: 'Years (Calendar)' },
+    { value: 'days', label: t('report.period.days') },
+    { value: 'weeks', label: t('report.period.weeks') },
+    { value: 'calendarWeeks', label: t('report.period.weeksCalendar') },
+    { value: 'months', label: t('report.period.months') },
+    { value: 'calendarMonths', label: t('report.period.monthsCalendar') },
+    { value: 'years', label: t('report.period.years') },
+    { value: 'calendarYears', label: t('report.period.yearsCalendar') },
   ]
 }
 

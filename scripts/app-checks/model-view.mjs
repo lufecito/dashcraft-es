@@ -145,13 +145,20 @@ try {
 
   // The Data pane's Model tab: the Model explorer.
   await evaluate(`[...document.querySelectorAll('.pane-tabs button')].find((b) => b.textContent.trim() === 'Modelo').click(), true`)
-  check('the Data pane has a Model tab with the Model explorer', await waitFor(`!!document.querySelector('[aria-label="Model explorer"] .section')`, 10000))
-  const sections = await evaluate(`[...document.querySelectorAll('[aria-label="Model explorer"] .section')].map((s) => s.querySelector('.name').textContent + ' ' + s.querySelector('.count').textContent)`)
+  check('the Data pane has a Model tab with the Model explorer', await waitFor(`!!document.querySelector('[aria-label="Explorador del modelo"] .section')`, 10000))
+  const sections = await evaluate(`[...document.querySelectorAll('[aria-label="Explorador del modelo"] .section')].map((s) => s.querySelector('.name').textContent + ' ' + s.querySelector('.count').textContent)`)
   const countOf = (name) => Number((sections.find((s) => s.startsWith(name + ' ')) ?? '').slice(name.length + 1))
-  check('its sections follow Desktop (calculation group tables under Calculation groups)', sections.length === 9 && sections.includes('Relationships 8') && countOf('Tables') + countOf('Calculation groups') === tableCount, JSON.stringify(sections))
-  await evaluate(`[...document.querySelectorAll('[aria-label="Model explorer"] .section')].find((s) => s.textContent.includes('Relationships')).click(), true`)
-  const relItem = `[...document.querySelectorAll('[aria-label="Model explorer"] .item')].find((b) => b.textContent.includes('Orders') && b.textContent.includes('Customers'))`
-  check('a relationship can be selected', await waitFor(`!!${relItem}`, 5000) && (await evaluate(`${relItem}.click(), true`)) && (await waitFor(`!!document.querySelector('[aria-label="Model explorer"] .row.selected')`, 5000)))
+  check(
+    'its sections follow Desktop (calculation group tables under Calculation groups)',
+    sections.length === 9 && sections.includes('Relaciones 8') && countOf('Tablas') + countOf('Grupos de cálculo') === tableCount,
+    JSON.stringify(sections),
+  )
+  await evaluate(`[...document.querySelectorAll('[aria-label="Explorador del modelo"] .section')].find((s) => s.textContent.includes('Relaciones')).click(), true`)
+  const relItem = `[...document.querySelectorAll('[aria-label="Explorador del modelo"] .item')].find((b) => b.textContent.includes('Orders') && b.textContent.includes('Customers'))`
+  check(
+    'a relationship can be selected',
+    await waitFor(`!!${relItem}`, 5000) && (await evaluate(`${relItem}.click(), true`)) && (await waitFor(`!!document.querySelector('[aria-label="Explorador del modelo"] .row.selected')`, 5000)),
+  )
   await evaluate(`[...document.querySelectorAll('.pane-tabs button')].find((b) => b.textContent.trim() === 'Tablas').click(), true`)
 
   // Save again: both layouts, only diagramLayout.json written.

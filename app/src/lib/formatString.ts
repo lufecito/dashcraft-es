@@ -8,6 +8,7 @@
 
 import type { FormatControlsDto, FormatKindDto } from './bindings.ts'
 import type { CurrencyOut, DateTimeFormatOut, EditOperation, FormatSpec } from './ops.gen.ts'
+import { t } from './i18n.ts'
 
 /** A select option. */
 export interface FormatOption {
@@ -22,14 +23,14 @@ export const MAX_DECIMALS = 15
 export const DYNAMIC = 'dynamic'
 
 export const KIND_LABELS: Record<FormatKindDto, string> = {
-  general: 'General',
-  wholeNumber: 'Whole number',
-  decimalNumber: 'Decimal number',
-  currency: 'Currency',
-  percentage: 'Percentage',
-  scientific: 'Scientific',
-  dateTime: 'Date/time',
-  custom: 'Custom',
+  general: t('panes.format.kind.general'),
+  wholeNumber: t('panes.format.kind.wholeNumber'),
+  decimalNumber: t('panes.format.kind.decimalNumber'),
+  currency: t('panes.format.kind.currency'),
+  percentage: t('panes.format.kind.percentage'),
+  scientific: t('panes.format.kind.scientific'),
+  dateTime: t('panes.format.kind.dateTime'),
+  custom: t('panes.format.kind.custom'),
 }
 
 /** What the controls format: a measure (every kind, and Dynamic) or a column of a data type. */
@@ -75,7 +76,7 @@ export function formatKinds(owner: FormatOwner, current: FormatKindDto): FormatK
 /** The Format list: the kinds, and Dynamic for a measure. */
 export function formatOptions(owner: FormatOwner, controls: FormatControlsDto): FormatOption[] {
   const kinds = formatKinds(owner, controls.kind).map((k) => ({ value: k as string, label: KIND_LABELS[k] }))
-  return owner.kind === 'measure' ? [...kinds, { value: DYNAMIC, label: 'Dynamic' }] : kinds
+  return owner.kind === 'measure' ? [...kinds, { value: DYNAMIC, label: t('panes.format.dynamic') }] : kinds
 }
 
 /** The Format list's value. */
@@ -240,7 +241,7 @@ export function formatChange(state: FormatState, control: FormatControl, value: 
   switch (control) {
     case 'kind':
       if (value === DYNAMIC) return owner.kind === 'measure' && !dynamic ? { dynamic: true } : null
-      if (!(value in KIND_LABELS)) return { error: `Unknown format '${value}'` }
+      if (!(value in KIND_LABELS)) return { error: t('panes.format.unknown', { value }) }
       return spec(setKind(c, value as FormatKindDto, formatString, catalog, dynamic))
     case 'currency':
       return spec(setCurrency(c, value))
@@ -251,7 +252,7 @@ export function formatChange(state: FormatState, control: FormatControl, value: 
     case 'decimals': {
       const text = value.trim()
       const n = Number(text)
-      if (text === '' || !Number.isInteger(n) || n < 0 || n > MAX_DECIMALS) return { error: `Decimal places: type a whole number from 0 to ${MAX_DECIMALS}` }
+      if (text === '' || !Number.isInteger(n) || n < 0 || n > MAX_DECIMALS) return { error: t('panes.format.decimalsError', { max: MAX_DECIMALS }) }
       return spec(setDecimals(c, n))
     }
   }
@@ -288,5 +289,6 @@ export function formatExpressionEdit(measureId: number, text: string): EditOpera
 
 /** The undo label of a format change. */
 export function formatLabel(kind: 'measure' | 'column', name: string, dynamic = false): string {
-  return dynamic ? `Change the format string expression of measure '${name}'` : `Change the format of ${kind} '${name}'`
+  if (dynamic) return t('panes.format.undoDynamic', { name })
+  return t(kind === 'measure' ? 'panes.format.undoMeasure' : 'panes.format.undoColumn', { name })
 }

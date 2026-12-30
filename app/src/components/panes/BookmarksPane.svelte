@@ -1,6 +1,7 @@
 <script lang="ts">
   import Icon from '../Icon.svelte'
   import type { BookmarkOut } from '../../lib/backend'
+  import { t, tCount } from '../../lib/i18n'
 
   // Bookmarks pane in reading view: the report's bookmarks and groups in pane order; a click
   // applies one, View starts the slideshow. Adding and updating bookmarks is authoring (M20.3).
@@ -38,34 +39,36 @@
   let closed = $state<Record<string, boolean>>({})
 
   function detail(b: BookmarkOut): string {
-    const parts = [b.pageDisplayName ? `Shows ${b.pageDisplayName}` : 'Keeps the current page']
-    const kinds = [b.data ? 'Data' : null, b.display ? 'Display' : null].filter(Boolean)
-    parts.push(kinds.length > 0 ? kinds.join(' and ') : 'Neither data nor display')
-    if (b.targetVisuals.length > 0) parts.push(`${b.targetVisuals.length} selected visual${b.targetVisuals.length === 1 ? '' : 's'} only`)
+    const parts = [b.pageDisplayName ? t('panes.bookmarks.shows', { page: b.pageDisplayName }) : t('panes.bookmarks.keepsPage')]
+    const kinds = [b.data ? t('panes.bookmarks.data') : null, b.display ? t('panes.bookmarks.display') : null].filter(Boolean)
+    parts.push(kinds.length > 0 ? kinds.join(t('panes.bookmarks.and')) : t('panes.bookmarks.neither'))
+    if (b.targetVisuals.length > 0) {
+      parts.push(tCount('panes.bookmarks.selectedVisualOne', 'panes.bookmarks.selectedVisualOther', b.targetVisuals.length))
+    }
     return parts.join(' · ')
   }
 </script>
 
 <div class="bookmarks">
   <div class="toolbar">
-    <button class="view" onclick={onview} disabled={!bookmarks || bookmarks.length === 0} title="Show the bookmarks one after the other, as a slideshow">
+    <button class="view" onclick={onview} disabled={!bookmarks || bookmarks.length === 0} title={t('panes.bookmarks.viewTitle')}>
       <Icon name="play" size={14} />
-      <span>View</span>
+      <span>{t('panes.bookmarks.view')}</span>
     </button>
   </div>
   {#if error}
     <p class="empty-hint" role="alert">{error}</p>
   {:else if bookmarks == null}
-    <p class="empty-hint">Loading bookmarks…</p>
+    <p class="empty-hint">{t('panes.bookmarks.loading')}</p>
   {:else if bookmarks.length === 0}
-    <p class="empty-hint">This report has no bookmarks.</p>
+    <p class="empty-hint">{t('panes.bookmarks.empty')}</p>
   {/if}
-  <ul aria-label="Bookmarks">
+  <ul aria-label={t('panes.bookmarks.listLabel')}>
     {#each sections as section, i (i)}
       {#if section.group != null}
         {@const key = `${i}:${section.group}`}
         <li>
-          <button class="row group" aria-expanded={!closed[key]} onclick={() => (closed = { ...closed, [key]: !closed[key] })} title={`Bookmark group ${section.group}`}>
+          <button class="row group" aria-expanded={!closed[key]} onclick={() => (closed = { ...closed, [key]: !closed[key] })} title={t('panes.bookmarks.groupTitle', { group: section.group })}>
             <Icon name={closed[key] ? 'chevron' : 'chevronDown'} size={12} />
             <Icon name="folder" size={16} />
             <span class="name">{section.group}</span>

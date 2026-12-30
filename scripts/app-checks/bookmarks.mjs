@@ -114,7 +114,7 @@ try {
   check('Esc closes the slideshow', await waitFor(`!${bar}`, 5000))
   await sleep(100)
   const back = await evaluate(`document.activeElement?.closest('.bookmarks') ? ${focusedName} : ${focusedName} + ' (outside the pane)'`)
-  check('A2 the focus goes back to View in the pane', back === 'Vista', back)
+  check('A2 the focus goes back to View in the pane', back === 'Ver', back)
   check('A1 the status bar says the slideshow closed', (await evaluate(message)) === 'Presentación de marcadores cerrada', await evaluate(message))
 } catch (e) {
   check('no exception', false, e?.stack ?? String(e))

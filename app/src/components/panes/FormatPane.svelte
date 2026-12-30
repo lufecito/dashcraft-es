@@ -2,6 +2,7 @@
   import { tick } from 'svelte'
   import { ops, type FormatCatalogOut, type FormatPropertyOut, type JsonValue } from '../../lib/ops'
   import { colorHex, coverageKey, coverageOf, createEditQueue, enumIndex, enumPlaceholder, formatSections, isSatisfied, shownValue, type FormatCoverage } from '../../lib/formatPane'
+  import { t } from '../../lib/i18n'
 
   // Editable Format pane (M19 slice 1): sections generated from `report.visual.formatCatalog`,
   // one typed editor per property, each change one undoable `report.visual.setProperty` /
@@ -87,7 +88,7 @@
         await load()
         return
       }
-      onstatus?.(`${value === undefined ? 'Reset' : 'Set'} ${p.section} ${p.label}`, false)
+      onstatus?.(t(value === undefined ? 'panes.format.statusReset' : 'panes.format.statusSet', { property: `${p.section} ${p.label}` }), false)
       await onedited?.()
       await load()
     })
@@ -98,19 +99,19 @@
     if (text === '') return void apply(p, undefined)
     const n = Number(text)
     if (!Number.isFinite(n)) {
-      onstatus?.(`${p.label}: not a number`, true)
+      onstatus?.(t('panes.format.notNumber', { label: p.label }), true)
       return
     }
     void apply(p, n)
   }
 
   function commitHex(p: FormatPropertyOut, text: string, selector?: JsonValue) {
-    const t = text.trim()
-    if (!/^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(t)) {
-      onstatus?.(`${p.label}: use a #RRGGBB color`, true)
+    const value = text.trim()
+    if (!/^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(value)) {
+      onstatus?.(t('panes.format.badHex', { label: p.label }), true)
       return
     }
-    void apply(p, t.startsWith('#') ? t : `#${t}`, selector)
+    void apply(p, value.startsWith('#') ? value : `#${value}`, selector)
   }
 
   const fid = (p: FormatPropertyOut, suffix = '') => `fmt-${p.id.replace(/[^A-Za-z0-9]/g, '-')}${suffix}`
@@ -150,7 +151,7 @@
         type="color"
         value={hex ?? '#000000'}
         disabled={!canEdit}
-        aria-label={`${label}: custom color`}
+        aria-label={t('panes.format.customColor', { label })}
         onchange={(e) => commitHex(p, (e.currentTarget as HTMLInputElement).value, selector)}
       />
       <input
@@ -158,10 +159,10 @@
         id={selector === undefined ? fid(p, '-hex') : undefined}
         type="text"
         value={hex ?? ''}
-        placeholder="Auto"
+        placeholder={t('panes.format.auto')}
         spellcheck="false"
         disabled={!canEdit}
-        aria-label={`${label}: hex color`}
+        aria-label={t('panes.format.hexColor', { label })}
         onchange={(e) => commitHex(p, (e.currentTarget as HTMLInputElement).value, selector)}
       />
     </div>
@@ -172,7 +173,7 @@
 {#if error}
   <p class="error" role="alert">{error}</p>
 {:else if !catalog}
-  <p class="hint">Loading…</p>
+  <p class="hint">{t('panes.loading')}</p>
 {:else if catalog.supported}
   {#each sections as s (s.key)}
     <details class="card" open={search.trim() !== '' || open[s.key]} ontoggle={(e) => (open[s.key] = (e.currentTarget as HTMLDetailsElement).open)}>
@@ -199,20 +200,20 @@
                 {:else}
                   <label for={fid(p)}>{p.label}</label>
                 {/if}
-                {#if p.status === 'planned'}<span class="badge" title="Saved in the report; DashCraft does not draw it yet">Not drawn yet</span>{/if}
+                {#if p.status === 'planned'}<span class="badge" title={t('panes.format.notDrawnTitle')}>{t('panes.format.notDrawn')}</span>{/if}
                 {#if p.selector === 'none'}
                   <button
                     type="button"
                     class="reset"
                     disabled={!canEdit || (p.value == null && !p.unrecognized)}
-                    aria-label={`Reset ${s.title} ${p.label}`}
-                    title="Reset to default"
+                    aria-label={t('panes.format.resetLabel', { title: s.title, label: p.label })}
+                    title={t('panes.format.resetDefaultTitle')}
                     onclick={() => void resetAndRefocus(p)}
-                  >Reset</button>
+                  >{t('panes.reset')}</button>
                 {/if}
               </div>
               {#if p.unrecognized}
-                <p class="note" id={fid(p, '-note')}>Set by an expression (kept as it is).</p>
+                <p class="note" id={fid(p, '-note')}>{t('panes.format.setByExpression')}</p>
               {/if}
               {#if p.kind === 'bool'}
                 <!-- drawn in the head -->
@@ -224,7 +225,7 @@
                   max={p.max ?? undefined}
                   step={p.kind === 'number' ? 'any' : 1}
                   value={typeof value === 'number' ? value : ''}
-                  placeholder="Auto"
+                  placeholder={t('panes.format.auto')}
                   disabled={!canEdit}
                   onchange={(e) => commitNumber(p, e.currentTarget as HTMLInputElement)}
                 />
@@ -233,7 +234,7 @@
                   id={fid(p)}
                   type="text"
                   value={typeof value === 'string' ? value : ''}
-                  placeholder="Auto"
+                  placeholder={t('panes.format.auto')}
                   disabled={!canEdit}
                   onchange={(e) => {
                     const t = (e.currentTarget as HTMLInputElement).value
@@ -268,9 +269,9 @@
                     if (v) void apply(p, v)
                   }}
                 >
-                  {#if !family}<option value="" selected>Auto (theme)</option>{/if}
+                  {#if !family}<option value="" selected>{t('panes.format.autoTheme')}</option>{/if}
                   {#if family && !fonts.some((f) => f.toLowerCase() === family.toLowerCase())}
-                    <option value="" selected>{family} (substitute font)</option>
+                    <option value="" selected>{t('panes.format.substituteFont', { family })}</option>
                   {/if}
                   {#each fonts as f (f)}
                     <option value={f} selected={family?.toLowerCase() === f.toLowerCase()}>{f}</option>
@@ -287,14 +288,14 @@
                           type="button"
                           class="reset"
                           disabled={!canEdit || ser.value == null}
-                          aria-label={`Reset ${p.label} of ${ser.label}`}
+                          aria-label={t('panes.format.resetSeries', { label: p.label, series: ser.label })}
                           onclick={() => void apply(p, undefined, ser.selector)}
-                        >Reset</button>
+                        >{t('panes.reset')}</button>
                       </div>
-                      {@render colorEditor(p, ser.value, `${p.label} of ${ser.label}`, ser.selector)}
+                      {@render colorEditor(p, ser.value, t('panes.format.of', { label: p.label, series: ser.label }), ser.selector)}
                     </div>
                   {:else}
-                    <p class="note">Add a measure to set series colors.</p>
+                    <p class="note">{t('panes.format.addMeasureColors')}</p>
                   {/each}
                 {:else}
                   {@render colorEditor(p, value, `${s.title} ${p.label}`)}
@@ -306,7 +307,7 @@
       </div>
     </details>
   {:else}
-    <p class="hint">{search.trim() ? 'No matching settings.' : 'No settings on this tab.'}</p>
+    <p class="hint">{search.trim() ? t('panes.format.noMatching') : t('panes.format.noSettings')}</p>
   {/each}
 {/if}
 

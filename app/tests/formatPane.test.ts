@@ -108,9 +108,9 @@ test('enumIndex matches text case-insensitively and enumPlaceholder names unlist
   assert.equal(enumIndex(pos, 'rightcenter'), 1)
   assert.equal(enumIndex(pos, 'Sideways'), -1)
   assert.equal(enumIndex(pos, undefined), -1)
-  assert.equal(enumPlaceholder(undefined), 'Auto')
-  assert.equal(enumPlaceholder('Sideways'), 'Sideways (not listed)')
-  assert.equal(enumPlaceholder(3), '3 (not listed)')
+  assert.equal(enumPlaceholder(undefined), 'Automático')
+  assert.equal(enumPlaceholder('Sideways'), 'Sideways (no está en la lista)')
+  assert.equal(enumPlaceholder(3), '3 (no está en la lista)')
 })
 test('createEditQueue runs an edit queued during another one, in order, after a failure too', async () => {
   const log: string[] = []

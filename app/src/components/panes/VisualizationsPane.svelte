@@ -8,7 +8,8 @@
   import { fieldTooltip } from '../../lib/model'
   import { ops, type OpsOutcome, type VisualWellOut } from '../../lib/ops'
   import { NOT_AVAILABLE } from '../../lib/shell'
-  import { GALLERY, galleryEntry, visualKind } from '../../lib/visuals'
+  import { t } from '../../lib/i18n'
+  import { GALLERY, galleryEntry, galleryLabel, visualKind } from '../../lib/visuals'
 
   const wellCache = new Map<string, VisualWellOut[]>()
 
@@ -129,14 +130,14 @@
     if (visual && !insertMode && !visual.isGroup) {
       void runOp(
         () => ops.reportVisualChangeType({ docId, report: reportName ?? undefined, page: page.name, visual: visual.name, visualType }),
-        `Changed visual to ${label}`,
+        t('panes.viz.changed', { label }),
       )
     } else {
       const rect = nextVisualPlacement({ width: page.width, height: page.height, count: page.visuals.length })
       insertMode = false
       void runOp(
         () => ops.reportVisualAdd({ docId, report: reportName ?? undefined, page: page.name, visualType, ...rect }),
-        `Added ${label}`,
+        t('panes.viz.added', { label }),
         (out) => out.visual,
       )
     }
@@ -146,7 +147,7 @@
     if (!visual || !page || !docId) return
     void runOp(
       () => ops.reportVisualDelete({ docId, report: reportName ?? undefined, page: page.name, visual: visual.name }),
-      'Deleted visual',
+      t('panes.viz.deleted'),
     )
   }
 
@@ -162,7 +163,7 @@
           role,
           field: selectedField.ref,
         }),
-      `Added ${selectedField.label} to ${displayName}`,
+      t('panes.viz.addedField', { field: selectedField.label, role: displayName }),
     )
   }
 
@@ -170,7 +171,7 @@
     if (!visual || !page || !docId) return
     void runOp(
       () => ops.reportVisualRemoveField({ docId, report: reportName ?? undefined, page: page.name, visual: visual.name, role, index }),
-      `Removed ${label}`,
+      t('panes.viz.removed', { label }),
     )
   }
 
@@ -187,7 +188,7 @@
           index,
           toIndex: index + delta,
         }),
-      `Moved ${label}`,
+      t('panes.viz.moved', { label }),
     )
   }
 
@@ -232,16 +233,16 @@
 </script>
 
 <div class="viz">
-  <div class="tabs" role="tablist" aria-label="Visualizations">
-    <span class="tabs-label">{tab === 'build' ? 'Build visual' : 'Format visual'}</span>
+  <div class="tabs" role="tablist" aria-label={t('panes.viz.tabsLabel')}>
+    <span class="tabs-label">{tab === 'build' ? t('panes.viz.buildVisual') : t('panes.viz.formatVisual')}</span>
     <span class="icons">
-      <button role="tab" aria-selected={tab === 'build'} class:active={tab === 'build'} onclick={() => (tab = 'build')} title="Build visual" aria-label="Build visual">
+      <button role="tab" aria-selected={tab === 'build'} class:active={tab === 'build'} onclick={() => (tab = 'build')} title={t('panes.viz.buildVisual')} aria-label={t('panes.viz.buildVisual')}>
         <Icon name="build" size={24} />
       </button>
-      <button role="tab" aria-selected={tab === 'format'} class:active={tab === 'format'} onclick={() => (tab = 'format')} title="Format visual" aria-label="Format visual">
+      <button role="tab" aria-selected={tab === 'format'} class:active={tab === 'format'} onclick={() => (tab = 'format')} title={t('panes.viz.formatVisual')} aria-label={t('panes.viz.formatVisual')}>
         <Icon name="format" size={24} />
       </button>
-      <button role="tab" aria-selected="false" disabled title={`Analytics — ${NOT_AVAILABLE}`} aria-label="Analytics">
+      <button role="tab" aria-selected="false" disabled title={`${t('panes.viz.analytics')} — ${NOT_AVAILABLE}`} aria-label={t('panes.viz.analytics')}>
         <Icon name="analytics" size={24} />
       </button>
     </span>
@@ -255,22 +256,23 @@
             class="mode-btn"
             class:active={insertMode}
             onclick={() => (insertMode = !insertMode)}
-            title={insertMode ? 'Click a tile to add a new visual (click again to edit selected)' : 'Insert another visual instead of changing the selected visual type'}
+            title={insertMode ? t('panes.viz.insertHintTitle') : t('panes.viz.insertHint')}
           >
             <Icon name="add" size={13} />
-            <span>{insertMode ? 'Adding new visual' : 'New visual'}</span>
+            <span>{insertMode ? t('panes.viz.addingNew') : t('panes.viz.newVisual')}</span>
           </button>
-          <button class="mode-btn danger" disabled={busy} onclick={deleteSelected} title="Delete selected visual (Del)" aria-label="Delete selected visual">
+          <button class="mode-btn danger" disabled={busy} onclick={deleteSelected} title={t('panes.viz.deleteTitle')} aria-label={t('panes.viz.deleteLabel')}>
             <Icon name="close" size={13} />
-            <span>Delete</span>
+            <span>{t('panes.delete')}</span>
           </button>
         {:else}
-          <span class="mode-hint">Click a visual below to add it to {page.displayName}</span>
+          <span class="mode-hint">{t('panes.viz.addHint', { page: page.displayName })}</span>
         {/if}
       </div>
     {/if}
-    <div class="gallery" role={canEdit && page ? 'toolbar' : 'list'} aria-label="Visual types" bind:this={galleryEl}>
-      {#each GALLERY as g, i (g.label)}
+    <div class="gallery" role={canEdit && page ? 'toolbar' : 'list'} aria-label={t('panes.viz.visualTypes')} bind:this={galleryEl}>
+      {#each GALLERY as g, i (g.types[0])}
+        {@const label = galleryLabel(g)}
         {#if canEdit && page}
           <button
             data-tile={i}
@@ -278,25 +280,31 @@
             class="tile"
             class:current={!insertMode && entry === g}
             disabled={busy}
-            aria-label={`${visual && !insertMode && !visual.isGroup ? 'Switch to' : 'Add'} ${g.label}`}
+            aria-label={t(visual && !insertMode && !visual.isGroup ? 'panes.viz.switchTo' : 'panes.viz.add', { label })}
             aria-pressed={!insertMode && entry === g}
-            title={visual && !insertMode && !visual.isGroup ? (entry === g ? `${g.label} (selected visual)` : `Switch visual to ${g.label}`) : `Add ${g.label}`}
+            title={
+              visual && !insertMode && !visual.isGroup
+                ? entry === g
+                  ? t('panes.viz.selectedVisual', { label })
+                  : t('panes.viz.switchVisual', { label })
+                : t('panes.viz.add', { label })
+            }
             onfocus={() => (galleryFocus = i)}
             onkeydown={(e) => galleryKey(e, i)}
-            onclick={() => clickGalleryType(g.types[0], g.label)}
+            onclick={() => clickGalleryType(g.types[0], label)}
           >
             <Icon name={g.icon} size={20} />
           </button>
         {:else}
-          <span role="listitem" class="tile" class:current={entry === g} title={entry === g ? `${g.label} (selected visual)` : `${g.label} — editing requires a local PBIP model`}>
+          <span role="listitem" class="tile" class:current={entry === g} title={entry === g ? t('panes.viz.selectedVisual', { label }) : t('panes.viz.needsLocalModel', { label })}>
             <Icon name={g.icon} size={20} />
           </span>
         {/if}
       {/each}
-      <span class="tile" aria-hidden={canEdit && page ? true : undefined} role={canEdit && page ? undefined : 'listitem'} title={`Get more visuals — ${NOT_AVAILABLE}`}><Icon name="more" size={20} /></span>
+      <span class="tile" aria-hidden={canEdit && page ? true : undefined} role={canEdit && page ? undefined : 'listitem'} title={t('panes.viz.moreVisuals', { reason: NOT_AVAILABLE })}><Icon name="more" size={20} /></span>
     </div>
     {#if visual && !entry && kind}
-      <p class="other"><Icon name={kind.icon} size={16} /> <span>{kind.label}{kind.label !== visual.visualType ? ` (${visual.visualType})` : ' (custom or element)'}</span></p>
+      <p class="other"><Icon name={kind.icon} size={16} /> <span>{kind.label}{kind.label !== visual.visualType ? ` (${visual.visualType})` : t('panes.viz.customOrElement')}</span></p>
     {/if}
 
     <div class="wells">
@@ -304,13 +312,13 @@
         <p class="error" role="alert">{editError}</p>
       {/if}
       {#if !visual}
-        <p class="hint">Select a visual on the canvas{canEdit ? ' or pick a visual type above' : ' to see its fields'}.</p>
+        <p class="hint">{canEdit ? t('panes.viz.selectVisualEdit') : t('panes.viz.selectVisualRead')}</p>
       {:else if visual.isGroup}
-        <p class="hint">Visual groups do not hold data fields.</p>
+        <p class="hint">{t('panes.viz.groupNoFields')}</p>
       {:else if wellsLoading && wellRows.length === 0}
-        <p class="hint">Loading field wells…</p>
+        <p class="hint">{t('panes.viz.loadingWells')}</p>
       {:else if wellRows.length === 0}
-        <p class="hint">This visual has no data fields.</p>
+        <p class="hint">{t('panes.viz.noFields')}</p>
       {:else}
         {#each wellRows as w (w.role)}
           <div class="well-head">
@@ -321,19 +329,19 @@
                 class="bind-btn"
                 disabled={busy || blocked}
                 title={!selectedField
-                  ? 'Select a column or measure in the Data pane first'
+                  ? t('panes.viz.selectFieldFirst')
                   : selectedField.isMeasure && !w.acceptsMeasures
-                    ? `${w.displayName} only accepts columns`
-                    : `Bind ${selectedField.label} to ${w.displayName}`}
+                    ? t('panes.viz.onlyAcceptsColumns', { well: w.displayName })
+                    : t('panes.viz.bindTo', { field: selectedField.label, well: w.displayName })}
                 onclick={() => bindSelected(w.role, w.displayName)}
               >
-                + {selectedField ? selectedField.label : 'Bind field'}
+                + {selectedField ? selectedField.label : t('panes.viz.bindField')}
               </button>
             {/if}
           </div>
           <div class="well" class:empty={w.items.length === 0}>
             {#if w.items.length === 0}
-              <span class="well-empty">{w.acceptsMeasures ? 'Columns or measures' : 'Columns only'}</span>
+              <span class="well-empty">{w.acceptsMeasures ? t('panes.viz.columnsOrMeasures') : t('panes.viz.columnsOnly')}</span>
             {:else}
               {#each w.items as item (item.roleIndex)}
                 <div class="chip-row">
@@ -346,23 +354,23 @@
                       <button
                         class="chip-act"
                         disabled={busy || item.roleIndex === 0}
-                        aria-label={`Move ${item.dto.displayName} up`}
-                        title="Move up"
+                        aria-label={t('panes.viz.moveUpLabel', { name: item.dto.displayName })}
+                        title={t('panes.moveUp')}
                         onclick={() => moveBound(w.role, item.roleIndex, -1, item.dto.displayName)}
                       >↑</button>
                       <button
                         class="chip-act"
                         disabled={busy || item.roleIndex === w.items.length - 1}
-                        aria-label={`Move ${item.dto.displayName} down`}
-                        title="Move down"
+                        aria-label={t('panes.viz.moveDownLabel', { name: item.dto.displayName })}
+                        title={t('panes.moveDown')}
                         onclick={() => moveBound(w.role, item.roleIndex, 1, item.dto.displayName)}
                       >↓</button>
                     {/if}
                     <button
                       class="chip-act remove"
                       disabled={busy}
-                      aria-label={`Remove ${item.dto.displayName} from ${w.displayName}`}
-                      title="Remove field"
+                      aria-label={t('panes.viz.removeFieldLabel', { name: item.dto.displayName, well: w.displayName })}
+                      title={t('panes.viz.removeField')}
                       onclick={() => removeBound(w.role, item.roleIndex, item.dto.displayName)}
                     >
                       <Icon name="close" size={11} />
@@ -374,34 +382,34 @@
           </div>
         {/each}
       {/if}
-      <h4 class="drill">Drill through</h4>
-      <div class="toggle-row" title={NOT_AVAILABLE}><span>Cross-report</span><span class="toggle">Off</span></div>
-      <div class="toggle-row" title={NOT_AVAILABLE}><span>Keep all filters</span><span class="toggle on">On</span></div>
-      <div class="drop" title={NOT_AVAILABLE}>Add drill-through fields here</div>
+      <h4 class="drill">{t('report.drill.through')}</h4>
+      <div class="toggle-row" title={NOT_AVAILABLE}><span>{t('panes.viz.crossReport')}</span><span class="toggle">{t('panes.viz.off')}</span></div>
+      <div class="toggle-row" title={NOT_AVAILABLE}><span>{t('panes.viz.keepAllFilters')}</span><span class="toggle on">{t('panes.viz.on')}</span></div>
+      <div class="drop" title={NOT_AVAILABLE}>{t('panes.viz.addDrillFields')}</div>
     </div>
   {:else}
     <div class="format">
       <div class="search">
         <Icon name="search" size={14} />
-        <input type="search" placeholder="Search" bind:value={search} aria-label="Search format settings" />
+        <input type="search" placeholder={t('panes.search')} bind:value={search} aria-label={t('panes.viz.searchFormat')} />
       </div>
       {#if !visual}
         {#if page}
-          <h4 class="page-head">Format page</h4>
+          <h4 class="page-head">{t('panes.viz.formatPage')}</h4>
           <dl class="props">
-            <dt>Page name</dt><dd>{page.displayName}</dd>
-            <dt>Canvas size</dt><dd>{Math.round(page.width)} × {Math.round(page.height)}</dd>
-            <dt>Page view</dt><dd>{page.displayOption}</dd>
-            <dt>Hidden</dt><dd>{page.hidden ? 'Yes' : 'No'}</dd>
-            <dt>Visuals</dt><dd>{page.visuals.length}</dd>
+            <dt>{t('panes.viz.pageName')}</dt><dd>{page.displayName}</dd>
+            <dt>{t('panes.viz.canvasSize')}</dt><dd>{Math.round(page.width)} × {Math.round(page.height)}</dd>
+            <dt>{t('panes.viz.pageView')}</dt><dd>{page.displayOption}</dd>
+            <dt>{t('panes.hidden')}</dt><dd>{page.hidden ? t('panes.viz.yes') : 'No'}</dd>
+            <dt>{t('panes.viz.visuals')}</dt><dd>{page.visuals.length}</dd>
           </dl>
         {:else}
-          <p class="hint">Select a visual on the canvas.</p>
+          <p class="hint">{t('panes.viz.selectVisual')}</p>
         {/if}
       {:else}
         <div class="subtabs" role="tablist">
-          <button role="tab" aria-selected={formatTab === 'visual'} class:active={formatTab === 'visual'} onclick={() => (formatTab = 'visual')}>Visual</button>
-          <button role="tab" aria-selected={formatTab === 'general'} class:active={formatTab === 'general'} onclick={() => (formatTab = 'general')}>General</button>
+          <button role="tab" aria-selected={formatTab === 'visual'} class:active={formatTab === 'visual'} onclick={() => (formatTab = 'visual')}>{t('panes.viz.tabVisual')}</button>
+          <button role="tab" aria-selected={formatTab === 'general'} class:active={formatTab === 'general'} onclick={() => (formatTab = 'general')}>{t('panes.viz.tabGeneral')}</button>
         </div>
         {#if docId && page && !visual.isGroup}
           <FormatPane
@@ -418,17 +426,17 @@
             {onstatus}
           />
           {#if catalogCoverage && shownCards.length > 0}
-            <h4 class="other-head">Other formatting (read-only)</h4>
+            <h4 class="other-head">{t('panes.viz.otherFormatting')}</h4>
           {/if}
         {/if}
         {#if formatError}
           <p class="error">{formatError}</p>
         {:else if !format}
-          <p class="hint">Loading…</p>
+          <p class="hint">{t('panes.loading')}</p>
         {:else}
           {#if formatTab === 'general'}
             <details class="card" open>
-              <summary>Properties</summary>
+              <summary>{t('panes.viz.properties')}</summary>
               <dl class="props">
                 {#each format.layout as p (p.label)}
                   <dt>{p.label}</dt><dd>{p.value}</dd>
@@ -440,7 +448,7 @@
             <details class="card" open={q !== '' || openCards[c.name]} ontoggle={(e) => (openCards[c.name] = (e.currentTarget as HTMLDetailsElement).open)}>
               <summary title={c.name}>{c.label}</summary>
               {#each c.entries as e, i (i)}
-                {#if e.selector}<div class="selector" title="Applies to">{e.selector}</div>{/if}
+                {#if e.selector}<div class="selector" title={t('panes.viz.appliesTo')}>{e.selector}</div>{/if}
                 <dl class="props">
                   {#each e.properties as p, j (j)}
                     <dt title={p.tooltip ?? ''}>{p.label}</dt>
@@ -454,7 +462,7 @@
             </details>
           {:else}
             {#if !catalogCoverage}
-              <p class="hint">{q ? 'No matching settings.' : formatTab === 'visual' ? 'No visual formatting set: the theme defaults apply.' : 'No general formatting set.'}</p>
+              <p class="hint">{q ? t('panes.format.noMatching') : formatTab === 'visual' ? t('panes.viz.noVisualFormat') : t('panes.viz.noGeneralFormat')}</p>
             {/if}
           {/each}
         {/if}

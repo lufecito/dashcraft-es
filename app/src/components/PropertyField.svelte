@@ -1,5 +1,6 @@
 <script lang="ts">
   import { changedValue } from '../lib/editing'
+  import { t } from '../lib/i18n'
 
   // One editable Properties pane field: text (description, display folder, format string), a list
   // (sort by column, summarize by, data category) or a check box (key). A single-line field
@@ -92,7 +93,7 @@
       aria-busy={saving}
       aria-invalid={!!error}
       aria-describedby={error ? `${id}-error` : disabledReason ? `${id}-reason` : undefined}
-      title={`${label}: applies when you choose`}
+      title={t('panes.field.applies', { label })}
       onchange={() => void commit()}
       onkeydown={keydown}
     >
@@ -110,7 +111,7 @@
       readonly={saving}
       aria-invalid={!!error}
       aria-describedby={error ? `${id}-error` : undefined}
-      title={`${label}: Ctrl+Enter or leave the field to apply, Esc to revert`}
+      title={t('panes.field.multilineTitle', { label })}
       onkeydown={keydown}
       onblur={() => void commit()}
     ></textarea>
@@ -125,7 +126,7 @@
       spellcheck="false"
       aria-invalid={!!error}
       aria-describedby={error ? `${id}-error` : disabledReason ? `${id}-reason` : undefined}
-      title={`${label}: Enter or leave the field to apply, Esc to revert`}
+      title={t('panes.field.inputTitle', { label })}
       onkeydown={keydown}
       onblur={() => void commit()}
     />

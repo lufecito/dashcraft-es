@@ -19,6 +19,7 @@
   import Icon, { type IconName } from '../Icon.svelte'
   import Menu from '../shell/Menu.svelte'
   import type { ModelTreeDto, TableStatus } from '../../lib/backend'
+  import { t, tCount } from '../../lib/i18n'
   import { variationTooltip } from '../../lib/autoDate'
   import { compactCount, dataTypeLabel, tableState, tableTooltip } from '../../lib/data'
   import { nameTooltip, rangeIds, toggleId, treeTables, visibleFieldIds, type SelectedId, type TreeNode } from '../../lib/model'
@@ -223,20 +224,27 @@
           f.item.name,
           null,
           name,
-          'Measure (DAX)',
-          value !== undefined ? `Value: ${value || '(Blank)'}` : null,
-          f.item.formatString ? `Format: ${f.item.formatString}` : null,
+          t('panes.data.measureDax'),
+          value !== undefined ? t('panes.data.value', { value: value || t('panes.data.blank') }) : null,
+          f.item.formatString ? t('panes.data.format', { format: f.item.formatString }) : null,
           f.item.description,
         )
       }
       case 'hierarchy':
-        return nameTooltip(f.item.name, null, name, `Hierarchy: ${f.item.levels.map((l) => shown('level', table.name, l.name, f.item.name)).join(' › ')}`, f.item.displayFolder ? `Display folder: ${f.item.displayFolder}` : null, f.item.description)
+        return nameTooltip(
+          f.item.name,
+          null,
+          name,
+          t('panes.data.hierarchy', { levels: f.item.levels.map((l) => shown('level', table.name, l.name, f.item.name)).join(' › ') }),
+          f.item.displayFolder ? t('panes.data.displayFolder', { path: f.item.displayFolder }) : null,
+          f.item.description,
+        )
       case 'column':
         return nameTooltip(
           f.item.name,
           f.item.sourceColumn,
           name,
-          `${f.item.kind === 'calculated' ? 'Calculated column (DAX)' : 'Column'} · ${dataTypeLabel(f.item.dataType)}`,
+          `${f.item.kind === 'calculated' ? t('panes.data.calculatedColumn') : t('panes.data.column')} · ${dataTypeLabel(f.item.dataType)}`,
           f.item.description,
         )
     }
@@ -255,10 +263,15 @@
       x: r.left,
       y: r.bottom + 2,
       items: [
-        { label: 'View hidden', checked: showHidden, title: `${hiddenCount} hidden object(s)`, onclick: () => (showHidden = !showHidden) },
+        {
+          label: t('panes.data.viewHidden'),
+          checked: showHidden,
+          title: tCount('panes.data.hiddenCountOne', 'panes.data.hiddenCountOther', hiddenCount),
+          onclick: () => (showHidden = !showHidden),
+        },
         { separator: true, label: '' },
-        { label: 'Expand all', icon: 'chevronDown', onclick: () => setAll(true) },
-        { label: 'Collapse all', icon: 'chevron', onclick: () => setAll(false) },
+        { label: t('panes.data.expandAll'), icon: 'chevronDown', onclick: () => setAll(true) },
+        { label: t('panes.data.collapseAll'), icon: 'chevron', onclick: () => setAll(false) },
       ],
     }
   }
@@ -268,27 +281,27 @@
   <div class="search-row">
     <label class="search">
       <Icon name="search" size={14} />
-      <input type="search" placeholder="Search" bind:value={filter} aria-label="Search tables and fields" />
+      <input type="search" placeholder={t('panes.search')} bind:value={filter} aria-label={t('panes.data.searchLabel')} />
     </label>
-    <button class="more" onclick={moreMenu} title="More options (View hidden, expand / collapse)" aria-label="More options"><Icon name="more" size={16} /></button>
+    <button class="more" onclick={moreMenu} title={t('panes.data.moreTitle')} aria-label={t('panes.data.more')}><Icon name="more" size={16} /></button>
   </div>
 
   <div class="tree-scroll">
     {#if !tree}
-      <p class="empty-hint">Open a file to see its tables, columns and measures.</p>
+      <p class="empty-hint">{t('panes.data.emptyOpen')}</p>
     {:else if tree.status.availability === 'remote'}
       <p class="notice" title={tree.status.description ?? ''}>
         <Icon name="remote" />
-        <span><strong>Remote model</strong> — not available offline. The report is bound to a semantic model in the Power BI service.</span>
+        <span><strong>{t('panes.data.remoteModel')}</strong>{t('panes.data.remoteRest')}</span>
       </p>
     {:else if tree.status.availability === 'missing'}
-      <p class="empty-hint">No semantic model in this file.</p>
+      <p class="empty-hint">{t('panes.data.noModel')}</p>
     {:else if rows.length === 0}
-      <p class="empty-hint">{searching ? `No fields match “${filter}”.` : 'The model has no tables.'}</p>
+      <p class="empty-hint">{searching ? t('panes.data.noFieldsMatch', { query: filter }) : t('panes.data.noTables')}</p>
     {/if}
 
     {#if tree && rows.length > 0}
-      <ul class="tree" role="tree" aria-label={tree.name ?? 'Model'}>
+      <ul class="tree" role="tree" aria-label={tree.name ?? t('panes.data.modelFallback')}>
         {#each rows as { table, fields, nodes } (table.id)}
           {@const open = isOpen(table)}
           {@const status = statusByName.get(table.name)}
@@ -301,13 +314,13 @@
               role="presentation"
               oncontextmenu={(e) => openMenu(e, { kind: 'table', table })}
             >
-              <button class="twisty" class:open onclick={() => toggle(table)} aria-label={open ? 'Collapse' : 'Expand'}>
+              <button class="twisty" class:open onclick={() => toggle(table)} aria-label={t(open ? 'panes.collapse' : 'panes.expand')}>
                 <Icon name="chevron" size={12} />
               </button>
-              <button class="label" title={nameTooltip(table.name, null, realName('table', null, table.name), table.kind === 'calculatedTable' ? 'Calculated table (DAX)' : table.kind === 'remote' ? 'Remote table (not available offline)' : 'Table', table.description)} onclick={() => onselect(table.id)} ondblclick={() => toggle(table)}>
+              <button class="label" title={nameTooltip(table.name, null, realName('table', null, table.name), table.kind === 'calculatedTable' ? t('panes.data.calculatedTable') : table.kind === 'remote' ? t('panes.data.remoteTable') : t('panes.data.table'), table.description)} onclick={() => onselect(table.id)} ondblclick={() => toggle(table)}>
                 <Icon name={tableIcon(table)} size={16} />
                 <span class="name">{shown('table', null, table.name)}</span>
-                {#if table.hidden}<Icon name="hidden" size={12} title="Hidden" />{/if}
+                {#if table.hidden}<Icon name="hidden" size={12} title={t('panes.hidden')} />{/if}
               </button>
               {#if status}
                 {@const dataState = tableState(status)}
@@ -321,7 +334,7 @@
               <ul role="group">
                 {@render nodeList(table, nodes, 0)}
                 {#if fields.length === 0}
-                  <li class="empty-leaf muted">No fields</li>
+                  <li class="empty-leaf muted">{t('panes.data.noFields')}</li>
                 {/if}
               </ul>
             {/if}
@@ -338,10 +351,10 @@
       {@const folderOpen = isFolderOpen(table, node.path)}
       <li role="treeitem" aria-expanded={folderOpen} aria-selected="false">
         <div class="row folder-row" role="presentation" style:padding-left={branchIndent(depth)}>
-          <button class="twisty" class:open={folderOpen} onclick={() => toggleFolder(table, node.path)} aria-label={`${folderOpen ? 'Collapse' : 'Expand'} folder ${node.name}`}>
+          <button class="twisty" class:open={folderOpen} onclick={() => toggleFolder(table, node.path)} aria-label={t(folderOpen ? 'panes.data.collapseFolder' : 'panes.data.expandFolder', { name: node.name })}>
             <Icon name="chevron" size={12} />
           </button>
-          <button class="label" title={`Display folder: ${node.path}`} onclick={() => toggleFolder(table, node.path)}>
+          <button class="label" title={t('panes.data.displayFolder', { path: node.path })} onclick={() => toggleFolder(table, node.path)}>
             <span class="ficon"><Icon name="folder" size={16} /></span>
             <span class="name">{node.name}</span>
           </button>
@@ -359,7 +372,7 @@
 {/snippet}
 
 {#snippet renameField(name: string)}
-  <input class="rename" value={name} aria-label={`Rename ${name}`} spellcheck="false" use:focusRename onkeydown={renameKeydown} onblur={(e) => onrename?.(e.currentTarget.value)} />
+  <input class="rename" value={name} aria-label={t('panes.data.rename', { name })} spellcheck="false" use:focusRename onkeydown={renameKeydown} onblur={(e) => onrename?.(e.currentTarget.value)} />
 {/snippet}
 
 {#snippet fieldRow(table: TableDto, f: TreeField, depth: number)}
@@ -370,7 +383,7 @@
     {@const levelsOpen = isHierarchyOpen(h)}
     <li role="treeitem" aria-expanded={levelsOpen} aria-selected={isSelected(h.id)}>
       <div class="row" class:selected={isSelected(h.id)} class:hidden-item={h.hidden} role="presentation" style:padding-left={branchIndent(depth)} oncontextmenu={(e) => openMenu(e, { kind: 'field', table, field: f })}>
-        <button class="twisty" class:open={levelsOpen} onclick={() => toggleHierarchy(h)} aria-label={`${levelsOpen ? 'Collapse' : 'Expand'} hierarchy ${h.name}`}>
+        <button class="twisty" class:open={levelsOpen} onclick={() => toggleHierarchy(h)} aria-label={t(levelsOpen ? 'panes.data.collapseHierarchy' : 'panes.data.expandHierarchy', { name: h.name })}>
           <Icon name="chevron" size={12} />
         </button>
         {#if renaming === h.id && onrename}
@@ -385,7 +398,7 @@
             {/if}
             <span class="ficon"><Icon name="hierarchy" size={16} /></span>
             <span class="name">{shown('hierarchy', table.name, h.name)}</span>
-            {#if h.hidden}<Icon name="hidden" size={12} title="Hidden" />{/if}
+            {#if h.hidden}<Icon name="hidden" size={12} title={t('panes.hidden')} />{/if}
           </button>
         {/if}
       </div>
@@ -404,7 +417,13 @@
                   class:selected={selected === level.id}
                   class:hidden-item={h.hidden}
                   style:padding-left={indent(depth + 1)}
-                  title={nameTooltip(level.name, null, realName('level', table.name, level.name, h.name), `Level of ${shown('hierarchy', table.name, h.name)}`, `Column: ${level.column}`)}
+                  title={nameTooltip(
+                    level.name,
+                    null,
+                    realName('level', table.name, level.name, h.name),
+                    t('panes.data.levelOf', { hierarchy: shown('hierarchy', table.name, h.name) }),
+                    t('panes.data.columnPrefix', { column: level.column }),
+                  )}
                   onclick={() => onselect(level.id)}
                   oncontextmenu={(e) => openMenu(e, { kind: 'level', table, hierarchy: h, level })}
                 >
@@ -424,7 +443,7 @@
     {@const levelsOpen = isHierarchyOpen(v.hierarchy)}
     <li role="treeitem" aria-expanded={columnOpen} aria-selected={isSelected(c.id)}>
       <div class="row" class:selected={isSelected(c.id)} class:hidden-item={c.hidden} role="presentation" style:padding-left={branchIndent(depth)} oncontextmenu={(e) => openMenu(e, { kind: 'field', table, field: f })}>
-        <button class="twisty" class:open={columnOpen} onclick={() => (openVariations[c.id] = !columnOpen)} aria-label={`${columnOpen ? 'Collapse' : 'Expand'} date hierarchy of ${c.name}`}>
+        <button class="twisty" class:open={columnOpen} onclick={() => (openVariations[c.id] = !columnOpen)} aria-label={t(columnOpen ? 'panes.data.collapseDateHierarchy' : 'panes.data.expandDateHierarchy', { name: c.name })}>
           <Icon name="chevron" size={12} />
         </button>
         <button class="label" title={fieldTooltip(table, f)} onclick={(e) => clickField(e, c.id)} ondblclick={() => (openVariations[c.id] = !columnOpen)}>
@@ -433,14 +452,14 @@
           {/if}
           <span class="ficon">{#if icon}<Icon name={icon} size={16} />{/if}</span>
           <span class="name">{shown('column', table.name, c.name)}</span>
-          {#if c.hidden}<Icon name="hidden" size={12} title="Hidden" />{/if}
+          {#if c.hidden}<Icon name="hidden" size={12} title={t('panes.hidden')} />{/if}
         </button>
       </div>
       {#if columnOpen}
         <ul role="group" class="variation">
           <li role="treeitem" aria-expanded={levelsOpen} aria-selected={selected === v.hierarchy.id}>
             <div class="row" class:selected={selected === v.hierarchy.id} role="presentation" style:padding-left={branchIndent(depth + 1)}>
-              <button class="twisty" class:open={levelsOpen} onclick={() => toggleHierarchy(v.hierarchy)} aria-label={`${levelsOpen ? 'Collapse' : 'Expand'} hierarchy ${v.hierarchy.name}`}>
+              <button class="twisty" class:open={levelsOpen} onclick={() => toggleHierarchy(v.hierarchy)} aria-label={t(levelsOpen ? 'panes.data.collapseHierarchy' : 'panes.data.expandHierarchy', { name: v.hierarchy.name })}>
                 <Icon name="chevron" size={12} />
               </button>
               <button class="label" title={variationTooltip(c)} onclick={() => onselect(v.hierarchy.id)} ondblclick={() => toggleHierarchy(v.hierarchy)}>
@@ -456,7 +475,7 @@
                       class="row label leaf level"
                       class:selected={selected === level.id}
                       style:padding-left={indent(depth + 2)}
-                      title={nameTooltip(level.name, null, `Level of the ${v.hierarchy.name} of ${c.name} (auto date/time)`)}
+                      title={nameTooltip(level.name, null, t('panes.data.autoDateLevel', { hierarchy: v.hierarchy.name, column: c.name }))}
                       onclick={() => onselect(level.id)}
                     >
                       <span class="ficon"></span>
@@ -485,7 +504,7 @@
         {/if}
         <span class="ficon">{#if icon}<Icon name={icon} size={16} />{/if}</span>
         <span class="name">{shown(f.kind, table.name, f.item.name)}</span>
-        {#if f.item.hidden}<Icon name="hidden" size={12} title="Hidden" />{/if}
+        {#if f.item.hidden}<Icon name="hidden" size={12} title={t('panes.hidden')} />{/if}
       </button>
     </li>
   {/if}

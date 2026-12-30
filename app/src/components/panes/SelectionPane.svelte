@@ -1,6 +1,7 @@
 <script lang="ts">
   import Icon from '../Icon.svelte'
   import type { PageDto, VisualDto } from '../../lib/bindings'
+  import { t } from '../../lib/i18n'
   import { visualKind } from '../../lib/visuals'
 
   // Selection pane (read-only): the page's visuals and groups in layer order (top first), with
@@ -40,11 +41,11 @@
 
 <div class="selection">
   <div class="subtabs" role="tablist">
-    <button role="tab" aria-selected={order === 'layer'} class:active={order === 'layer'} onclick={() => (order = 'layer')}>Layer order</button>
-    <button role="tab" aria-selected={order === 'tab'} class:active={order === 'tab'} onclick={() => (order = 'tab')}>Tab order</button>
+    <button role="tab" aria-selected={order === 'layer'} class:active={order === 'layer'} onclick={() => (order = 'layer')}>{t('panes.selection.layerOrder')}</button>
+    <button role="tab" aria-selected={order === 'tab'} class:active={order === 'tab'} onclick={() => (order = 'tab')}>{t('panes.selection.tabOrder')}</button>
   </div>
   {#if rows.length === 0}
-    <p class="empty-hint">{page ? 'No visuals on this page.' : 'No page.'}</p>
+    <p class="empty-hint">{page ? t('report.empty.noVisuals') : t('panes.selection.noPage')}</p>
   {/if}
   <ul>
     {#each rows as { visual: v, depth } (v.id)}
@@ -52,7 +53,7 @@
         <button class="row" class:selected={selectedId === v.id} class:hidden-row={v.hidden} style:padding-left={`${8 + depth * 16}px`} onclick={() => onselect(v.id)} title={`${label(v)} (${v.visualType})`}>
           <Icon name={visualKind(v.visualType).icon} size={16} />
           <span class="name">{label(v)}</span>
-          <span class="eye" title={v.hidden ? 'Hidden' : 'Visible'}><Icon name={v.hidden ? 'hidden' : 'eye'} size={14} /></span>
+          <span class="eye" title={v.hidden ? t('panes.hidden') : t('panes.visible')}><Icon name={v.hidden ? 'hidden' : 'eye'} size={14} /></span>
         </button>
       </li>
     {/each}

@@ -55,13 +55,13 @@ try {
   await installChecker(session)
 
   // ---- Select a chart from the keyboard and open Format visual ----
-  const chart = `[...document.querySelectorAll('.focus-target')].find((e) => /column chart/i.test(e.getAttribute('aria-label') ?? ''))`
+  const chart = `[...document.querySelectorAll('.focus-target')].find((e) => /gráfico de columnas/i.test(e.getAttribute('aria-label') ?? ''))`
   check('the canvas lists a column chart to focus', await waitFor(`!!${chart}`, 60000))
   const chartName = await evaluate(`${chart}.getAttribute('aria-label')`)
   await evaluate(`(${chart}.focus(), true)`)
   await enter()
   check('A1 Enter on a focused visual selects it', await waitFor(`!!document.querySelector('.selected-outline')`, 5000), chartName)
-  const formatTab = 'button[role="tab"][aria-label="Format visual"]'
+  const formatTab = 'button[role="tab"][aria-label="Dar formato al objeto visual"]'
   await focus(formatTab)
   await enter()
   check('A1 Enter on Format visual opens the Format pane', await waitFor(`document.querySelector(${js(formatTab)})?.getAttribute('aria-selected') === 'true' && !!document.querySelector('${pane} details.card summary')`, 10000))
@@ -74,7 +74,11 @@ try {
     order.push(await focused())
   }
   const names = order.map((f) => f?.name).join(', ')
-  check('A2 Tab goes search, Visual, General, then the first section', order[0]?.name === 'Search format settings' && order[1]?.name === 'Visual' && order[2]?.name === 'General' && (await evaluate(`document.activeElement?.tagName === 'SUMMARY'`)), names)
+  check(
+    'A2 Tab goes search, Visual, General, then the first section',
+    order[0]?.name === 'Buscar configuración de formato' && order[1]?.name === 'Objeto visual' && order[2]?.name === 'Aspecto general' && (await evaluate(`document.activeElement?.tagName === 'SUMMARY'`)),
+    names,
+  )
   const sectionCount = await evaluate(`document.querySelectorAll('${pane} details.card').length`)
 
   // A1: General with Enter, then the Title section opened with Enter.
@@ -121,7 +125,7 @@ try {
   await enter()
   check('A1 Font size is typed and committed with Enter', await waitFor(`${dirty} && document.querySelector('#fmt-title-fontSize').value === '15'`, 5000))
   await waitFor(idle, 5000)
-  const reset = 'button[aria-label="Reset Title Font size"]'
+  const reset = 'button[aria-label="Restablecer Title Font size"]'
   check('A3 the property gets an enabled, named Reset button', await waitFor(`!!document.querySelector(${js(reset)}) && !document.querySelector(${js(reset)}).disabled`, 5000))
   await focus(reset)
   await enter()
@@ -150,7 +154,7 @@ try {
   await waitFor(idle, 8000)
   check(
     'A1 a switch toggled during a font-size edit is applied too',
-    await waitFor(`document.querySelector('#fmt-title-fontSize').value === '16' && document.querySelector('#fmt-title-titleWrap').checked === ${!shownBefore} && !!document.querySelector('button[aria-label="Reset Title Font size"]:not(:disabled)') && ${wrapStored}`, 5000),
+    await waitFor(`document.querySelector('#fmt-title-fontSize').value === '16' && document.querySelector('#fmt-title-titleWrap').checked === ${!shownBefore} && !!document.querySelector('button[aria-label="Restablecer Title Font size"]:not(:disabled)') && ${wrapStored}`, 5000),
   )
   await evaluate(`document.activeElement?.blur(), true`)
   await undo()
@@ -188,12 +192,12 @@ try {
   await evaluate(openAll)
   await sleep(300)
   await checker('Format pane, General tab (every section open)', pane)
-  uia(['Search format settings'])
+  uia(['Buscar configuración de formato'])
   await sleep(1500)
-  const uiaPane = tree(['Search format settings', 'Format visual', 'General', 'Horizontal alignment', 'Font size', 'Reset Title Font size', 'Title Text color'])
+  const uiaPane = tree(['Buscar configuración de formato', 'Dar formato al objeto visual', 'Aspecto general', 'Horizontal alignment', 'Font size', 'Restablecer Title Font size', 'Title Text color'])
   check(
     'A3 UI Automation exposes the search box, tabs, list, number field, Reset and the color group',
-    !uiaPane.some((l) => l.startsWith('MISSING')) && uiaPane.some((l) => l.includes('Horizontal alignment\tControlType.ComboBox')) && uiaPane.some((l) => /General\tControlType\.TabItem/.test(l)) && uiaPane.some((l) => l.includes('Reset Title Font size\tControlType.Button')),
+    !uiaPane.some((l) => l.startsWith('MISSING')) && uiaPane.some((l) => l.includes('Horizontal alignment\tControlType.ComboBox')) && uiaPane.some((l) => /Aspecto general\tControlType\.TabItem/.test(l)) && uiaPane.some((l) => l.includes('Restablecer Title Font size\tControlType.Button')),
   )
 
   // A2: focus rings.
@@ -227,7 +231,7 @@ try {
   await type('alignment')
   check('A1 typing in the search box filters and opens the matching sections', await waitFor(`(() => { const d = [...document.querySelectorAll('${pane} details.card')]; return d.length > 0 && d.every((x) => x.open) && !!document.querySelector('#fmt-title-alignment') && !document.querySelector('#fmt-title-show') })()`, 3000))
   await type('zzz')
-  check('A3 a search without match says so', await waitFor(`document.querySelector('${pane} .hint')?.textContent.includes('No matching settings')`, 3000))
+  check('A3 a search without match says so', await waitFor(`document.querySelector('${pane} .hint')?.textContent.includes('No hay configuraciones coincidentes')`, 3000))
   console.log(`  ${sectionCount} sections on the Visual tab`)
 
   // The Visual tab with every section open: the checker and the names again.

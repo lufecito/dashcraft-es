@@ -6,12 +6,16 @@ import { openingEnglish, openingSpanish } from './opening.ts'
 import { shellEnglish, shellSpanish } from './shell.ts'
 import { ribbonEnglish, ribbonSpanish } from './ribbon.ts'
 import { statusEnglish, statusSpanish } from './status.ts'
+import { reportEnglish, reportSpanish } from './report.ts'
+import { panesEnglish, panesSpanish } from './panes.ts'
 
 export const en = {
   ...openingEnglish,
   ...shellEnglish,
   ...ribbonEnglish,
   ...statusEnglish,
+  ...reportEnglish,
+  ...panesEnglish,
 } as const
 
 export const es: Partial<Record<keyof typeof en, string>> = {
@@ -19,4 +23,6 @@ export const es: Partial<Record<keyof typeof en, string>> = {
   ...shellSpanish,
   ...ribbonSpanish,
   ...statusSpanish,
+  ...reportSpanish,
+  ...panesSpanish,
 }

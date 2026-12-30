@@ -45,7 +45,7 @@ test('the Format list follows the data type; Custom only when current; Dynamic f
   assert.deepEqual(formatKinds({ kind: 'column', dataType: 'dateTime' }, 'general'), ['general', 'dateTime'])
   assert.deepEqual(formatKinds({ kind: 'column', dataType: 'int64' }, 'custom'), ['general', 'wholeNumber', 'decimalNumber', 'currency', 'percentage', 'scientific', 'custom'])
   const options = formatOptions({ kind: 'measure', dynamic: false }, controls('general'))
-  assert.deepEqual(options.at(-1), { value: DYNAMIC, label: 'Dynamic' })
+  assert.deepEqual(options.at(-1), { value: DYNAMIC, label: 'Dinámico' })
   assert.ok(options.some((o) => o.value === 'dateTime'))
   assert.ok(!options.some((o) => o.value === 'custom'))
 })

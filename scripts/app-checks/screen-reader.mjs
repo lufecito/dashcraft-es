@@ -425,18 +425,18 @@ async function journey() {
   const m19 = { required: false }
   await step('S45', 'A2 Tab reaches a chart on the canvas by its name and type', `${SEARCH}, Tab ×n`, async () => {
     await press(SEARCH)
-    return `${await tabUntil(/column chart/i, 150)} Tab presses`
-  }, /column chart/i, m19)
+    return `${await tabUntil(/gráfico de columnas/i, 150)} Tab presses`
+  }, /gráfico de columnas/i, m19)
   await step('S46', 'A1 Enter selects it; Tab reaches Format visual', 'Enter, Tab ×n', async () => {
     await press('Enter')
     await settle(1500)
-    return `${await tabUntil(/Format visual/, 80)} Tab presses`
-  }, /Format visual/, m19)
+    return `${await tabUntil(/Dar formato al objeto visual/, 80)} Tab presses`
+  }, /Dar formato al objeto visual/, m19)
   await step('S47', 'A1 Enter opens the Format pane; Tab reaches the General tab', 'Enter, Tab ×n', async () => {
     await press('Enter')
     await settle(1500)
-    return `${await tabUntil(/General/, 6)} Tab presses`
-  }, /General.*tab|tab.*General/i, m19)
+    return `${await tabUntil(/Aspecto general/, 6)} Tab presses`
+  }, /Aspecto general.*tab|tab.*Aspecto general/i, m19)
   await step('S48', 'A1 Enter selects General; Tab reaches the collapsed Title section', 'Enter, Tab ×n', async () => {
     await press('Enter')
     await settle(1000)
@@ -450,14 +450,14 @@ async function journey() {
   await step('S50', 'A1 Space toggles it and the edit is announced', 'Space', async () => {
     await press('Space')
     await settle(1500)
-  }, /Set Title Show|\b(off|not checked|unchecked|on|checked)\b/i, m19)
+  }, /Se estableció Title Show|\b(off|not checked|unchecked|on|checked)\b/i, m19)
   await step('S51', 'A1 undo announces what it undid', `${MOD}+z`, async () => {
     await press(`${MOD}+z`)
     await settle(1000)
   }, /Se deshizo/, m19)
   if (win) await step('S51a', 'A3 the Format pane is exposed to Narrator', 'UI Automation', () => uia({
-    'Search format settings': 'Edit',
-    General: 'TabItem',
+    'Buscar configuración de formato': 'Edit',
+    'Aspecto general': 'TabItem',
     'Horizontal alignment': 'ComboBox',
     'Title Text color': 'Group',
   }), null, m19)

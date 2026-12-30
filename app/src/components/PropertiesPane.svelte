@@ -115,6 +115,7 @@
   import { SELECTION_LABELS, orderedItems } from '../lib/calcGroups'
   import Icon from './Icon.svelte'
   import PropertyField from './PropertyField.svelte'
+  import { t } from '../lib/i18n'
   import type { ObjectDetailsDto, ObjectKindDto } from '../lib/bindings'
 
   let {
@@ -179,159 +180,159 @@
 
   // A calculation group's selection expressions (Desktop's Properties pane).
   const SELECTIONS: { kind: SelectionKind; id: string; label: string; placeholder: string }[] = [
-    { kind: 'multipleOrEmptySelectionExpression', id: 'multiple-selection', label: SELECTION_LABELS.multipleOrEmptySelectionExpression, placeholder: 'DAX when several items or none are selected (empty: none)' },
-    { kind: 'noSelectionExpression', id: 'no-selection', label: SELECTION_LABELS.noSelectionExpression, placeholder: 'DAX when no item is filtered (empty: none)' },
+    { kind: 'multipleOrEmptySelectionExpression', id: 'multiple-selection', label: SELECTION_LABELS.multipleOrEmptySelectionExpression, placeholder: t('panes.props.selectionMultiplePlaceholder') },
+    { kind: 'noSelectionExpression', id: 'no-selection', label: SELECTION_LABELS.noSelectionExpression, placeholder: t('panes.props.selectionNoPlaceholder') },
   ]
 
   const KIND_LABELS: Record<ObjectKindDto, string> = {
-    model: 'Model',
-    database: 'Database',
-    table: 'Table',
-    column: 'Column',
-    measure: 'Measure',
-    partition: 'Partition',
-    hierarchy: 'Hierarchy',
-    level: 'Level',
-    relationship: 'Relationship',
-    expression: 'Expression',
-    queryGroup: 'Query group',
-    role: 'Role',
-    tablePermission: 'Table permission',
-    culture: 'Culture',
-    perspective: 'Perspective',
-    function: 'Function',
-    report: 'Report',
-    page: 'Page',
-    visual: 'Visual',
-    filter: 'Filter',
+    model: t('panes.kind.model'),
+    database: t('panes.kind.database'),
+    table: t('panes.kind.table'),
+    column: t('panes.kind.column'),
+    measure: t('panes.kind.measure'),
+    partition: t('panes.kind.partition'),
+    hierarchy: t('panes.kind.hierarchy'),
+    level: t('panes.kind.level'),
+    relationship: t('panes.kind.relationship'),
+    expression: t('panes.kind.expression'),
+    queryGroup: t('panes.kind.queryGroup'),
+    role: t('panes.kind.role'),
+    tablePermission: t('panes.kind.tablePermission'),
+    culture: t('panes.kind.culture'),
+    perspective: t('panes.kind.perspective'),
+    function: t('panes.kind.function'),
+    report: t('panes.kind.report'),
+    page: t('panes.kind.page'),
+    visual: t('panes.kind.visual'),
+    filter: t('panes.kind.filter'),
   }
 </script>
 
 <section class="properties" aria-busy={loading}>
   {#if multi}
     <header class="object-header">
-      <span class="kind">Multiple fields</span>
+      <span class="kind">{t('panes.props.multipleFields')}</span>
       <h3>{multi.summary}</h3>
-      <span class="parent muted">A change applies to all of them as one undo step</span>
+      <span class="parent muted">{t('panes.props.applyAll')}</span>
     </header>
     {#key multi.summary}
-      <div class="edit" role="group" aria-label={`Edit ${multi.summary}`}>
-        <PropertyField id="prop-multi-description" label="Description" value={multi.values.description} multiline placeholder={multi.values.description === null ? 'Multiple values' : 'Add a description'} oncommit={(v) => multi.commit('description', v)} />
-        <PropertyField id="prop-multi-display-folder" label="Display folder" value={multi.values.displayFolder} placeholder={multi.values.displayFolder === null ? 'Multiple values' : 'None'} oncommit={(v) => multi.commit('displayFolder', v)} />
+      <div class="edit" role="group" aria-label={t('panes.props.edit', { name: multi.summary })}>
+        <PropertyField id="prop-multi-description" label={t('panes.props.description')} value={multi.values.description} multiline placeholder={multi.values.description === null ? t('panes.props.multipleValues') : t('panes.addDescription')} oncommit={(v) => multi.commit('description', v)} />
+        <PropertyField id="prop-multi-display-folder" label={t('panes.props.displayFolder')} value={multi.values.displayFolder} placeholder={multi.values.displayFolder === null ? t('panes.props.multipleValues') : t('panes.props.none')} oncommit={(v) => multi.commit('displayFolder', v)} />
         {#if multi.formatString}
-          <PropertyField id="prop-multi-format-string" label="Format string" value={multi.values.formatString} mono placeholder={multi.values.formatString === null ? 'Multiple values' : 'None'} oncommit={(v) => multi.commit('formatString', v)} />
+          <PropertyField id="prop-multi-format-string" label={t('panes.props.formatString')} value={multi.values.formatString} mono placeholder={multi.values.formatString === null ? t('panes.props.multipleValues') : t('panes.props.none')} oncommit={(v) => multi.commit('formatString', v)} />
         {/if}
-        <PropertyField id="prop-multi-hidden" label={multi.values.isHidden === null ? 'Hidden (some are)' : 'Hidden'} value={multi.values.isHidden} checkbox oncommit={(v) => multi.commit('isHidden', v)} />
+        <PropertyField id="prop-multi-hidden" label={multi.values.isHidden === null ? t('panes.props.hiddenSome') : t('panes.hidden')} value={multi.values.isHidden} checkbox oncommit={(v) => multi.commit('isHidden', v)} />
       </div>
     {/key}
   {:else if error}
     <p class="error-hint">{error}</p>
   {:else if !details}
-    <p class="empty-hint">{loading ? 'Loading…' : 'Select a table, field, query, page, visual or filter.'}</p>
+    <p class="empty-hint">{loading ? t('panes.loading') : t('panes.props.selectHint')}</p>
   {:else}
     <header class="object-header" class:stale={loading}>
       <span class="kind">{KIND_LABELS[details.kind]}</span>
       <h3 title={details.name}>{details.name}</h3>
-      {#if details.parent}<span class="parent muted" title={details.parent}>in {details.parent}</span>{/if}
+      {#if details.parent}<span class="parent muted" title={details.parent}>{t('panes.props.in', { parent: details.parent })}</span>{/if}
       {#if explain && details.kind === 'measure'}
         <button class="explain" disabled={!explain.enabled} onclick={explain.run} title={explain.title}>
           <Icon name="ai" size={14} />
-          Explain with AI
+          {t('panes.props.explainWithAi')}
         </button>
       {/if}
       {#if remove && remove.id === details.id}
         <button class="explain remove" disabled={!remove.enabled} onclick={remove.run} title={remove.title}>
           <Icon name="close" size={14} />
-          Delete from model
+          {t('panes.props.deleteFromModel')}
         </button>
       {/if}
     </header>
 
     {#if editing}
       {#key editing.id}
-        <div class="edit" role="group" aria-label={`Edit ${details.name}`}>
+        <div class="edit" role="group" aria-label={t('panes.props.edit', { name: details.name })}>
           {#if editing.hierarchy}
             {@const h = editing.hierarchy}
-            <PropertyField id="prop-name" label="Name" value={h.name} oncommit={(v) => h.rename(v)} />
+            <PropertyField id="prop-name" label={t('panes.props.name')} value={h.name} oncommit={(v) => h.rename(v)} />
           {/if}
-          <PropertyField id="prop-description" label="Description" value={editing.description} multiline placeholder="Add a description" oncommit={(v) => editing.commit('description', v)} />
+          <PropertyField id="prop-description" label={t('panes.props.description')} value={editing.description} multiline placeholder={t('panes.addDescription')} oncommit={(v) => editing.commit('description', v)} />
           {#if editing.synonyms}
             {@const syn = editing.synonyms}
             {#each syn.fields as field (field.key)}
-              <PropertyField id={`prop-synonyms-${field.key}`} label={field.label} value={field.value} placeholder="Q&A terms, separated by commas" disabledReason={field.disabledReason} oncommit={(v) => syn.commit(field, v)} />
+              <PropertyField id={`prop-synonyms-${field.key}`} label={field.label} value={field.value} placeholder={t('panes.props.qaTerms')} disabledReason={field.disabledReason} oncommit={(v) => syn.commit(field, v)} />
             {/each}
           {/if}
           {#if editing.homeTable}
             {@const home = editing.homeTable}
-            <PropertyField id="prop-home-table" label="Home table" value={home.value} options={home.options} oncommit={(v) => home.commit(v)} />
+            <PropertyField id="prop-home-table" label={t('panes.props.homeTable')} value={home.value} options={home.options} oncommit={(v) => home.commit(v)} />
           {/if}
           {#if editing.displayFolder !== undefined}
-            <PropertyField id="prop-display-folder" label="Display folder" value={editing.displayFolder} placeholder="None" oncommit={(v) => editing.commit('displayFolder', v)} />
+            <PropertyField id="prop-display-folder" label={t('panes.props.displayFolder')} value={editing.displayFolder} placeholder={t('panes.props.none')} oncommit={(v) => editing.commit('displayFolder', v)} />
           {/if}
           {#if editing.format}
             {@const f = editing.format}
             {@const fields = f.fields}
-            <PropertyField id="prop-format-preset" label="Format" value={fields.kind} options={fields.kindOptions} oncommit={(v) => f.commit('kind', v)} />
+            <PropertyField id="prop-format-preset" label={t('panes.props.format')} value={fields.kind} options={fields.kindOptions} oncommit={(v) => f.commit('kind', v)} />
             {#if fields.currency !== null}
-              <PropertyField id="prop-format-currency" label="Currency" value={fields.currency} options={fields.currencyOptions} oncommit={(v) => f.commit('currency', v)} />
+              <PropertyField id="prop-format-currency" label={t('panes.props.currency')} value={fields.currency} options={fields.currencyOptions} oncommit={(v) => f.commit('currency', v)} />
             {/if}
             {#if fields.dateTime !== null}
-              <PropertyField id="prop-format-date" label="Date/time format" value={fields.dateTime} options={fields.dateTimeOptions} oncommit={(v) => f.commit('dateTime', v)} />
+              <PropertyField id="prop-format-date" label={t('panes.props.dateTimeFormat')} value={fields.dateTime} options={fields.dateTimeOptions} oncommit={(v) => f.commit('dateTime', v)} />
             {/if}
             {#if fields.decimals !== null}
-              <PropertyField id="prop-format-decimals" label="Decimal places" value={fields.decimals} placeholder="Auto" oncommit={(v) => f.commit('decimals', v)} />
+              <PropertyField id="prop-format-decimals" label={t('panes.props.decimalPlaces')} value={fields.decimals} placeholder={t('panes.format.auto')} oncommit={(v) => f.commit('decimals', v)} />
             {/if}
             {#if fields.thousands !== null}
-              <PropertyField id="prop-format-thousands" label="Thousands separator" value={fields.thousands} checkbox oncommit={(v) => f.commit('thousands', v)} />
+              <PropertyField id="prop-format-thousands" label={t('panes.props.thousandsSeparator')} value={fields.thousands} checkbox oncommit={(v) => f.commit('thousands', v)} />
             {/if}
           {/if}
           {#if editing.formatString !== undefined}
-            <PropertyField id="prop-format-string" label="Format string" value={editing.formatString} mono placeholder="None" oncommit={(v) => editing.commit('formatString', v)} />
+            <PropertyField id="prop-format-string" label={t('panes.props.formatString')} value={editing.formatString} mono placeholder={t('panes.props.none')} oncommit={(v) => editing.commit('formatString', v)} />
           {/if}
           {#if editing.formatExpression}
             {@const fx = editing.formatExpression}
-            <PropertyField id="prop-format-expression" label="Format string expression" value={fx.value} multiline mono placeholder="DAX returning the format string (empty: a static format)" oncommit={(v) => fx.commit(v)} />
+            <PropertyField id="prop-format-expression" label={t('panes.props.formatStringExpression')} value={fx.value} multiline mono placeholder={t('panes.props.daxStaticFormat')} oncommit={(v) => fx.commit(v)} />
           {/if}
           {#if editing.kpi}
             {@const kpi = editing.kpi}
             <div class="field kpi">
-              <span class="kpi-label">KPI</span>
-              <button id="prop-kpi" class="kpi-button" onclick={kpi.open} title={kpi.has ? 'Edit or remove the KPI: target, status, trend' : 'Add a KPI: a target, a status with thresholds and graphic, a trend'}>
+              <span class="kpi-label">{t('panes.props.kpiLabel')}</span>
+              <button id="prop-kpi" class="kpi-button" onclick={kpi.open} title={kpi.has ? t('panes.props.editKpiTitle') : t('panes.props.addKpiTitle')}>
                 <Icon name="kpi" size={14} />
-                {kpi.has ? 'Edit KPI…' : 'Add KPI…'}
+                {kpi.has ? t('panes.props.editKpi') : t('panes.props.addKpi')}
               </button>
             </div>
           {/if}
           {#if editing.column}
             {@const column = editing.column}
-            <PropertyField id="prop-data-type" label="Data type" value={column.values.dataType} options={column.dataTypeOptions} disabledReason={column.dataTypeDisabledReason} oncommit={(v) => column.commit('dataType', v)} />
-            <PropertyField id="prop-hidden" label="Hidden" value={column.values.isHidden} checkbox oncommit={(v) => column.commit('isHidden', v)} />
-            <PropertyField id="prop-sort-by" label="Sort by column" value={column.values.sortByColumn} options={column.sortByOptions} oncommit={(v) => column.commit('sortByColumn', v)} />
-            <PropertyField id="prop-summarize-by" label="Summarize by" value={column.values.summarizeBy} options={column.summarizeByOptions} oncommit={(v) => column.commit('summarizeBy', v)} />
-            <PropertyField id="prop-data-category" label="Data category" value={column.values.dataCategory} options={column.dataCategoryOptions} oncommit={(v) => column.commit('dataCategory', v)} />
-            <PropertyField id="prop-is-key" label="Key column" value={column.values.isKey} checkbox oncommit={(v) => column.commit('isKey', v)} />
+            <PropertyField id="prop-data-type" label={t('panes.props.dataType')} value={column.values.dataType} options={column.dataTypeOptions} disabledReason={column.dataTypeDisabledReason} oncommit={(v) => column.commit('dataType', v)} />
+            <PropertyField id="prop-hidden" label={t('panes.hidden')} value={column.values.isHidden} checkbox oncommit={(v) => column.commit('isHidden', v)} />
+            <PropertyField id="prop-sort-by" label={t('panes.props.sortByColumn')} value={column.values.sortByColumn} options={column.sortByOptions} oncommit={(v) => column.commit('sortByColumn', v)} />
+            <PropertyField id="prop-summarize-by" label={t('panes.props.summarizeBy')} value={column.values.summarizeBy} options={column.summarizeByOptions} oncommit={(v) => column.commit('summarizeBy', v)} />
+            <PropertyField id="prop-data-category" label={t('panes.props.dataCategory')} value={column.values.dataCategory} options={column.dataCategoryOptions} oncommit={(v) => column.commit('dataCategory', v)} />
+            <PropertyField id="prop-is-key" label={t('panes.props.keyColumn')} value={column.values.isKey} checkbox oncommit={(v) => column.commit('isKey', v)} />
           {/if}
           {#if editing.hierarchy}
             {@const h = editing.hierarchy}
-            <PropertyField id="prop-hidden" label="Hidden" value={String(h.hidden)} checkbox oncommit={(v) => h.setHidden(v === 'true')} />
+            <PropertyField id="prop-hidden" label={t('panes.hidden')} value={String(h.hidden)} checkbox oncommit={(v) => h.setHidden(v === 'true')} />
             <fieldset class="levels" aria-busy={levelBusy}>
-              <legend>Levels</legend>
+              <legend>{t('panes.props.levels')}</legend>
               <ol>
                 {#each h.levels as level, i (level.id)}
                   <li>
                     <div class="level-name">
-                      <PropertyField id={`prop-level-${level.id}`} label={`Level ${i + 1} · column ${level.column}`} value={level.name} oncommit={(v) => h.renameLevel(level.id, v)} />
+                      <PropertyField id={`prop-level-${level.id}`} label={t('panes.props.level', { index: i + 1, column: level.column })} value={level.name} oncommit={(v) => h.renameLevel(level.id, v)} />
                     </div>
                     <div class="level-actions">
-                      <button disabled={i === 0 || levelBusy} title="Move up" aria-label={`Move ${level.name} up`} onclick={() => void levelAction(editing.id, () => h.moveLevel(level.id, -1))}><Icon name="chevronUp" size={14} /></button>
-                      <button disabled={i === h.levels.length - 1 || levelBusy} title="Move down" aria-label={`Move ${level.name} down`} onclick={() => void levelAction(editing.id, () => h.moveLevel(level.id, 1))}><Icon name="chevronDown" size={14} /></button>
-                      <button disabled={levelBusy} title={h.levels.length === 1 ? 'Remove from hierarchy (deletes the hierarchy: it has no other level)' : 'Remove from hierarchy'} aria-label={`Remove ${level.name} from the hierarchy`} onclick={() => void levelAction(editing.id, () => h.removeLevel(level.id))}><Icon name="close" size={14} /></button>
+                      <button disabled={i === 0 || levelBusy} title={t('panes.moveUp')} aria-label={t('panes.props.moveUpLabel', { name: level.name })} onclick={() => void levelAction(editing.id, () => h.moveLevel(level.id, -1))}><Icon name="chevronUp" size={14} /></button>
+                      <button disabled={i === h.levels.length - 1 || levelBusy} title={t('panes.moveDown')} aria-label={t('panes.props.moveDownLabel', { name: level.name })} onclick={() => void levelAction(editing.id, () => h.moveLevel(level.id, 1))}><Icon name="chevronDown" size={14} /></button>
+                      <button disabled={levelBusy} title={h.levels.length === 1 ? t('panes.props.removeFromHierarchyLast') : t('panes.props.removeFromHierarchy')} aria-label={t('panes.props.removeLevelLabel', { name: level.name })} onclick={() => void levelAction(editing.id, () => h.removeLevel(level.id))}><Icon name="close" size={14} /></button>
                     </div>
                   </li>
                 {/each}
               </ol>
               {#key h.levels.length}
-                <PropertyField id="prop-add-level" label="Add level" value="" options={h.columnOptions} disabledReason={h.columnOptions.length > 1 ? null : 'Every column of the table is a level already.'} oncommit={(v) => h.addLevel(v)} />
+                <PropertyField id="prop-add-level" label={t('panes.props.addLevel')} value="" options={h.columnOptions} disabledReason={h.columnOptions.length > 1 ? null : t('panes.props.allColumnsLevels')} oncommit={(v) => h.addLevel(v)} />
               {/key}
               {#if levelError && levelError.id === editing.id}<p class="error" role="alert">{levelError.message}</p>{/if}
             </fieldset>
@@ -339,45 +340,45 @@
           {#if editing.calcGroup}
             {@const cg = editing.calcGroup}
             {@const g = cg.group}
-            <PropertyField id="prop-precedence" label="Precedence" value={String(g.precedence)} oncommit={(v) => cg.setPrecedence(v)} />
+            <PropertyField id="prop-precedence" label={t('panes.props.precedence')} value={String(g.precedence)} oncommit={(v) => cg.setPrecedence(v)} />
             {#each SELECTIONS as s (s.kind)}
               {@const current = g[s.kind] ?? null}
               <PropertyField id={`prop-${s.id}`} label={s.label} value={current?.expression ?? null} multiline mono placeholder={s.placeholder} oncommit={(v) => cg.setSelection(s.kind, 'expression', v)} />
               {#if current}
-                <PropertyField id={`prop-${s.id}-format`} label={`${s.label}: format string expression`} value={current.formatStringDefinition ?? null} multiline mono placeholder="DAX returning the format string (empty: the measure's)" oncommit={(v) => cg.setSelection(s.kind, 'formatStringDefinition', v)} />
+                <PropertyField id={`prop-${s.id}-format`} label={t('panes.props.selectionFormat', { label: s.label })} value={current.formatStringDefinition ?? null} multiline mono placeholder={t('panes.props.daxMeasureFormat')} oncommit={(v) => cg.setSelection(s.kind, 'formatStringDefinition', v)} />
               {/if}
             {/each}
             <fieldset class="levels" aria-busy={levelBusy}>
-              <legend>Calculation items</legend>
-              <ol aria-label={`Calculation items of ${g.name}`}>
+              <legend>{t('panes.props.calcItems')}</legend>
+              <ol aria-label={t('panes.props.calcItemsOf', { name: g.name })}>
                 {#each orderedItems(g.items) as item, i (item.name)}
                   {@const open = cg.selectedItem === item.name}
                   <li class="item-row" class:selected-item={open}>
-                    <button class="item-name" aria-expanded={open} aria-controls={open ? `prop-item-${i}-fields` : undefined} title={open ? `Hide the properties of ${item.name}` : `Show the properties of ${item.name}; its expression is in the formula bar`} onclick={() => cg.selectItem(open ? null : item.name)}>
+                    <button class="item-name" aria-expanded={open} aria-controls={open ? `prop-item-${i}-fields` : undefined} title={open ? t('panes.props.hideItemProps', { name: item.name }) : t('panes.props.showItemProps', { name: item.name })} onclick={() => cg.selectItem(open ? null : item.name)}>
                       <Icon name={open ? 'chevronDown' : 'chevron'} size={10} />
                       <span>{item.name}</span>
                     </button>
                     <div class="level-actions">
-                      <button disabled={i === 0} title="Move up" aria-label={`Move ${item.name} up`} onclick={(e) => void moveAction(e, editing.id, () => cg.moveItem(item.name, -1))}><Icon name="chevronUp" size={14} /></button>
-                      <button disabled={i === g.items.length - 1} title="Move down" aria-label={`Move ${item.name} down`} onclick={(e) => void moveAction(e, editing.id, () => cg.moveItem(item.name, 1))}><Icon name="chevronDown" size={14} /></button>
-                      <button title="Delete the calculation item" aria-label={`Delete ${item.name}`} onclick={() => void levelAction(editing.id, () => cg.deleteItem(item.name))}><Icon name="close" size={14} /></button>
+                      <button disabled={i === 0} title={t('panes.moveUp')} aria-label={t('panes.props.moveUpLabel', { name: item.name })} onclick={(e) => void moveAction(e, editing.id, () => cg.moveItem(item.name, -1))}><Icon name="chevronUp" size={14} /></button>
+                      <button disabled={i === g.items.length - 1} title={t('panes.moveDown')} aria-label={t('panes.props.moveDownLabel', { name: item.name })} onclick={(e) => void moveAction(e, editing.id, () => cg.moveItem(item.name, 1))}><Icon name="chevronDown" size={14} /></button>
+                      <button title={t('panes.props.deleteItem')} aria-label={t('panes.props.deleteItemLabel', { name: item.name })} onclick={() => void levelAction(editing.id, () => cg.deleteItem(item.name))}><Icon name="close" size={14} /></button>
                     </div>
                   </li>
                   {#if open}
                     <li class="item-fields">
-                      <div class="item-field-list" id={`prop-item-${i}-fields`} role="group" aria-label={`Properties of ${item.name}`}>
-                        <PropertyField id="prop-item-name" label="Name" value={item.name} oncommit={(v) => cg.updateItem(item.name, 'name', v)} />
-                        <PropertyField id="prop-item-expression" label="Expression" value={item.expression} multiline mono oncommit={(v) => cg.updateItem(item.name, 'expression', v)} />
-                        <PropertyField id="prop-item-format" label="Format string expression" value={item.formatStringDefinition ?? null} multiline mono placeholder="DAX returning the format string (empty: the measure's)" oncommit={(v) => cg.updateItem(item.name, 'formatStringDefinition', v)} />
-                        <PropertyField id="prop-item-description" label="Description" value={item.description ?? null} multiline placeholder="Add a description" oncommit={(v) => cg.updateItem(item.name, 'description', v)} />
+                      <div class="item-field-list" id={`prop-item-${i}-fields`} role="group" aria-label={t('panes.props.itemProps', { name: item.name })}>
+                        <PropertyField id="prop-item-name" label={t('panes.props.name')} value={item.name} oncommit={(v) => cg.updateItem(item.name, 'name', v)} />
+                        <PropertyField id="prop-item-expression" label={t('panes.props.expression')} value={item.expression} multiline mono oncommit={(v) => cg.updateItem(item.name, 'expression', v)} />
+                        <PropertyField id="prop-item-format" label={t('panes.props.formatStringExpression')} value={item.formatStringDefinition ?? null} multiline mono placeholder={t('panes.props.daxMeasureFormat')} oncommit={(v) => cg.updateItem(item.name, 'formatStringDefinition', v)} />
+                        <PropertyField id="prop-item-description" label={t('panes.props.description')} value={item.description ?? null} multiline placeholder={t('panes.addDescription')} oncommit={(v) => cg.updateItem(item.name, 'description', v)} />
                       </div>
                     </li>
                   {/if}
                 {/each}
               </ol>
-              <button class="explain new-item" title="Add a calculation item returning SELECTEDMEASURE(); write its expression in the formula bar" onclick={() => void levelAction(editing.id, () => cg.newItem())}>
+              <button class="explain new-item" title={t('panes.props.newCalcItemTitle')} onclick={() => void levelAction(editing.id, () => cg.newItem())}>
                 <Icon name="add" size={14} />
-                New calculation item
+                {t('panes.props.newCalcItem')}
               </button>
               {#if levelError && levelError.id === editing.id}<p class="error" role="alert">{levelError.message}</p>{/if}
             </fieldset>
@@ -405,7 +406,7 @@
 
     {#if details.annotations.length > 0}
       <details class="section">
-        <summary>Annotations ({details.annotations.length})</summary>
+        <summary>{t('panes.props.annotations', { count: details.annotations.length })}</summary>
         <dl class="props">
           {#each details.annotations as a, i (i)}
             <dt class="mono">{a.label}</dt>
@@ -417,7 +418,7 @@
 
     {#if details.extra.length > 0}
       <details class="section">
-        <summary title="Properties DashCraft does not model yet; kept for lossless round-tripping">Other properties ({details.extra.length})</summary>
+        <summary title={t('panes.props.otherPropertiesTitle')}>{t('panes.props.otherProperties', { count: details.extra.length })}</summary>
         <dl class="props">
           {#each details.extra as a, i (i)}
             <dt class="mono">{a.label}</dt>
@@ -428,8 +429,8 @@
     {/if}
 
     {#if details.origin}
-      <p class="origin" title="Source file in the opened folder or archive">
-        <span class="muted">Source</span>
+      <p class="origin" title={t('panes.props.sourceTitle')}>
+        <span class="muted">{t('panes.props.source')}</span>
         <code>{details.origin}</code>
       </p>
     {/if}

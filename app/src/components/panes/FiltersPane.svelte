@@ -3,6 +3,7 @@
   import type { FilterDto, PageDto, ReportDto, VisualDto } from '../../lib/bindings'
   import type { SelectionOut } from '../../lib/ops'
   import { NOT_AVAILABLE } from '../../lib/shell'
+  import { t, tCount } from '../../lib/i18n'
   import type { SelectedId } from '../../lib/model'
 
   // Filters pane (read-only, reading view): search, then "Filters on this visual" (with a visual
@@ -49,31 +50,34 @@
   /** `T[C] IN {"a", "b"}` → `is a or b`; `NOT IN` → `is not …`; else the condition. */
   function friendly(f: FilterDto): string {
     const m = /^.+?\s(NOT IN|IN)\s\{(.*)\}$/s.exec(f.summary)
-    if (!m) return f.summary || `${f.filterType} filter`
+    if (!m) return f.summary || t('panes.filters.filterFallback', { type: f.filterType })
     const values = m[2]
       .split(/,\s*(?=(?:[^"]*"[^"]*")*[^"]*$)/)
       .map((v) => v.trim().replace(/^"(.*)"$/, '$1'))
       .filter((v) => v !== '')
-    if (values.length === 0) return 'is (All)'
-    const list = values.length > 3 ? `${values.slice(0, 3).join(', ')} and ${values.length - 3} more` : values.join(values.length === 2 ? ' or ' : ', ')
-    return `${m[1] === 'IN' ? 'is' : 'is not'} ${list}`
+    if (values.length === 0) return t('panes.filters.isAll')
+    const list =
+      values.length > 3
+        ? t('panes.filters.andMore', { list: values.slice(0, 3).join(', '), count: values.length - 3 })
+        : values.join(values.length === 2 ? t('panes.filters.joinOr') : ', ')
+    return `${t(m[1] === 'IN' ? 'panes.filters.is' : 'panes.filters.isNot')} ${list}`
   }
 
   const sections = $derived([
-    ...(visual ? [{ id: 'visual', label: 'Filters on this visual', filters: visual.filters }] : []),
-    ...(page ? [{ id: 'page', label: 'Filters on this page', filters: page.filters }] : []),
-    ...(report ? [{ id: 'report', label: 'Filters on all pages', filters: report.filters }] : []),
+    ...(visual ? [{ id: 'visual', label: t('panes.filters.onVisual'), filters: visual.filters }] : []),
+    ...(page ? [{ id: 'page', label: t('panes.filters.onPage'), filters: page.filters }] : []),
+    ...(report ? [{ id: 'report', label: t('panes.filters.onAllPages'), filters: report.filters }] : []),
   ])
 </script>
 
 <div class="filters-pane">
   <label class="search">
     <Icon name="search" size={14} />
-    <input type="search" placeholder="Search" bind:value={search} aria-label="Search filter cards" />
+    <input type="search" placeholder={t('panes.search')} bind:value={search} aria-label={t('panes.filters.searchLabel')} />
   </label>
 
   {#if !report}
-    <p class="empty-hint">No report.</p>
+    <p class="empty-hint">{t('panes.filters.noReport')}</p>
   {/if}
 
   {#each sections as s (s.id)}
@@ -85,11 +89,11 @@
           <div class="card selection-card">
             <div class="card-head">
               <button class="card-title" onclick={() => onselectvisualname?.(sel.visual)} title={`${sel.fields.join(', ')}\n${sel.summary}`}>
-                <span class="name">{sel.kind === 'slicer' ? 'Slicer' : 'Selection'}: {sel.label}</span>
+                <span class="name">{t(sel.kind === 'slicer' ? 'panes.filters.slicer' : 'panes.filters.selection')}: {sel.label}</span>
                 <span class="condition">{sel.summary}</span>
               </button>
               <span class="flags">
-                <button class="chev" onclick={() => onclearselection?.(sel.visual)} title={sel.kind === 'slicer' ? 'Clear selections' : 'Clear the selection'} aria-label="Clear">
+                <button class="chev" onclick={() => onclearselection?.(sel.visual)} title={t(sel.kind === 'slicer' ? 'panes.filters.clearSelections' : 'panes.filters.clearSelection')} aria-label={t('panes.filters.clear')}>
                   <Icon name="close" size={12} />
                 </button>
               </span>
@@ -106,34 +110,34 @@
               <span class="condition">{friendly(f)}</span>
             </button>
             <span class="flags">
-              {#if f.locked}<span title="Locked: report readers cannot change this filter"><Icon name="lock" size={14} /></span>{/if}
-              {#if f.hidden}<span title="Hidden: report readers do not see this filter"><Icon name="hidden" size={14} /></span>{/if}
-              <button class="chev" onclick={() => (open[f.id] = !expanded)} aria-expanded={expanded} aria-label={expanded ? 'Collapse the filter card' : 'Expand the filter card'}>
+              {#if f.locked}<span title={t('panes.filters.lockedTitle')}><Icon name="lock" size={14} /></span>{/if}
+              {#if f.hidden}<span title={t('panes.filters.hiddenTitle')}><Icon name="hidden" size={14} /></span>{/if}
+              <button class="chev" onclick={() => (open[f.id] = !expanded)} aria-expanded={expanded} aria-label={expanded ? t('panes.filters.collapseCard') : t('panes.filters.expandCard')}>
                 <Icon name={expanded ? 'chevronUp' : 'chevronDown'} size={14} />
               </button>
             </span>
           </div>
           {#if expanded}
             <dl class="details">
-              <dt>Filter type</dt>
+              <dt>{t('panes.filters.filterType')}</dt>
               <dd>{f.filterType}</dd>
-              {#if f.field}<dt>Field</dt><dd class="mono">{f.field}</dd>{/if}
-              <dt>Condition</dt>
+              {#if f.field}<dt>{t('panes.filters.field')}</dt><dd class="mono">{f.field}</dd>{/if}
+              <dt>{t('panes.filters.condition')}</dt>
               <dd class="mono">{f.summary || '—'}</dd>
             </dl>
           {/if}
         </div>
       {:else}
-        {#if q && s.filters.length > 0 && !(s.id === 'page' && shownSelections.length > 0)}<p class="none">No matching filters.</p>{/if}
+        {#if q && s.filters.length > 0 && !(s.id === 'page' && shownSelections.length > 0)}<p class="none">{t('panes.filters.noMatching')}</p>{/if}
       {/each}
-      <div class="drop" title={NOT_AVAILABLE}>Add data fields here</div>
+      <div class="drop" title={NOT_AVAILABLE}>{t('panes.filters.dropHere')}</div>
     </section>
   {/each}
 
   {#if hiddenCount > 0}
-    <label class="hidden-note" title="Filter cards hidden in reading view (isHiddenInViewMode) still apply">
+    <label class="hidden-note" title={t('panes.filters.hiddenNoteTitle')}>
       <input type="checkbox" bind:checked={showHidden} />
-      Show {hiddenCount} hidden filter card{hiddenCount === 1 ? '' : 's'}
+      {tCount('panes.filters.showHiddenOne', 'panes.filters.showHiddenOther', hiddenCount)}
     </label>
   {/if}
 </div>

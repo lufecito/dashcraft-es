@@ -21,7 +21,7 @@ const qat = (label) => `document.querySelector('.qat button[aria-label="${label}
 const options = `document.querySelector('[role="dialog"][aria-label="Options"]')`
 const checkbox = `document.querySelector('.data-load-page input[type="checkbox"]')`
 const pageStatus = `(document.querySelector('.data-load-page [role="status"]')?.textContent.trim() ?? '')`
-const hierarchyTwisty = (column) => `document.querySelector(${js(`button.twisty[aria-label$="date hierarchy of ${column}"]`)})`
+const hierarchyTwisty = (column) => `document.querySelector(${js(`button.twisty[aria-label$="jerarquía de fechas de ${column}"]`)})`
 const levels = (column) =>
   `[...(${hierarchyTwisty(column)}?.closest('li')?.querySelectorAll('.variation .level .name') ?? [])].map((n) => n.textContent)`
 const model = (copy, ...parts) => join(copy, 'AcmeOutfitters.SemanticModel', 'definition', ...parts)

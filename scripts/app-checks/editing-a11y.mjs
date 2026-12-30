@@ -58,7 +58,11 @@ try {
     await key('Tab', 'Tab', 9)
     fieldOrder.push(await evaluate('__a11y.focused()'))
   }
-  check('A2 Tab goes Description, Home table, Display folder, Format', fieldOrder.map((f) => f?.name).join(', ') === 'Description, Home table, Display folder, Format', fieldOrder.map((f) => f?.name).join(', '))
+  check(
+    'A2 Tab goes Description, Home table, Display folder, Format',
+    fieldOrder.map((f) => f?.name).join(', ') === 'Descripción, Tabla de inicio, Carpeta de visualización, Formato',
+    fieldOrder.map((f) => f?.name).join(', '),
+  )
   await evaluate(`document.querySelector('.formula-bar textarea').focus(), true`)
   const editor = { name: 'Fórmula: Medida', ...(await evaluate(`__a11y.ring(document.querySelector('.formula-bar .editor'))`)) }
   const rings = [...qatOrder.slice(0, 2), ...fieldOrder, editor]
@@ -78,7 +82,7 @@ try {
   await checker('QAT, formula bar and Properties fields')
   uia(['Guardar'])
   await sleep(1500)
-  const uiaControls = tree(['Barra de herramientas de acceso rápido', 'Guardar', 'Deshacer', 'Rehacer', 'Fórmula: Medida', 'Confirmar', 'Description', 'Display folder', 'Format string'])
+  const uiaControls = tree(['Barra de herramientas de acceso rápido', 'Guardar', 'Deshacer', 'Rehacer', 'Fórmula: Medida', 'Confirmar', 'Descripción', 'Carpeta de visualización', 'Cadena de formato'])
   check('A3 UI Automation exposes the controls with roles and values', !uiaControls.some((l) => l.startsWith('MISSING')) && uiaControls.some((l) => l.includes('Fórmula: Medida\tControlType.Edit')) && uiaControls.some((l) => /Rehacer\tControlType.Button\tenabled=False/.test(l)))
 
   // A4: text and component contrast (one shell theme).

@@ -61,7 +61,7 @@ try {
   }
   // An Orders measure, opening its display folder (Sales or Orders) when it is closed.
   const select = async (name) => {
-    await evaluate(`document.querySelectorAll('button[aria-label="Expand folder Sales"], button[aria-label="Expand folder Orders"]').forEach((b) => b.click()), true`)
+    await evaluate(`document.querySelectorAll('button[aria-label="Expandir carpeta Sales"], button[aria-label="Expandir carpeta Orders"]').forEach((b) => b.click()), true`)
     if (!(await waitFor(`!!${leaf(name)}`, 5000))) return false
     await evaluate(`${leaf(name)}.click(), true`)
     return waitFor(`(${barValue} ?? '').startsWith(${js(`${name} = `)}) || (${barValue} ?? '').startsWith(${js(`'${name}' = `)})`, 10000)
@@ -94,7 +94,7 @@ try {
   check('Measure tools → Decrease decimals is enabled', await ribbonCommand('formatting', 'Disminuir decimales'))
   const one = '\\$#,0.0;(\\$#,0.0);\\$#,0.0'
   check('it writes Desktop\'s currency string with one decimal', await waitFor(`${formatString} === ${js(one)}`, 10000), await evaluate(formatString))
-  check('QAT Undo names the format change', await undoIs("Change the format of measure 'Total Sales'"), await evaluate(qatUndo))
+  check('QAT Undo names the format change', await undoIs("Cambiar el formato de la medida 'Total Sales'"), await evaluate(qatUndo))
   check('Decimal places follows', await waitFor(`${ribbonDecimals}?.value === '1'`, 5000), await evaluate(`${ribbonDecimals}?.value ?? 'missing'`))
 
   // The Properties pane: another currency, the thousands separator, decimal places.
@@ -112,7 +112,7 @@ try {
   await type('16')
   await key('Enter', 'Enter', 13)
   const tooMany = await waitFor(`document.querySelector('#prop-format-decimals-error')?.textContent || null`, 5000)
-  check('more than 15 decimal places are refused', tooMany?.includes('0 to 15') && (await evaluate(formatString)) === '0.000 \\€;-0.000 \\€;0.000 \\€', tooMany ?? 'no message')
+  check('more than 15 decimal places are refused', tooMany?.includes('de 0 a 15') && (await evaluate(formatString)) === '0.000 \\€;-0.000 \\€;0.000 \\€', tooMany ?? 'no message')
   await key('Escape', 'Escape', 27)
 
   // Undo and redo step through the changes.
@@ -140,7 +140,7 @@ try {
   await choose(prop('#prop-format-preset'), 'dynamic')
   check('Format → Dynamic switches the formula bar to Format', await waitFor(`${mode}?.value === 'format'`, 10000), await evaluate(`${mode}?.value ?? 'no list'`))
   check('… on the static format as DAX text', await waitFor(`${barValue} === '"#,0"'`, 5000), await evaluate(barValue))
-  check('QAT Undo names the format string expression', await undoIs("Change the format string expression of measure 'Order Count'"), await evaluate(qatUndo))
+  check('QAT Undo names the format string expression', await undoIs("Cambiar la expresión de cadena de formato de la medida 'Order Count'"), await evaluate(qatUndo))
   check('the Properties pane shows the expression', await waitFor(`${propValue('#prop-format-expression')} === '"#,0"' && !${prop('#prop-format-string')}`, 5000), await evaluate(propValue('#prop-format-expression')))
   await evaluate(`(() => { const t = ${bar}; t.focus(); t.select(); return true })()`)
   await type('IF([Order Count] > 1000, "#,0.0", "#,0")')
@@ -172,15 +172,15 @@ try {
   await click(`document.querySelector(${js(`${kpiDialog} footer button[type="submit"]`)})`)
   check('OK applies the KPI', await waitFor(`!document.querySelector(${js(kpiDialog)})`, 10000), await evaluate(`document.querySelector(${js(`${kpiDialog} [role="alert"]`)})?.textContent ?? ''`))
   check('QAT Undo names the KPI', await undoIs("Change the KPI of measure 'Total Sales'"), await evaluate(qatUndo))
-  check('the Properties pane offers Edit KPI', await waitFor(`${prop('#prop-kpi')}?.textContent.includes('Edit KPI')`, 5000))
+  check('the Properties pane offers Edit KPI', await waitFor(`${prop('#prop-kpi')}?.textContent.includes('Editar KPI')`, 5000))
   check('the KPI button is pressed', await waitFor(`${ribbonButton('KPI')}?.getAttribute('aria-pressed') === 'true'`, 5000))
   await click(prop('#prop-kpi'))
   check('the dialog reopens on the KPI', await waitFor(`document.querySelector('#kpi-target-measure')?.value === 'Target' && !!${footerButton('Remove KPI')}`, 10000))
   await click(footerButton('Remove KPI'))
-  check('Remove KPI removes it', await waitFor(`!document.querySelector(${js(kpiDialog)}) && ${prop('#prop-kpi')}?.textContent.includes('Add KPI')`, 10000))
+  check('Remove KPI removes it', await waitFor(`!document.querySelector(${js(kpiDialog)}) && ${prop('#prop-kpi')}?.textContent.includes('Agregar KPI')`, 10000))
   check('QAT Undo names the removal', await undoIs("Remove the KPI of measure 'Total Sales'"), await evaluate(qatUndo))
   await click(qat('Deshacer'))
-  check('Undo brings the KPI back', await waitFor(`${prop('#prop-kpi')}?.textContent.includes('Edit KPI')`, 10000))
+  check('Undo brings the KPI back', await waitFor(`${prop('#prop-kpi')}?.textContent.includes('Editar KPI')`, 10000))
 
   // Save: Orders.tmdl has the formats, the expression and the KPI; nothing else changed.
   await evaluate(`document.activeElement?.blur(), true`)

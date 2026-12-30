@@ -1,6 +1,7 @@
 // The data point context menu of the report canvas (no DOM, so `npm run check` tests it in Node).
 
 import type { DrillActionParam, DrillOut, DrillthroughTargetOut } from './ops.gen.ts'
+import { t } from './i18n.ts'
 
 /** A context menu item (a `MenuItem` of `lib/shell`). */
 export interface DrillMenuItem {
@@ -18,24 +19,24 @@ export interface DrillMenuItem {
  */
 export function drillthroughMenu(targets: DrillthroughTargetOut[], pick: (target: DrillthroughTargetOut) => void): DrillMenuItem[] {
   if (targets.length === 0) {
-    return [{ label: 'Drill through', enabled: false, title: 'No drillthrough page uses the fields of this data point' }]
+    return [{ label: t('report.drill.through'), enabled: false, title: t('report.drill.unavailable') }]
   }
   return [
-    { label: 'Drill through', header: true },
-    ...targets.map((t) => ({
-      label: t.report ? `${t.displayName} (${t.report})` : t.displayName,
-      title: `${t.report ? `In the report ${t.report}. ` : ''}Filtered on ${t.fields.join(', ')}${t.keepAllFilters ? ', keeping this page’s filters' : ''}`,
-      onclick: () => pick(t),
+    { label: t('report.drill.through'), header: true },
+    ...targets.map((target) => ({
+      label: target.report ? `${target.displayName} (${target.report})` : target.displayName,
+      title: `${target.report ? t('report.drill.inReport', { report: target.report }) : ''}${t('report.drill.filteredOn', { fields: target.fields.join(', ') })}${target.keepAllFilters ? t('report.drill.keepFilters') : ''}`,
+      onclick: () => pick(target),
     })),
   ]
 }
 
 /** The drill commands of a visual with drill levels, as in Power BI's context menu and visual header. */
 export const DRILL_COMMANDS: { action: DrillActionParam; label: string; title: string }[] = [
-  { action: 'down', label: 'Drill down', title: 'Show the next level for this data point' },
-  { action: 'up', label: 'Drill up', title: 'Show the level above' },
-  { action: 'next', label: 'Show next level', title: 'Show the next level for all data points' },
-  { action: 'expand', label: 'Expand to next level', title: 'Add the next level to the shown ones' },
+  { action: 'down', label: t('report.drill.down'), title: t('report.drill.downTitle') },
+  { action: 'up', label: t('report.drill.up'), title: t('report.drill.upTitle') },
+  { action: 'next', label: t('report.drill.next'), title: t('report.drill.nextTitle') },
+  { action: 'expand', label: t('report.drill.expand'), title: t('report.drill.expandTitle') },
 ]
 
 /** Whether `action` is possible on a visual in drill state `drill` (`onPoint`: a data point was right-clicked). */
